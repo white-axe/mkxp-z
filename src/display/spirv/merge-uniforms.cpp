@@ -68,7 +68,7 @@ bool mkxp_spirv_utils::merge_uniforms(
     size_t spirv_input_size,
     const std::vector<std::pair<std::string, merge_uniforms_detail::Uniform>> &uniforms,
     const std::unordered_map<std::string, uint32_t> &uniform_type_map,
-    const merge_uniforms_detail::UniformTrieNode &uniform_trie,
+    const std::unordered_map<uint32_t, merge_uniforms_detail::UniformTrieNode> &uniform_tries,
     std::vector<uint32_t> &spirv_output,
     std::string &error_message
 ) {
@@ -83,7 +83,7 @@ bool mkxp_spirv_utils::merge_uniforms(
         const std::vector<std::pair<std::string, merge_uniforms_detail::Uniform>> &uniforms;
         const std::unordered_map<std::string, uint32_t> &uniform_type_map;
         const std::unordered_map<std::string, uint32_t> &uniform_index_map;
-        const merge_uniforms_detail::UniformTrieNode &uniform_trie;
+        const std::unordered_map<uint32_t, merge_uniforms_detail::UniformTrieNode> &uniform_tries;
 
         // SPIR-V ID for our merged uniform buffer.
         uint32_t merged_uniform_buffer_id;
@@ -113,12 +113,12 @@ bool mkxp_spirv_utils::merge_uniforms(
             const std::vector<std::pair<std::string, merge_uniforms_detail::Uniform>> &uniforms,
             const std::unordered_map<std::string, uint32_t> &uniform_type_map,
             const std::unordered_map<std::string, uint32_t> &uniform_index_map,
-            const merge_uniforms_detail::UniformTrieNode &uniform_trie
+            const std::unordered_map<uint32_t, merge_uniforms_detail::UniformTrieNode> &uniform_tries
         ) :
             uniforms(uniforms),
             uniform_type_map(uniform_type_map),
             uniform_index_map(uniform_index_map),
-            uniform_trie(uniform_trie)
+            uniform_tries(uniform_tries)
         {
         }
 
@@ -512,7 +512,7 @@ bool mkxp_spirv_utils::merge_uniforms(
                         push_words(words, words + word_index);
                         for (; word_index < num_words; ++word_index) {
                             uint32_t id = words[word_index];
-                            if (!uniform_trie.children.count(id)) {
+                            if (!uniform_tries.count(id)) {
                                 push_word(id);
                             }
                         }
@@ -523,7 +523,7 @@ bool mkxp_spirv_utils::merge_uniforms(
 
                 case SpvOpVariable:
                     // Remove the declarations of the old uniform buffers
-                    if (!uniform_trie.children.count(words[1])) {
+                    if (!uniform_tries.count(words[1])) {
                         begin_instruction(opcode);
                         push_words(words, words + num_words);
                         end_instruction();
@@ -535,7 +535,7 @@ bool mkxp_spirv_utils::merge_uniforms(
                 case SpvOpDecorateId:
                 case SpvOpDecorateString:
                     // Remove debug information and annotations from the old uniform buffers
-                    if (!uniform_trie.children.count(words[0])) {
+                    if (!uniform_tries.count(words[0])) {
                         begin_instruction(opcode);
                         push_words(words, words + num_words);
                         end_instruction();
@@ -547,7 +547,7 @@ bool mkxp_spirv_utils::merge_uniforms(
                     begin_instruction(opcode);
                     push_word(words[0]);
                     for (uint16_t word_index = 1; word_index < num_words; ++word_index) {
-                        if (!uniform_trie.children.count(words[word_index])) {
+                        if (!uniform_tries.count(words[word_index])) {
                             push_word(words[word_index]);
                         }
                     }
@@ -563,14 +563,14 @@ bool mkxp_spirv_utils::merge_uniforms(
                         uint32_t base = words[2];
                         const merge_uniforms_detail::UniformTrieNode *node;
                         {
-                            auto trie_it = uniform_trie.children.find(base);
-                            auto pointer_it = pointers.find(base);
-                            if (trie_it != uniform_trie.children.end()) {
-                                assert(pointer_it == pointers.end());
-                                node = trie_it->second.get();
-                            } else if (pointer_it != pointers.end()) {
-                                assert(trie_it == uniform_trie.children.end());
-                                node = &pointer_it->second;
+                            auto tries_it = uniform_tries.find(base);
+                            auto pointers_it = pointers.find(base);
+                            if (tries_it != uniform_tries.end()) {
+                                assert(pointers_it == pointers.end());
+                                node = &tries_it->second;
+                            } else if (pointers_it != pointers.end()) {
+                                assert(tries_it == uniform_tries.end());
+                                node = &pointers_it->second;
                             } else {
                                 // This instruction doesn't try to read one of the old uniform buffers, so pass this instruction through without doing anything
                                 begin_instruction(opcode);
@@ -588,7 +588,7 @@ bool mkxp_spirv_utils::merge_uniforms(
                                 push_word(chain_word);
                             } else {
                                 uint32_t constant = constants.at(chain_word);
-                                node = node->children.at(constant).get();
+                                node = &node->children[constant];
                                 if (node->children.empty()) {
                                     begin_instruction(SpvOpAccessChain);
                                     push_words(words, words + 2);
@@ -620,7 +620,7 @@ bool mkxp_spirv_utils::merge_uniforms(
         uniforms,
         uniform_type_map,
         uniform_index_map,
-        uniform_trie,
+        uniform_tries,
     }.transform(
         spirv_input,
         spirv_input_size,

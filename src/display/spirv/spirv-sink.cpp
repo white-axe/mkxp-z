@@ -23,7 +23,6 @@
 #include <cassert>
 #include <cstdint>
 #include <cstring>
-#include <memory>
 #include <random>
 #include <unordered_map>
 #include <utility>
@@ -265,7 +264,7 @@ static bool get_uniforms(
     size_t shader_size,
     std::unordered_map<std::string, mkxp_spirv_utils::merge_uniforms_detail::Uniform> &uniforms_output,
     std::unordered_map<std::string, uint32_t> &uniform_types_output,
-    mkxp_spirv_utils::merge_uniforms_detail::UniformTrieNode &uniform_trie_output,
+    std::unordered_map<uint32_t, mkxp_spirv_utils::merge_uniforms_detail::UniformTrieNode> &uniform_tries_output,
     std::string &error_message
 ) {
     spvc_parsed_ir ir;
@@ -297,9 +296,8 @@ static bool get_uniforms(
     for (uint32_t uniform_buffer_index = 0; uniform_buffer_index < (uint32_t)uniform_buffer_list_size; ++uniform_buffer_index) {
         const char *uniform_buffer_name = spvc_compiler_get_name(compiler, uniform_buffer_list[uniform_buffer_index].id);
 
-        uniform_trie_output.uniform_name.clear();
         stack.emplace_back(Node {
-            *uniform_trie_output.children.emplace(uniform_buffer_list[uniform_buffer_index].id, std::make_unique<mkxp_spirv_utils::merge_uniforms_detail::UniformTrieNode>()).first->second,
+            uniform_tries_output.emplace(uniform_buffer_list[uniform_buffer_index].id, mkxp_spirv_utils::merge_uniforms_detail::UniformTrieNode()).first->second,
             uniform_buffer_name,
             uniform_buffer_list[uniform_buffer_index].base_type_id,
             false,
@@ -334,8 +332,9 @@ static bool get_uniforms(
                         spvc_context_release_allocations(context);
                         return false;
                     }
+                    node.trie_node.children.emplace_back();
                     stack.emplace_back(Node {
-                        *node.trie_node.children.emplace(member_index, std::make_unique<mkxp_spirv_utils::merge_uniforms_detail::UniformTrieNode>()).first->second,
+                        node.trie_node.children.back(),
                         spvc_compiler_get_member_name(compiler, node.type_id, member_index),
                         spvc_type_get_member_type(type, member_index),
                         (uint32_t)size,
@@ -500,7 +499,7 @@ bool SpirvSink::compile(
     std::vector<std::vector<uint32_t>> shader_for_execution_model(sizeof execution_models / sizeof *execution_models);
     std::unordered_map<std::string, mkxp_spirv_utils::merge_uniforms_detail::Uniform> uniform_map;
     std::vector<std::unordered_map<std::string, uint32_t>> uniform_type_map_for_execution_model(sizeof execution_models / sizeof *execution_models);
-    std::vector<mkxp_spirv_utils::merge_uniforms_detail::UniformTrieNode> uniform_trie_for_execution_model(sizeof execution_models / sizeof *execution_models);
+    std::vector<std::unordered_map<uint32_t, mkxp_spirv_utils::merge_uniforms_detail::UniformTrieNode>> uniform_tries_for_execution_model(sizeof execution_models / sizeof *execution_models);
     std::unordered_map<std::string, SpirvTexture::Type> texture_map;
     std::vector<std::unordered_map<std::string, uint32_t>> texture_id_map_for_execution_model(sizeof execution_models / sizeof *execution_models);
 
@@ -547,7 +546,7 @@ bool SpirvSink::compile(
             shader.size(),
             uniform_map,
             uniform_type_map_for_execution_model[execution_model_index],
-            uniform_trie_for_execution_model[execution_model_index],
+            uniform_tries_for_execution_model[execution_model_index],
             error_message
         )) {
             return false;
@@ -602,7 +601,7 @@ bool SpirvSink::compile(
             mkxp_spirv_utils::merge_uniforms,
             uniforms,
             uniform_type_map_for_execution_model[execution_model_index],
-            uniform_trie_for_execution_model[execution_model_index],
+            uniform_tries_for_execution_model[execution_model_index],
         );
 
         TRANSFORM(
