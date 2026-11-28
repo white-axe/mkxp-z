@@ -66,9 +66,9 @@ bool mkxp_spirv_utils::merge_uniforms_detail::Uniform::operator!=(const Uniform 
 bool mkxp_spirv_utils::merge_uniforms(
     const uint32_t *spirv_input,
     size_t spirv_input_size,
-    const std::vector<std::pair<std::string, mkxp_spirv_utils::merge_uniforms_detail::Uniform>> &uniforms,
+    const std::vector<std::pair<std::string, merge_uniforms_detail::Uniform>> &uniforms,
     const std::unordered_map<std::string, uint32_t> &uniform_type_map,
-    const mkxp_spirv_utils::merge_uniforms_detail::UniformTrieNode &uniform_trie,
+    const merge_uniforms_detail::UniformTrieNode &uniform_trie,
     std::vector<uint32_t> &spirv_output,
     std::string &error_message
 ) {
@@ -80,10 +80,10 @@ bool mkxp_spirv_utils::merge_uniforms(
     class MergeUniformsTransform : public SpirvTransform
     {
     private:
-        const std::vector<std::pair<std::string, mkxp_spirv_utils::merge_uniforms_detail::Uniform>> &uniforms;
+        const std::vector<std::pair<std::string, merge_uniforms_detail::Uniform>> &uniforms;
         const std::unordered_map<std::string, uint32_t> &uniform_type_map;
         const std::unordered_map<std::string, uint32_t> &uniform_index_map;
-        const mkxp_spirv_utils::merge_uniforms_detail::UniformTrieNode &uniform_trie;
+        const merge_uniforms_detail::UniformTrieNode &uniform_trie;
 
         // SPIR-V ID for our merged uniform buffer.
         uint32_t merged_uniform_buffer_id;
@@ -98,7 +98,7 @@ bool mkxp_spirv_utils::merge_uniforms(
         // A map from the SPIR-V IDs of the integer constants defined in the SPIR-V module to the values of those constants.
         std::unordered_map<uint32_t, uint32_t> constants;
         // A map from the SPIR-V IDs for pointer values that refer to some section of a uniform buffer to the uniform trie node for that pointer value.
-        std::unordered_map<uint32_t, const mkxp_spirv_utils::merge_uniforms_detail::UniformTrieNode &> pointers;
+        std::unordered_map<uint32_t, const merge_uniforms_detail::UniformTrieNode &> pointers;
         // A map from SPIR-V types to their SPIR-V IDs. The format of the key is as follows:
         //   * First element: If the type is a matrix, the number of columns. Otherwise, 1.
         //   * Second element: If the type is a matrix, the number of rows. Otherwise, if the type is a vector, the number of components. Otherwise, 1.
@@ -110,10 +110,10 @@ bool mkxp_spirv_utils::merge_uniforms(
 
     public:
         MergeUniformsTransform(
-            const std::vector<std::pair<std::string, mkxp_spirv_utils::merge_uniforms_detail::Uniform>> &uniforms,
+            const std::vector<std::pair<std::string, merge_uniforms_detail::Uniform>> &uniforms,
             const std::unordered_map<std::string, uint32_t> &uniform_type_map,
             const std::unordered_map<std::string, uint32_t> &uniform_index_map,
-            const mkxp_spirv_utils::merge_uniforms_detail::UniformTrieNode &uniform_trie
+            const merge_uniforms_detail::UniformTrieNode &uniform_trie
         ) :
             uniforms(uniforms),
             uniform_type_map(uniform_type_map),
@@ -149,7 +149,7 @@ bool mkxp_spirv_utils::merge_uniforms(
                     return false;
                 }
                 merged_uniform_buffer_index_ids.push_back(id);
-                const std::pair<std::string, mkxp_spirv_utils::merge_uniforms_detail::Uniform> uniform = uniforms[uniform_index];
+                const std::pair<std::string, merge_uniforms_detail::Uniform> uniform = uniforms[uniform_index];
                 std::vector<uint32_t> array_type_ids;
                 if (!uniform.second.type.array_dimensions.empty() && !uniform_type_map.count(uniform.first)) {
                     array_type_ids.reserve(uniform.second.type.array_dimensions.size());
@@ -193,7 +193,7 @@ bool mkxp_spirv_utils::merge_uniforms(
 
         bool end_process_debug_section(std::string &error_message) override {
             begin_instruction(SpvOpModuleProcessed);
-            push_string_literal("mkxp_spirv_utils::merge_uniforms");
+            push_string_literal("merge_uniforms");
             end_instruction();
 
             return true;
@@ -221,7 +221,7 @@ bool mkxp_spirv_utils::merge_uniforms(
             // Declare the offsets for our merged uniform buffer's fields
             uint32_t offset = 0;
             for (uint32_t uniform_index = 0; uniform_index < uniforms.size(); ++uniform_index) {
-                const std::pair<std::string, mkxp_spirv_utils::merge_uniforms_detail::Uniform> &uniform = uniforms[uniform_index];
+                const std::pair<std::string, merge_uniforms_detail::Uniform> &uniform = uniforms[uniform_index];
 
                 begin_instruction(SpvOpMemberDecorate);
                 push_word(merged_uniform_buffer_type_id);
@@ -342,7 +342,7 @@ bool mkxp_spirv_utils::merge_uniforms(
                         continue;
                     }
                 }
-                const mkxp_spirv_utils::merge_uniforms_detail::Uniform &uniform = uniforms[uniform_index].second;
+                const merge_uniforms_detail::Uniform &uniform = uniforms[uniform_index].second;
                 uint8_t scalar_kind;
                 switch (uniform.type.scalar_type) {
                     case SpirvType::UNKNOWN:
@@ -561,7 +561,7 @@ bool mkxp_spirv_utils::merge_uniforms(
                     {
                         // Rewrite any instructions that try to read from one of the old uniform buffers such that they instead read from the merged uniform buffer
                         uint32_t base = words[2];
-                        const mkxp_spirv_utils::merge_uniforms_detail::UniformTrieNode *node;
+                        const merge_uniforms_detail::UniformTrieNode *node;
                         {
                             auto trie_it = uniform_trie.children.find(base);
                             auto pointer_it = pointers.find(base);
