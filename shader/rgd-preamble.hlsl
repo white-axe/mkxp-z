@@ -4,11 +4,14 @@
 ** Licensed under CC0 (https://creativecommons.org/publicdomain/zero/1.0/)
 */
 
+// Any uniforms whose names are declared using this macro will have their names mangled with a randomly generated string to make them inaccessible outside of this prelude.
+#define PRIVATE(uniform) __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_ ## uniform
+
 // This is the type that RGD pixel shader functions are supposed to return.
 // Use the `GetOutput()` function to construct it. Don't construct it manually.
 struct PS_OUTPUT
 {
-    float4 __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_color0 : COLOR0;
+    float4 PRIVATE(color0) : COLOR0;
 };
 PS_OUTPUT GetOutput(float4 output_color)
 {
@@ -53,15 +56,13 @@ float2 texcoordScale;
 float2 texcoordOffset;
 
 // RGD internally uses some uniforms with undocumented names to control the wave effect in `samp()`.
-// These are obviously not the original names of the uniforms. They're just named like this to discourage shaders from using them directly.
-float __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_wave_amp; // `sprite.wave_amp`
-float __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_wave_length; // `sprite.wave_length`
-float __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_wave_phase; // `sprite.wave_phase`
+float PRIVATE(wave_amp); // `sprite.wave_amp`
+float PRIVATE(wave_length); // `sprite.wave_length`
+float PRIVATE(wave_phase); // `sprite.wave_phase`
 
 // RGD internally uses some uniforms with undocumented names to control the bush effect in `BushMap()`.
-// These are obviously not the original names of the uniforms. They're just named like this to discourage shaders from using them directly.
-float __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_bush_depth; // `sprite.bush_depth`
-float __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_bush_opacity; // `sprite.bush_opacity / 255.0`
+float PRIVATE(bush_depth); // `sprite.bush_depth`
+float PRIVATE(bush_opacity); // `sprite.bush_opacity / 255.0`
 
 ///////////////////////////////////////////////////////////////////////////////
 // Library functions
@@ -71,8 +72,8 @@ float __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_bush_opacity; // `sprit
 float4 samp(float2 texcoord)
 {
     float y = texcoord.y / sampHeight; // y-coordinate in pixels
-    float wavePos = __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_wave_phase * (PI / 180.0) + (y / __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_wave_length) * (2.0 * PI);
-    float x = sin(wavePos) * __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_wave_amp;
+    float wavePos = PRIVATE(wave_phase) * (PI / 180.0) + (y / PRIVATE(wave_length)) * (2.0 * PI);
+    float x = sin(wavePos) * PRIVATE(wave_amp);
     texcoord.x += x * sampWidth;
 
     return tex2D(spriteSampler, texcoord);
@@ -87,8 +88,8 @@ float4 ColorMap(float4 origin)
 // Applies the bush effect to the color given by `origin` and the coordinates on the sprite texture given by `texcoord` (x=0, y=0 is the top-left corner of the sprite, x=1, y=1 is the bottom-right).
 float4 BushMap(float4 origin, float2 texcoord)
 {
-    if (1.0 - texcoord.y < __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_bush_depth * sampHeight) {
-        origin.a *= __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_bush_opacity;
+    if (1.0 - texcoord.y < PRIVATE(bush_depth) * sampHeight) {
+        origin.a *= PRIVATE(bush_opacity);
     }
     return origin;
 }
@@ -116,6 +117,13 @@ PS_OUTPUT PS(float4 color : COLOR0, float2 texcoord : TEXCOORD0)
     res.rgb *= res.a;
     return GetOutput(res);
 }
+
+///////////////////////////////////////////////////////////////////////////////
+// Cleanup
+///////////////////////////////////////////////////////////////////////////////
+
+// We need to undefine this macro to prevent access to uniforms that are supposed to inaccessible outside of this prelude.
+#undef PRIVATE
 
 ///////////////////////////////////////////////////////////////////////////////
 // End of preamble
