@@ -41,6 +41,8 @@ public:
     /*
      * Performs the transform on the input SPIR-V module.
      *
+     * You must check the validity of the input SPIR-V module yourself before passing it to this function; it's undefined behavior to pass an invalid SPIR-V module to this function.
+     *
      * input: The input SPIR-V module.
      * input_size: The size of the input SPIR-V module, in 32-bit words.
      * output: If the transform succeeds, this will be set to the compiled shader program. Otherwise, this will be unchanged.
