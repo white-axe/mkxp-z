@@ -21,6 +21,7 @@
 
 #include <cassert>
 #include <cstring>
+#include <regex>
 #include <utility>
 
 #include "spirv-to-glsl.h"
@@ -71,11 +72,11 @@ bool SpirvToGlsl::compile(
     bool have_binding_support;
     switch (dialect) {
         case Dialect::GLSL_WITH_420PACK:
-            have_uniform_buffer_support = version >= 150; // Actually supported starting from GLSL 140, but SPIRV-Cross's UBO support for desktop GLSL 140 seems to be broken: Mesa throws the error "interface blocks with an instance name are not allowed in GLSL 1.40 (GLSL 1.50 or GLSL ES 3.00 required)" when trying to compile a desktop GLSL 140 shader created by SPIRV-Cross that uses UBOs
+            have_uniform_buffer_support = version >= 140;
             have_binding_support = version >= 130;
             break;
         case Dialect::GLSL_WITHOUT_420PACK:
-            have_uniform_buffer_support = version >= 150; // Actually supported starting from GLSL 140, but SPIRV-Cross's UBO support for desktop GLSL 140 seems to be broken: Mesa throws the error "interface blocks with an instance name are not allowed in GLSL 1.40 (GLSL 1.50 or GLSL ES 3.00 required)" when trying to compile a desktop GLSL 140 shader created by SPIRV-Cross that uses UBOs
+            have_uniform_buffer_support = version >= 140;
             have_binding_support = version >= 420;
             break;
         case Dialect::GLSL_ES:
@@ -119,6 +120,25 @@ bool SpirvToGlsl::compile(
         }
     }
 
+    // Find the default uniform block by looking for the first uniform buffer with no name.
+    uint32_t default_uniform_block_id = 0;
+    std::string default_uniform_block_mangled_name;
+    {
+        const spvc_reflected_resource *uniform_buffer_list;
+        size_t uniform_buffer_list_size;
+        CHECK(spvc_resources_get_resource_list_for_type(resources, SPVC_RESOURCE_TYPE_UNIFORM_BUFFER, &uniform_buffer_list, &uniform_buffer_list_size));
+        for (size_t i = 0; i < uniform_buffer_list_size; ++i) {
+            if (spvc_compiler_get_name(compiler, uniform_buffer_list[i].id)[0] == 0) {
+                default_uniform_block_mangled_name = "mkxp";
+                default_uniform_block_mangled_name += stage_input_cookie;
+                default_uniform_block_mangled_name += "_default_uniform_block";
+                default_uniform_block_id = uniform_buffer_list[i].id;
+                spvc_compiler_set_name(compiler, default_uniform_block_id, default_uniform_block_mangled_name.c_str());
+                break;
+            }
+        }
+    }
+
     spvc_compiler_options options;
     CHECK(spvc_compiler_create_compiler_options(compiler, &options));
     CHECK(spvc_compiler_options_set_uint(options, SPVC_COMPILER_OPTION_GLSL_VERSION, version));
@@ -129,8 +149,16 @@ bool SpirvToGlsl::compile(
 
     const char *glsl;
     CHECK(spvc_compiler_compile(compiler, &glsl));
+    std::string glsl_string = glsl;
 
-    glsl_output = glsl;
+    // GLSL interface blocks are not allowed to have an instance name in desktop GLSL 140, but SPIRV-Cross generates one anyways.
+    // So remove the instance name of the default uniform block, if the default uniform block was found earlier.
+    if (default_uniform_block_id != 0) {
+        glsl_output = std::regex_replace(std::regex_replace(glsl, std::regex(default_uniform_block_mangled_name + ";"), ";"), std::regex(default_uniform_block_mangled_name + "\\."), "");
+    } else {
+        glsl_output = glsl;
+    }
+
     spvc_context_release_allocations((spvc_context)context);
     return true;
 }

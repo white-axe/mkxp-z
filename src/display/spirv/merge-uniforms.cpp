@@ -167,16 +167,10 @@ bool mkxp_spirv_utils::merge_uniforms(
         }
 
         bool end_name_debug_section(std::string &error_message) override {
-            // Declare the name of our merged uniform buffer
-            begin_instruction(SpvOpName);
-            push_word(merged_uniform_buffer_id);
-            push_string_literal("mkxp_spirv_utils_merged_uniforms"); // Don't have to worry about name collisions; the SPIR-V to native shading language compiler will deal with it automatically
-            end_instruction();
-
             // Declare the name of our merged uniform buffer's type
             begin_instruction(SpvOpName);
             push_word(merged_uniform_buffer_type_id);
-            push_string_literal("mkxp_spirv_utils_merged_uniforms_t");
+            push_string_literal("mkxp_spirv_utils_merged_uniforms");
             end_instruction();
 
             // Declare the names of our merged uniform buffer's fields
