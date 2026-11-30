@@ -83,8 +83,8 @@ bool HlslToSpirv::compile(
     const glslang_input_t input = {
         GLSLANG_SOURCE_HLSL,
         get_stage(execution_model),
-        GLSLANG_CLIENT_VULKAN,
-        GLSLANG_TARGET_VULKAN_1_4,
+        GLSLANG_CLIENT_NONE,
+        GLSLANG_TARGET_VULKAN_1_0,
         GLSLANG_TARGET_SPV,
         GLSLANG_TARGET_SPV_1_6,
         hlsl_source_code,
