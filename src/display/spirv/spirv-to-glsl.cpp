@@ -20,7 +20,6 @@
  */
 
 #include <cassert>
-#include <cctype>
 #include <cstring>
 #include <utility>
 
@@ -98,10 +97,7 @@ bool SpirvToGlsl::compile(
     // so we mangle the names of inputs and outputs here to be based on their locations to ensure that they match.
     SpvExecutionModel execution_model = spvc_compiler_get_execution_model(compiler);
     if (execution_model != SpvExecutionModelVertex) {
-        std::string stage_input_cookie_string;
-        if (std::isdigit(stage_input_cookie[0])) {
-            stage_input_cookie_string = "_";
-        }
+        std::string stage_input_cookie_string = "mkxp";
         stage_input_cookie_string += stage_input_cookie;
         stage_input_cookie_string += "_varying";
         const spvc_reflected_resource *input_list;
@@ -112,10 +108,7 @@ bool SpirvToGlsl::compile(
         }
     }
     if (execution_model != SpvExecutionModelFragment) {
-        std::string stage_output_cookie_string;
-        if (std::isdigit(stage_output_cookie[0])) {
-            stage_output_cookie_string = "_";
-        }
+        std::string stage_output_cookie_string = "mkxp";
         stage_output_cookie_string += stage_output_cookie;
         stage_output_cookie_string += "_varying";
         const spvc_reflected_resource *output_list;

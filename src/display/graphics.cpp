@@ -1815,7 +1815,7 @@ void Graphics::rgdAddShader(const char *shaders, const char *passes) {
         // we replace the string `__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED` in the preamble with a randomly generated string.
         // In case you're wondering, this string comes from <https://github.com/react/react/blob/v19.3.1/compiler/packages/react-compiler-runtime/src/index.ts#L15>.
         static std::random_device random_device;
-        preamble = std::regex_replace(preamble, std::regex("__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED"), "_" + std::to_string(random_device()));
+        preamble = std::regex_replace(preamble, std::regex("__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED"), "mkxp" + std::to_string(random_device()) + "_");
 
         // If there isn't a newline at the end of the preamble, add one.
         if (!preamble.empty() && preamble.back() != '\n') {

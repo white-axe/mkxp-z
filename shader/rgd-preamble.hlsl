@@ -5,7 +5,7 @@
 */
 
 // Any uniforms whose names are declared using this macro will have their names mangled with a randomly generated string to make them inaccessible outside of this prelude.
-#define PRIVATE(uniform) __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_ ## uniform
+#define PRIVATE(uniform) __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED ## uniform
 
 // This is the type that RGD pixel shader functions are supposed to return.
 // Use the `GetOutput()` function to construct it. Don't construct it manually.
