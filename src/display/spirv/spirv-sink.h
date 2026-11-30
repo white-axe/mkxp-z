@@ -103,7 +103,7 @@ public:
      * Creates a shader program from SPIR-V shaders.
      * You must specify, at minimum, a vertex shader and a fragment shader.
      *
-     * This function will check the input SPIR-V modules for validity and throw an error if the input SPIR-V shaders are invalid, so it's fine if they're possibly invalid.
+     * You must check the validity of the input SPIR-V modules yourself before passing it to this function; it's undefined behavior to pass an invalid SPIR-V module to this function.
      *
      * shaders: For each SPIR-V shader, this contains the shader's SPIR-V bytecode and the length of the shader's SPIR-V bytecode in 32-bit words.
      * shaders_len: The length of `shaders`.

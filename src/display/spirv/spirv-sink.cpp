@@ -506,14 +506,6 @@ bool SpirvSink::compile(
     for (size_t shader_index = 0; shader_index < shaders_len; ++shader_index) {
         const std::pair<const uint32_t *, size_t> &untransformed_shader = shaders[shader_index];
 
-        if (!validator.validate(
-            untransformed_shader.first,
-            untransformed_shader.second,
-            error_message
-        )) {
-            return false;
-        }
-
         SpirvExecutionModel execution_model;
         if (!get_execution_model(
             (spvc_context)context,
