@@ -576,7 +576,7 @@ bool mkxp_spirv_utils::merge_uniforms(
                         // For OpPtrAccessChain and OpInBoundsPtrAccessChain, we just ignore the element operand
                         // since the SPIR-V specification says when reading from a uniform buffer,
                         // it's undefined behavior for the element operand for these two instructions to be nonzero.
-                        for (uint16_t word_index = opcode == SpvOpPtrAccessChain || opcode == SpvOpPtrAccessChain ? 4 : 3; word_index < num_words; ++word_index) {
+                        for (uint16_t word_index = opcode == SpvOpPtrAccessChain || opcode == SpvOpInBoundsPtrAccessChain ? 4 : 3; word_index < num_words; ++word_index) {
                             uint32_t chain_word = words[word_index];
                             if (node->children.empty()) {
                                 push_word(chain_word);
