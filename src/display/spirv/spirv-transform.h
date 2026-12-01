@@ -45,8 +45,8 @@ public:
      *
      * input: The input SPIR-V module.
      * input_size: The size of the input SPIR-V module, in 32-bit words.
-     * output: If the transform succeeds, this will be set to the compiled shader program. Otherwise, this will be unchanged.
-     * error_message: If compilation succeeds, this will be unchanged. Otherwise, this will be set to a string containing the error that occurred.
+     * output: If the transform succeeds, this will be set to the transformed shader program. Otherwise, this will be unchanged.
+     * error_message: If the transform succeeds, this will be unchanged. Otherwise, this will be set to a string containing the error that occurred.
      *
      * Return value: `true` if the transform succeeded, otherwise `false`.
      */
