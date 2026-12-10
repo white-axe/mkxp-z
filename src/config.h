@@ -99,7 +99,7 @@ struct Config {
 #ifndef MKXPZ_RETRO
     bool winConsole;
 #endif // MKXPZ_RETRO
-    bool preferMetalRenderer;
+    int renderer;
     bool displayFPS;
     bool printFPS;
     
@@ -112,7 +112,7 @@ struct Config {
     int bitmapSmoothScalingDown;
     bool smoothScalingMipmaps;
     int bicubicSharpness;
-#ifdef MKXPZ_SSL
+#ifdef MKXPZ_HAVE_EXTRA_SHADERS
     double xbrzScalingFactor;
 #endif
     bool enableHires;
