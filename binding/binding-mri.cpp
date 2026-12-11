@@ -162,7 +162,7 @@ json5pp::value rb2json(VALUE v);
 
 RB_METHOD(mkxpParseCSV);
 
-#ifdef MKXPZ_HAVE_SYNTAX_TRANSFORM_PATCHES
+#ifdef MKXPZ_HAVE_SYNTAX_TRANSFORM
 #define SYNTAX_TRANSFORM_DEFINE_METHOD(receiver, name, func, argc, major, minor, teeny) do { \
     rb_define_method(receiver, name, func, argc); \
     mkxp_set_syntax_transform_target_for_method(receiver, name, major, minor, teeny); \
@@ -198,6 +198,10 @@ static VALUE legacy_array_nitems(VALUE self) {
     return rb_funcall(self, rb_intern("length"), 0);
 }
 
+static VALUE legacy_exception_to_str(VALUE self) {
+    return rb_obj_as_string(self);
+}
+
 static VALUE legacy_hash_indexes(int argc, VALUE *argv, VALUE self) {
     rb_warn("Hash#indexes is deprecated; use Hash#values_at");
     return rb_funcallv(self, rb_intern("values_at"), argc, argv);
@@ -213,6 +217,11 @@ static VALUE legacy_kernel_id(VALUE self) {
     return rb_obj_id(self);
 }
 
+static VALUE legacy_kernel_to_a(VALUE self) {
+    rb_warn("default `to_a' will be obsolete");
+    return rb_ary_new_from_args(1, self);
+}
+
 static VALUE legacy_kernel_type(VALUE self) {
     rb_warn("Object#type is deprecated; use Object#class");
     return rb_obj_class(self);
@@ -225,6 +234,17 @@ static VALUE legacy_symbol_to_i(VALUE self) {
 static VALUE legacy_symbol_to_int(VALUE self) {
     rb_warning("treating Symbol as an integer");
     return RB_LONG2FIX(rb_sym2id(self));
+}
+
+static bool legacy_thread_critical = false;
+
+static VALUE legacy_thread_critical_get(VALUE self) {
+    return legacy_thread_critical ? Qtrue : Qfalse;
+}
+
+static VALUE legacy_thread_critical_set(VALUE self, VALUE value) {
+    legacy_thread_critical = value != Qfalse && value != Qnil;
+    return value;
 }
 #endif // RAPI_MAJOR > 1 || (RAPI_MAJOR == 1 && RAPI_MINOR > 8)
 
@@ -254,21 +274,25 @@ static VALUE legacy_kernel_match(VALUE self, VALUE other) {
     return Qnil;
 }
 #endif // RAPI_MAJOR > 3 || (RAPI_MAJOR == 3 && RAPI_MINOR > 1)
-#endif // MKXPZ_HAVE_SYNTAX_TRANSFORM_PATCHES
+#endif // MKXPZ_HAVE_SYNTAX_TRANSFORM
 
 static void mriBindingInit() {
-#ifdef MKXPZ_HAVE_SYNTAX_TRANSFORM_PATCHES
+#ifdef MKXPZ_HAVE_SYNTAX_TRANSFORM
 #if RAPI_MAJOR > 1 || (RAPI_MAJOR == 1 && RAPI_MINOR > 8)
     SYNTAX_TRANSFORM_DEFINE_METHOD(rb_cArray, "choice", legacy_array_choice, -1, 1, 8, -1);
     SYNTAX_TRANSFORM_DEFINE_METHOD(rb_cArray, "indexes", legacy_array_indexes, -1, 1, 8, -1);
     SYNTAX_TRANSFORM_DEFINE_METHOD(rb_cArray, "indices", legacy_array_indices, -1, 1, 8, -1);
     SYNTAX_TRANSFORM_DEFINE_METHOD(rb_cArray, "nitems", legacy_array_nitems, 0, 1, 8, -1);
+    SYNTAX_TRANSFORM_DEFINE_METHOD(rb_eException, "to_str", legacy_exception_to_str, 0, 1, 8, -1);
     SYNTAX_TRANSFORM_DEFINE_METHOD(rb_cHash, "indexes", legacy_hash_indexes, -1, 1, 8, -1);
     SYNTAX_TRANSFORM_DEFINE_METHOD(rb_cHash, "indices", legacy_hash_indices, -1, 1, 8, -1);
     SYNTAX_TRANSFORM_DEFINE_METHOD(rb_mKernel, "id", legacy_kernel_id, 0, 1, 8, -1);
+    SYNTAX_TRANSFORM_DEFINE_METHOD(rb_mKernel, "to_a", legacy_kernel_to_a, 0, 1, 8, -1);
     SYNTAX_TRANSFORM_DEFINE_METHOD(rb_mKernel, "type", legacy_kernel_type, 0, 1, 8, -1);
     SYNTAX_TRANSFORM_DEFINE_METHOD(rb_cSymbol, "to_i", legacy_symbol_to_i, 0, 1, 8, -1);
     SYNTAX_TRANSFORM_DEFINE_METHOD(rb_cSymbol, "to_int", legacy_symbol_to_int, 0, 1, 8, -1);
+    SYNTAX_TRANSFORM_DEFINE_SINGLETON_METHOD(rb_cThread, "critical", legacy_thread_critical_get, 0, 1, 8, -1);
+    SYNTAX_TRANSFORM_DEFINE_SINGLETON_METHOD(rb_cThread, "critical=", legacy_thread_critical_set, 1, 1, 8, -1);
 #endif // RAPI_MAJOR > 1 || (RAPI_MAJOR == 1 && RAPI_MINOR > 8)
 #if RAPI_MAJOR > 2 || (RAPI_MAJOR == 2 && RAPI_MINOR > 7)
     SYNTAX_TRANSFORM_DEFINE_METHOD(rb_cHash, "index", legacy_hash_index, -1, 2, 7, -1);
@@ -279,7 +303,7 @@ static void mriBindingInit() {
     SYNTAX_TRANSFORM_DEFINE_MODULE_FUNCTION(rb_mFileTest, "exists?", legacy_file_test_exists, 1, 3, 1, -1);
     SYNTAX_TRANSFORM_DEFINE_METHOD(rb_mKernel, "=~", legacy_kernel_match, 1, 3, 1, -1);
 #endif // RAPI_MAJOR > 3 || (RAPI_MAJOR == 3 && RAPI_MINOR > 1)
-#endif // MKXPZ_HAVE_SYNTAX_TRANSFORM_PATCHES
+#endif // MKXPZ_HAVE_SYNTAX_TRANSFORM
 
     tableBindingInit();
     etcBindingInit();
@@ -1235,7 +1259,7 @@ static void runRMXPScripts(BacktraceData &btData) {
             int state;
             
             {
-#ifdef MKXPZ_HAVE_SYNTAX_TRANSFORM_PATCHES
+#ifdef MKXPZ_HAVE_SYNTAX_TRANSFORM
                 struct SyntaxTransformGuard {
                     SyntaxTransformGuard() {
                         mkxp_syntax_transform_set_next_eval(1);
@@ -1245,7 +1269,7 @@ static void runRMXPScripts(BacktraceData &btData) {
                     }
                 };
                 SyntaxTransformGuard guard;
-#endif // MKXPZ_HAVE_SYNTAX_TRANSFORM_PATCHES
+#endif // MKXPZ_HAVE_SYNTAX_TRANSFORM
                 evalString(string, fname, &state);
             }
             if (state)

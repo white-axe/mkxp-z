@@ -13,8 +13,6 @@ option('steamshim_debug', type: 'boolean', value: false, description: 'Whether t
 
 option('gfx_backend', type: 'combo', value: 'auto', choices: ['auto', 'gl', 'gles'], description: 'Graphics rendering API to use by default; it can still be changed at run time by explicitly setting the environment variable SDL_OPENGL_ES_DRIVER to 0 (for OpenGL) or 1 (for OpenGL ES)')
 
-option('syntax_transform_patches', type: 'boolean', value: true, description: 'Enable support for mkxp syntax transform patches')
-
 option('libretro', type: 'boolean', value: false, description: 'Build a libretro core instead of an executable')
 option('libretro_stage1_path', type: 'string', value: 'libretro/build/libretro-stage1', description: 'Path to libretro-stage1 for libretro builds')
 option('libretro_save_states', type: 'boolean', value: true, description: 'Enable support for save states in libretro builds')
@@ -55,6 +53,7 @@ option('openssl', type: 'feature', value: 'auto', description: 'Enable support f
 option('oss', type: 'feature', value: 'auto', description: 'Enable support for audio output via Open Sound System')
 option('pipewire', type: 'feature', value: 'auto', description: 'Enable support for audio output via PipeWire')
 option('pulseaudio', type: 'feature', value: 'auto', description: 'Enable support for audio output via PulseAudio')
+option('syntax_transform', type: 'feature', value: 'auto', description: 'Enable support for mkxp syntax transform patches. \'enabled\' means always enable support; \'disabled\' means always disable support; \'auto\' means enable support if building with vendored Ruby and disable support if building with system Ruby.')
 
 option('default_system', type: 'feature', value: 'disabled', description: 'If this is set to \'enabled\', the system versions of dependencies will be used by default; if this is set to \'disabled\', the vendored versions of dependencies will be used by default; if this is set to \'auto\', by default the system versions of dependencies that exist will be used and the vendored versions will be used otherwise; the dependency resolution behavior of individual dependencies can be overridden by explicitly setting the corresponding options to \'enabled\' or \'disabled\'')
 

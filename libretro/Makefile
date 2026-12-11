@@ -103,7 +103,7 @@ WASI_CXX_STANDARD := -std=gnu++11
 WASI_CFLAGS := $(WASI_TARGET_FLAGS) $(WASI_C_STANDARD) $(WASI_CFLAGS)
 WASI_CXXFLAGS := $(WASI_TARGET_FLAGS) $(WASI_CXX_STANDARD) $(WASI_CXXFLAGS)
 
-SYNTAX_TRANSFORM_DIR := ../syntax-transform/$(shell $(RUBY) -e 'puts "$(RUBY_VERSION)".split(".")[..1].join(".")')
+SYNTAX_TRANSFORM_DIR := ../subprojects/packagefiles/syntax-transform/$(shell $(RUBY) -e 'puts "$(RUBY_VERSION)".split(".")[..1].join(".")')
 RUBY_SRC := $(DOWNLOADS)/ruby
 
 all default: ruby-dist ruby-bindings $(OUTDIR)/preload.zip $(OUTDIR)/boost_predef/include/boost/predef.h

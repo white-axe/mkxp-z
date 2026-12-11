@@ -53,7 +53,7 @@ static VALUE top_self;
 static VALUE marshal_module;
 static VALUE win32api_class;
 
-#ifdef MKXPZ_HAVE_SYNTAX_TRANSFORM_PATCHES
+#ifdef MKXPZ_HAVE_SYNTAX_TRANSFORM
 struct syntax_transform_define_method : boost::asio::coroutine {
     void operator()(VALUE receiver, const char *name, VALUE (*func)(ANYARGS), int32_t argc, uint32_t major, uint32_t minor, uint32_t patch) {
         BOOST_ASIO_CORO_REENTER (this) {
@@ -350,7 +350,7 @@ static VALUE legacy_kernel_match(VALUE self, VALUE other) {
 
     return sb()->bind<struct coro>()()(self, other);
 }
-#endif // MKXPZ_HAVE_SYNTAX_TRANSFORM_PATCHES
+#endif // MKXPZ_HAVE_SYNTAX_TRANSFORM
 
 static VALUE eval_script_func(VALUE arg) {
     struct coro : boost::asio::coroutine {
@@ -1321,13 +1321,13 @@ void sandbox_run_rmxp_scripts::operator()() {
                 SANDBOX_AWAIT_S(10, rb_str_concat, SANDBOX_SLOT(9), SANDBOX_SLOT(10));
                 SANDBOX_AWAIT_S(9, rb_ary_entry, SANDBOX_SLOT(4), 3);
 
-#ifdef MKXPZ_HAVE_SYNTAX_TRANSFORM_PATCHES
+#ifdef MKXPZ_HAVE_SYNTAX_TRANSFORM
                 sb().enable_syntax_transform_for_next_eval();
-#endif // MKXPZ_HAVE_SYNTAX_TRANSFORM_PATCHES
+#endif // MKXPZ_HAVE_SYNTAX_TRANSFORM
                 SANDBOX_AWAIT_S(9, eval_script, SANDBOX_SLOT(9), SANDBOX_SLOT(10));
-#ifdef MKXPZ_HAVE_SYNTAX_TRANSFORM_PATCHES
+#ifdef MKXPZ_HAVE_SYNTAX_TRANSFORM
                 sb().reset_syntax_transform_for_next_eval();
-#endif // MKXPZ_HAVE_SYNTAX_TRANSFORM_PATCHES
+#endif // MKXPZ_HAVE_SYNTAX_TRANSFORM
             }
 
             // Stop unless a reset was requested
@@ -1342,8 +1342,8 @@ void sandbox_run_rmxp_scripts::operator()() {
 }
 
 void sandbox_run_rmxp_scripts::end() noexcept {
-#ifdef MKXPZ_HAVE_SYNTAX_TRANSFORM_PATCHES
+#ifdef MKXPZ_HAVE_SYNTAX_TRANSFORM
     sb().reset_syntax_transform_for_next_eval();
-#endif // MKXPZ_HAVE_SYNTAX_TRANSFORM_PATCHES
+#endif // MKXPZ_HAVE_SYNTAX_TRANSFORM
     sb().script_decode_buffer.clear();
 }
