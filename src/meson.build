@@ -221,8 +221,14 @@ if not physfs.found()
                 'appleframeworks',
                 modules: [
                     'Foundation',
-                    meson.get_compiler('cpp').compute_int('!!TARGET_OS_OSX', prefix: '#include <TargetConditionals.h>', low: 0, high: 1) != 0 ? 'IOKit' : [], # IOKit is only needed if building for macOS, and not iOS or tvOS
-                ],
+                ] + (
+                    # Only needed if building for macOS, and not iOS or tvOS
+                    meson.get_compiler('cpp').compute_int('!!TARGET_OS_OSX', prefix: '#include <TargetConditionals.h>', low: 0, high: 1) != 0
+                        ? [
+                            'IOKit',
+                        ]
+                        : []
+                ),
                 required: true,
             ),
         ]
@@ -1251,8 +1257,8 @@ if not fluidsynth.found()
     endif
     fluidsynth_options = cmake.subproject_options()
     fluidsynth_options.add_cmake_defines(cmake_base_options + {
-        'CMAKE_C_FLAGS': run_command(quotetool, fluidsynth_internal_cflags + fluidsynth_external_cflags, check: true).stdout().strip(),
-        'CMAKE_CXX_FLAGS': run_command(quotetool, fluidsynth_internal_cflags + fluidsynth_external_cflags, check: true).stdout().strip(),
+        'CMAKE_C_FLAGS': run_command(quotetool, mkxp_polyfill_includes + fluidsynth_internal_cflags + fluidsynth_external_cflags, check: true).stdout().strip(),
+        'CMAKE_CXX_FLAGS': run_command(quotetool, mkxp_polyfill_includes + fluidsynth_internal_cflags + fluidsynth_external_cflags, check: true).stdout().strip(),
         'GCEM_INCLUDE_DIR': gcem_include_dir,
         'BUILD_SHARED_LIBS': false,
         'enable-alsa': false,

@@ -156,9 +156,14 @@ if host_endian == 'big'
     global_args += '-DMKXPZ_BIG_ENDIAN'
 endif
 
-if is_emscripten or core_is_static or not compilers['cpp'].compiles('struct E {}; int main() { throw E(); }', name: 'C++ exceptions support check')
+if is_emscripten or not compilers['cpp'].compiles('struct E {}; int main() { throw E(); }', name: 'C++ exceptions support check')
     mkxp_polyfill_config.set('MKXPZ_NO_EXCEPTIONS', true)
     global_args += '-DBOOST_NO_EXCEPTIONS'
+    add_global_arguments(meson.get_compiler('cpp').first_supported_argument('-fno-exceptions'), language: 'cpp')
+    extra_base_cppflags += meson.get_compiler('cpp').first_supported_argument('-fno-exceptions')
+    if host_system == 'darwin'
+        add_global_arguments(meson.get_compiler('objcpp').first_supported_argument('-fno-exceptions'), language: 'objcpp')
+    endif
 endif
 
 mkxp_polyfill_config.set('MKXPZ_NO_SPRINTF', not compilers['cpp'].has_header_symbol('stdio.h', 'sprintf'))
@@ -561,8 +566,6 @@ if is_libretro
         error('Unsupported WASI target "' + wasi_target + '".')
     endif
     message('WASI target: "' + wasi_target + '"')
-
-    global_cpp_args += '-fno-rtti'
 else
     global_args += '-DHAVE_NANOSLEEP'
 endif

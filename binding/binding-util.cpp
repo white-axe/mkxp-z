@@ -61,6 +61,8 @@ RbData::~RbData() {}
 
 /* Indexed with Exception::Type */
 const RbException excToRbExc[] = {
+    Ok,
+
     RGSS,        /* RGSSError          */
     Reset,       /* Reset/RGSSReset */
     ErrnoENOENT, /* NoFileError        */
