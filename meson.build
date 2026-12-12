@@ -135,6 +135,28 @@ if is_orbisdev
     link_test_args += '-r'
 endif
 
+if is_libretro
+    # If possible, put all functions and data objects in their own sections to allow the linker to remove dead code
+    if host_system not in ['windows', 'cygwin']
+        add_global_arguments(meson.get_compiler('c').first_supported_argument('-ffunction-sections'), language: 'c')
+        extra_base_cflags += meson.get_compiler('c').first_supported_argument('-ffunction-sections')
+        add_global_arguments(meson.get_compiler('cpp').first_supported_argument('-ffunction-sections'), language: 'cpp')
+        extra_base_cppflags += meson.get_compiler('cpp').first_supported_argument('-ffunction-sections')
+        add_global_arguments(meson.get_compiler('c').first_supported_argument('-fdata-sections'), language: 'c')
+        extra_base_cflags += meson.get_compiler('c').first_supported_argument('-fdata-sections')
+        add_global_arguments(meson.get_compiler('cpp').first_supported_argument('-fdata-sections'), language: 'cpp')
+        extra_base_cppflags += meson.get_compiler('cpp').first_supported_argument('-fdata-sections')
+    endif
+    if not core_is_static and meson.get_compiler('cpp').has_link_argument('-Wl,--gc-sections')
+        global_link_args += '-Wl,--gc-sections'
+    endif
+
+    # If possible, stop the linker from reexporting the symbols from the static libraries we use (e.g. zlib)
+    if not core_is_static and meson.get_compiler('cpp').has_link_argument('-Wl,--version-script,' + meson.project_source_root() / 'libretro/link.T') # Only works with GNU linker and LLVM linker
+        global_link_args += '-Wl,--version-script,' + meson.project_source_root() / 'libretro/link.T'
+    endif
+endif
+
 mkxp_polyfill_config = configuration_data()
 mkxp_polyfill_includes = []
 
@@ -669,6 +691,7 @@ global_dependencies += declare_dependency(
         dependencies: global_dependencies,
         c_args: global_args,
         cpp_args: global_args + global_cpp_args + (mkxp_polyfill_needs_cpp17 ? ['-std=c++17'] : []),
+        override_options: {'c_std': c_std, 'cpp_std': cpp_std},
         include_directories: global_include_dirs,
         sources: [
             'src/mkxp-polyfill.cpp',
@@ -739,20 +762,6 @@ if is_libretro
         ],
     )
 
-    libmkxp = static_library(
-        meson.project_name(),
-        sources: global_sources,
-        dependencies: global_dependencies,
-        include_directories: global_include_dirs,
-        c_args: global_args,
-        cpp_args: global_args + global_cpp_args,
-        objc_args: global_args + global_objc_args,
-        objcpp_args: global_args + global_objc_args + global_cpp_args + global_objcpp_args,
-        override_options: {'c_std': c_std, 'cpp_std': cpp_std},
-        pic: use_pic,
-        gnu_symbol_visibility: 'hidden',
-    )
-
     if core_is_static
         # We need to do this to force Meson to actually put all of our dependencies' object files into the static libretro core
         global_dependencies_processed = []
@@ -766,14 +775,18 @@ if is_libretro
     libretro = build_target(
         meson.project_name() + '_libretro',
         name_prefix: '',
-        sources: [
-            git_hash_file, # Dummy source file just so that Meson doesn't complain about the libretro core not having any sources
-        ],
-        link_whole: libmkxp,
+        sources: global_sources,
         dependencies: global_dependencies_processed,
+        include_directories: global_include_dirs,
+        c_args: global_args,
+        cpp_args: global_args + global_cpp_args,
+        objc_args: global_args + global_objc_args,
+        objcpp_args: global_args + global_objc_args + global_cpp_args + global_objcpp_args,
+        override_options: {'c_std': c_std, 'cpp_std': cpp_std},
         pic: use_pic,
         target_type: core_is_static ? 'static_library' : 'shared_library',
         link_args: global_link_args,
+        gnu_symbol_visibility: 'hidden',
         install: true, # Prevents Meson from creating thin archives; see https://github.com/mesonbuild/meson/issues/9479
     )
 else
