@@ -12,4 +12,5 @@ diff_files =
     mpg123-libsyn123.patch,
     mpg123-locale.patch,
     mpg123-pic.patch,
+    mpg123-sys-errlist.patch,
     end-of-diff-files.patch
