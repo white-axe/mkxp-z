@@ -142,10 +142,18 @@ if is_libretro
         extra_base_cflags += meson.get_compiler('c').first_supported_argument('-ffunction-sections')
         add_global_arguments(meson.get_compiler('cpp').first_supported_argument('-ffunction-sections'), language: 'cpp')
         extra_base_cppflags += meson.get_compiler('cpp').first_supported_argument('-ffunction-sections')
+        if host_system == 'darwin'
+            add_global_arguments(meson.get_compiler('objc').first_supported_argument('-ffunction-sections'), language: 'objc')
+            add_global_arguments(meson.get_compiler('objcpp').first_supported_argument('-ffunction-sections'), language: 'objcpp')
+        endif
         add_global_arguments(meson.get_compiler('c').first_supported_argument('-fdata-sections'), language: 'c')
         extra_base_cflags += meson.get_compiler('c').first_supported_argument('-fdata-sections')
         add_global_arguments(meson.get_compiler('cpp').first_supported_argument('-fdata-sections'), language: 'cpp')
         extra_base_cppflags += meson.get_compiler('cpp').first_supported_argument('-fdata-sections')
+        if host_system == 'darwin'
+            add_global_arguments(meson.get_compiler('objc').first_supported_argument('-fdata-sections'), language: 'objc')
+            add_global_arguments(meson.get_compiler('objcpp').first_supported_argument('-fdata-sections'), language: 'objcpp')
+        endif
     endif
     if not core_is_static and meson.get_compiler('cpp').has_link_argument('-Wl,--gc-sections')
         global_link_args += '-Wl,--gc-sections'
