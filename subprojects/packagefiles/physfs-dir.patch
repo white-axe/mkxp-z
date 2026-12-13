@@ -1,55 +1,76 @@
-# Stops PhysFS from trying to get the base directory and user directory because it fails on Emscripten and on game consoles. Instead, we use sane defaults.
+# Stops PhysFS from trying to get the base directory and user directory in libretro builds because it fails on Emscripten and on game consoles. Instead, we use sane defaults.
 
 --- a/src/physfs.c
 +++ b/src/physfs.c
-@@ -1226,10 +1226,10 @@ int PHYSFS_init(const char *argv0)
+@@ -1104,6 +1104,15 @@ static int freeDirHandle(DirHandle *dh, FileHandle *openList)
  
-     if (!initializeMutexes()) goto initFailed;
+ static char *calculateBaseDir(const char *argv0)
+ {
++#ifdef MKXPZ_RETRO
++    char *buffer = (char *)allocator.Malloc(sizeof "/");
++    if (buffer == NULL) {
++        PHYSFS_setErrorCode(PHYSFS_ERR_OUT_OF_MEMORY);
++        return NULL;
++    }
++    strcpy(buffer, "/");
++    return buffer;
++#else
+     const char dirsep = __PHYSFS_platformDirSeparator;
+     char *retval = NULL;
+     char *ptr = NULL;
+@@ -1129,6 +1138,7 @@ static char *calculateBaseDir(const char *argv0)
  
--    baseDir = calculateBaseDir(argv0);
-+    baseDir = "/";
+     /* argv0 wasn't helpful. */
+     BAIL(PHYSFS_ERR_INVALID_ARGUMENT, NULL);
++#endif /* MKXPZ_RETRO */
+ } /* calculateBaseDir */
+ 
+ 
+@@ -1229,7 +1239,16 @@ int PHYSFS_init(const char *argv0)
+     baseDir = calculateBaseDir(argv0);
      if (!baseDir) goto initFailed;
  
--    userDir = __PHYSFS_platformCalcUserDir();
-+    userDir = "/";
++#ifdef MKXPZ_RETRO
++    userDir = (char *)allocator.Malloc(sizeof "/");
++    if (userDir == NULL) {
++        PHYSFS_setErrorCode(PHYSFS_ERR_OUT_OF_MEMORY);
++        return 0;
++    }
++    strcpy(userDir, "/");
++#else
+     userDir = __PHYSFS_platformCalcUserDir();
++#endif /* MKXPZ_RETRO */
      if (!userDir) goto initFailed;
  
      /* Platform layer is required to append a dirsep. */
-@@ -1367,13 +1367,11 @@ static int doDeinit(void)
- 
-     if (baseDir != NULL)
-     {
--        allocator.Free(baseDir);
-         baseDir = NULL;
-     } /* if */
- 
-     if (userDir != NULL)
-     {
--        allocator.Free(userDir);
-         userDir = NULL;
-     } /* if */
- 
 --- a/src/physfs_platform_posix.c
 +++ b/src/physfs_platform_posix.c
-@@ -109,8 +109,8 @@ char *__PHYSFS_platformCalcUserDir(void)
-         } /* if */
+@@ -15,7 +15,9 @@
+ #include <ctype.h>
+ #include <sys/types.h>
+ #include <sys/stat.h>
+-#include <pwd.h>
++#ifndef MKXPZ_RETRO
++#  include <pwd.h>
++#endif /* MKXPZ_RETRO */
+ #include <dirent.h>
+ #include <errno.h>
+ #include <fcntl.h>
+@@ -58,6 +60,9 @@ static inline PHYSFS_ErrorCode errcodeFromErrno(void)
+ 
+ static char *getUserDirByUID(void)
+ {
++#ifdef MKXPZ_RETRO
++    return NULL;
++#else
+     uid_t uid = getuid();
+     struct passwd *pw;
+     char *retval = NULL;
+@@ -80,6 +85,7 @@ static char *getUserDirByUID(void)
      } /* if */
- 
--    if (retval == NULL)
--        retval = getUserDirByUID();
-+
-+
- 
+     
      return retval;
- } /* __PHYSFS_platformCalcUserDir */
---- a/src/physfs_platform_unix.c
-+++ b/src/physfs_platform_unix.c
-@@ -227,7 +227,7 @@ static char *readSymLink(const char *path)
-              break;   /* out of memory. */
-          retval = ptr;
++#endif /* MKXPZ_RETRO */
+ } /* getUserDirByUID */
  
--         rc = readlink(path, retval, len);
-+         rc = -1;
-          if (rc == -1)
-              break;  /* not a symlink, i/o error, etc. */
  
