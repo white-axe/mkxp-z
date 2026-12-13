@@ -63,6 +63,7 @@ void *__PHYSFS_libretroOpenWrite(const char *filename) {
     }
     return handle;
 #else
+    PHYSFS_setErrorCode(PHYSFS_ERR_IO);
     return NULL;
 #endif /* MKXPZ_RETRO */
 }
@@ -91,6 +92,7 @@ void *__PHYSFS_libretroOpenAppend(const char *filename) {
     }
     return handle;
 #else
+    PHYSFS_setErrorCode(PHYSFS_ERR_IO);
     return NULL;
 #endif /* MKXPZ_RETRO */
 }
