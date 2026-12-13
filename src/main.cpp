@@ -33,8 +33,6 @@
 #include <SDL_sound.h>
 #include <SDL_ttf.h>
 
-#include <libretro.h>
-
 #include <cassert>
 #include <cstring>
 #include <string>
@@ -96,7 +94,6 @@ __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
 bool mkxp_use_angle = true;
 #endif // MKXPZ_HAVE_ANGLE
 
-struct retro_vfs_interface_info mkxp_vfs;
 int mkxp_physfs_allow_duplicates = false;
 
 static void rgssThreadError(RGSSThreadData *rtData, const std::string &msg);

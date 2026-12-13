@@ -484,6 +484,22 @@ mkxp_polyfill_config.set('MKXPZ_NO_GMTIME_S_WOE32', is_orbisdev or not compilers
     }
 ''', args: link_test_args, name: 'gmtime_s (Windows version) sanity check'))
 
+mkxp_polyfill_config.set('MKXPZ_NO_LSTAT', not compilers['cpp'].has_header_symbol('sys/stat.h', 'lstat') or not compilers['cpp'].links('''
+    #include <sys/stat.h>
+    int main(void) {
+        struct stat st;
+        return lstat("A", &st) == 0 && st.st_size > 0 ? 0 : 1;
+    }
+''', args: link_test_args, name: 'lstat sanity check'))
+
+mkxp_polyfill_config.set('MKXPZ_NO_READLINK', compilers['cpp'].has_header_symbol('unistd.h', 'readlink') and not compilers['cpp'].links('''
+    #include <unistd.h>
+    int main(void) {
+        char buffer[256];
+        return readlink("A", buffer, sizeof buffer) > 0 ? 0 : 1;
+    }
+''', args: link_test_args, name: 'readlink sanity check'))
+
 if compilers['cpp'].compiles('''
     namespace std {
         template <class CharT, class Traits, class Allocator> class basic_string;

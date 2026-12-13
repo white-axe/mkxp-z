@@ -27,6 +27,7 @@ extern "C" int isascii(int c) {
 
 #include <array>
 #include <cassert>
+#include <cerrno>
 #include <cmath>
 #include <condition_variable>
 #include <cstdio>
@@ -54,6 +55,10 @@ extern "C" int isascii(int c) {
 #  include <unistd.h>
 #elif !defined(MKXPZ_NO_NANOSLEEP)
 #  include <time.h>
+#endif
+
+#ifdef MKXPZ_NO_READLINK
+#  include <unistd.h>
 #endif
 
 #ifndef MKXPZ_NO_STD_MUTEX
@@ -437,12 +442,19 @@ extern "C" void *memccpy(void *dest, const void *src, int c, size_t n) {
 #ifdef MKXPZ_NO_FSYNC
 #  ifdef _WIN32
 #    include <io.h>
-int fsync(int fd) {
+extern "C" int fsync(int fd) {
     return _commit(fd);
 }
 #  else
 #    error "no function for flushing a file descriptor"
 #  endif
+#endif
+
+#ifdef MKXPZ_NO_READLINK
+extern "C" ssize_t readlink(const char *path, char *buf, size_t bufsize) {
+    errno = ENOSYS;
+    return -1;
+}
 #endif
 
 extern "C" void *mkxp_aligned_malloc(size_t alignment, size_t size) {
