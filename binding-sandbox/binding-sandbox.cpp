@@ -1039,7 +1039,7 @@ void sandbox_binding_init::operator()() {
                     BOOST_ASIO_CORO_REENTER (this) {
                         SANDBOX_AWAIT(check_arity, argc, 1, 2);
                         if (argc > 1) {
-                            SANDBOX_AWAIT_S(0, rb_proc_new, string_force_utf8, sb()->ref<VALUE>(argv, 0));
+                            SANDBOX_AWAIT_S(0, rb_proc_new, string_force_utf8, sb()->ref<VALUE>(argv, 1));
                         } else {
                             SANDBOX_AWAIT_S(0, rb_proc_new, string_force_utf8, SANDBOX_UNDEF);
                         }
@@ -1226,15 +1226,7 @@ void sandbox_run_rmxp_scripts::operator()() {
         SANDBOX_AWAIT(rb_gv_set, "BTEST", SANDBOX_BOOL_TO_VALUE(shState->config().editor.battleTest));
 
         // Unmarshal the script array into slot 1
-        if (rgssVer == 1) {
-            SANDBOX_AWAIT_S(0, rb_file_open, "Data/Scripts.rxdata", "rb");
-        } else if (rgssVer == 2) {
-            SANDBOX_AWAIT_S(0, rb_file_open, "Data/Scripts.rvdata", "rb");
-        } else if (rgssVer == 3) {
-            SANDBOX_AWAIT_S(0, rb_file_open, "Data/Scripts.rvdata2", "rb");
-        } else {
-            MKXPZ_FORCED_ASSERT_WITH_MESSAGE(false, "RGSS version is something other than 1, 2 or 3");
-        }
+        SANDBOX_AWAIT_S(0, rb_file_open, shState->config().game.scripts.c_str(), "rb");
         SANDBOX_AWAIT_S(1, marshal_load, SANDBOX_SLOT(0));
         SANDBOX_AWAIT(rb_io_close, SANDBOX_SLOT(0));
 
