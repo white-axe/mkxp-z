@@ -738,7 +738,7 @@ void sandbox_binding_init::operator()() {
                     BOOST_ASIO_CORO_REENTER (this) {
                         SANDBOX_AWAIT(check_arity, argc, 1, 2);
                         if (argc > 1) {
-                            SANDBOX_AWAIT_S(0, rb_proc_new, string_force_utf8, sb()->ref<VALUE>(argv, 0));
+                            SANDBOX_AWAIT_S(0, rb_proc_new, string_force_utf8, sb()->ref<VALUE>(argv, 1));
                         } else {
                             SANDBOX_AWAIT_S(0, rb_proc_new, string_force_utf8, SANDBOX_UNDEF);
                         }
