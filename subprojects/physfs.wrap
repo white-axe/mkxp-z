@@ -11,4 +11,5 @@ diff_files =
     physfs-allow-duplicates.patch,
     physfs-dir.patch,
     physfs-mkxp-polyfill.patch,
+    physfs-unknown-platform.patch,
     end-of-diff-files.patch
