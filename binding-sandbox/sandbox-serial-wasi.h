@@ -153,7 +153,7 @@ bool wasi_instance::sandbox_deserialize(const void *&data, mkxp_sandbox::wasm_si
             if (!::sandbox_deserialize(num_free_handles, data, max_size)) return false;
             if (i + num_free_handles > size || i + num_free_handles < i) return false;
             for (uint32_t j = i; j < i + num_free_handles; ++j) {
-                if (fdtable[i].type != wasi_fd_type::FSDIR && fdtable[i].type != wasi_fd_type::FSFILE) {
+                if (fdtable[j].type != wasi_fd_type::FSDIR && fdtable[j].type != wasi_fd_type::FSFILE) {
                     continue;
                 }
                 deallocate_file_descriptor(j);
