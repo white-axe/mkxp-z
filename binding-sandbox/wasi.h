@@ -412,7 +412,7 @@ struct wasi_instance {
     wasi_instance(std::shared_ptr<struct w2c_ruby> ruby);
     ~wasi_instance();
     uint32_t allocate_file_descriptor(enum wasi_fd_type type, void *handle = nullptr);
-    void deallocate_file_descriptor(uint32_t fd);
+    void deallocate_file_descriptor(uint32_t fd, bool add_to_vacant_fds = true);
 
     // Gets a pointer to the given address in sandbox memory.
     // Unlike `sandbox_ref`, the address does not need to be aligned.

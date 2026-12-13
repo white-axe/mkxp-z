@@ -165,7 +165,7 @@ static void close_file_stream(struct wasi_instance *wasi, uint32_t fd) {
     wasi->fdtable[fd].file_stream()->root = 0;
 }
 
-void wasi_instance::deallocate_file_descriptor(uint32_t fd) {
+void wasi_instance::deallocate_file_descriptor(uint32_t fd, bool add_to_vacant_fds) {
     if (fd >= fdtable.size() || fdtable[fd].type == wasi_fd_type::VACANT) {
         return;
     }
@@ -201,16 +201,18 @@ void wasi_instance::deallocate_file_descriptor(uint32_t fd) {
         }
     }
 
-    if (fd == fdtable.size() - 1) {
-        fdtable.pop_back();
-        while (!fdtable.empty() && fdtable.back().type == wasi_fd_type::VACANT) {
-            assert(!vacant_fds.empty() && vacant_fds.maximum() == fdtable.size() - 1);
-            vacant_fds.pop_maximum();
+    if (add_to_vacant_fds) {
+        if (fd == fdtable.size() - 1) {
             fdtable.pop_back();
+            while (!fdtable.empty() && fdtable.back().type == wasi_fd_type::VACANT) {
+                assert(!vacant_fds.empty() && vacant_fds.maximum() == fdtable.size() - 1);
+                vacant_fds.pop_maximum();
+                fdtable.pop_back();
+            }
+        } else {
+            fdtable[fd] = {nullptr, wasi_fd_type::VACANT};
+            vacant_fds.push(fd);
         }
-    } else {
-        fdtable[fd] = {nullptr, wasi_fd_type::VACANT};
-        vacant_fds.push(fd);
     }
 }
 
