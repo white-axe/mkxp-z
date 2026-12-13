@@ -437,7 +437,7 @@ extern "C" void *memccpy(void *dest, const void *src, int c, size_t n) {
 #ifdef MKXPZ_NO_FSYNC
 #  ifdef _WIN32
 #    include <io.h>
-int fsync(int fd) {
+extern "C" int fsync(int fd) {
     return _commit(fd);
 }
 #  else
