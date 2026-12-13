@@ -10,7 +10,7 @@
 +
  
  #include "physfs_internal.h"
- #include <libretro.h>
+ 
 @@ -369,15 +369,15 @@ int __PHYSFS_platformStat(const char *fname, PHYSFS_Stat *st, const int follow)
  
  typedef struct
@@ -35,7 +35,7 @@
      PthreadMutex *m = (PthreadMutex *) allocator.Malloc(sizeof (PthreadMutex));
      BAIL_IF(!m, PHYSFS_ERR_OUT_OF_MEMORY, NULL);
 -    rc = pthread_mutex_init(&m->mutex, NULL);
-+    rc = mkxp_mutex_init(&m->mutex, false);
++    rc = mkxp_mutex_init(&m->mutex, 0 /* false */);
      if (rc != 0)
      {
          allocator.Free(m);
