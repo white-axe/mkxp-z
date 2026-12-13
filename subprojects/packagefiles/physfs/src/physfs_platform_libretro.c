@@ -25,34 +25,51 @@
 #include <assert.h>
 #include <string.h>
 
-#include <libretro.h>
+#ifdef MKXPZ_RETRO
+#  include <libretro.h>
+#endif /* MKXPZ_RETRO */
 
+#ifdef MKXPZ_RETRO
 extern struct retro_vfs_interface_info mkxp_vfs;
+#endif /* MKXPZ_RETRO */
 
 int __PHYSFS_libretroVfsIsActive(void) {
+#ifdef MKXPZ_RETRO
     return mkxp_vfs.required_interface_version >= 3;
+#else
+    return 0;
+#endif /* MKXPZ_RETRO */
 }
 
 void *__PHYSFS_libretroOpenRead(const char *filename) {
     assert(__PHYSFS_libretroVfsIsActive());
+#ifdef MKXPZ_RETRO
     struct retro_vfs_file_handle *handle = mkxp_vfs.iface->open(filename, RETRO_VFS_FILE_ACCESS_READ, RETRO_VFS_FILE_ACCESS_HINT_NONE);
     if (handle == NULL) {
         PHYSFS_setErrorCode(PHYSFS_ERR_IO);
     }
     return handle;
+#else
+    return NULL;
+#endif /* MKXPZ_RETRO */
 }
 
 void *__PHYSFS_libretroOpenWrite(const char *filename) {
     assert(__PHYSFS_libretroVfsIsActive());
+#ifdef MKXPZ_RETRO
     struct retro_vfs_file_handle *handle = mkxp_vfs.iface->open(filename, RETRO_VFS_FILE_ACCESS_WRITE, RETRO_VFS_FILE_ACCESS_HINT_NONE);
     if (handle == NULL) {
         PHYSFS_setErrorCode(PHYSFS_ERR_IO);
     }
     return handle;
+#else
+    return NULL;
+#endif /* MKXPZ_RETRO */
 }
 
 void *__PHYSFS_libretroOpenAppend(const char *filename) {
     assert(__PHYSFS_libretroVfsIsActive());
+#ifdef MKXPZ_RETRO
     struct retro_vfs_file_handle *handle;
     if (mkxp_vfs.iface->stat(filename, NULL) & RETRO_VFS_STAT_IS_VALID) {
         handle = mkxp_vfs.iface->open(filename, RETRO_VFS_FILE_ACCESS_WRITE | RETRO_VFS_FILE_ACCESS_UPDATE_EXISTING, RETRO_VFS_FILE_ACCESS_HINT_NONE);
@@ -73,56 +90,85 @@ void *__PHYSFS_libretroOpenAppend(const char *filename) {
         }
     }
     return handle;
+#else
+    return NULL;
+#endif /* MKXPZ_RETRO */
 }
 
 PHYSFS_sint64 __PHYSFS_libretroRead(void *opaque, void *buf, PHYSFS_uint64 len) {
     assert(__PHYSFS_libretroVfsIsActive());
+#ifdef MKXPZ_RETRO
     PHYSFS_sint64 result = (PHYSFS_sint64)mkxp_vfs.iface->read((struct retro_vfs_file_handle *)opaque, buf, (uint64_t)len);
     if (result == -1) {
         PHYSFS_setErrorCode(PHYSFS_ERR_IO);
     }
     return result;
+#else
+    PHYSFS_setErrorCode(PHYSFS_ERR_IO);
+    return -1;
+#endif /* MKXPZ_RETRO */
 }
 
 PHYSFS_sint64 __PHYSFS_libretroWrite(void *opaque, const void *buffer, PHYSFS_uint64 len) {
     assert(__PHYSFS_libretroVfsIsActive());
+#ifdef MKXPZ_RETRO
     PHYSFS_sint64 result = (PHYSFS_sint64)mkxp_vfs.iface->write((struct retro_vfs_file_handle *)opaque, buffer, (uint64_t)len);
     if (result == -1) {
         PHYSFS_setErrorCode(PHYSFS_ERR_IO);
     }
     return result;
+#else
+    PHYSFS_setErrorCode(PHYSFS_ERR_IO);
+    return -1;
+#endif /* MKXPZ_RETRO */
 }
 
 int __PHYSFS_libretroSeek(void *opaque, PHYSFS_uint64 pos) {
     assert(__PHYSFS_libretroVfsIsActive());
+#ifdef MKXPZ_RETRO
     if (mkxp_vfs.iface->seek((struct retro_vfs_file_handle *)opaque, (int64_t)pos, RETRO_VFS_SEEK_POSITION_START) == -1) {
         PHYSFS_setErrorCode(PHYSFS_ERR_IO);
         return 0;
     }
     return 1;
+#else
+    PHYSFS_setErrorCode(PHYSFS_ERR_IO);
+    return 0;
+#endif /* MKXPZ_RETRO */
 }
 
 PHYSFS_sint64 __PHYSFS_libretroTell(void *opaque) {
     assert(__PHYSFS_libretroVfsIsActive());
+#ifdef MKXPZ_RETRO
     PHYSFS_sint64 result = (PHYSFS_sint64)mkxp_vfs.iface->tell((struct retro_vfs_file_handle *)opaque);
     if (result == -1) {
         PHYSFS_setErrorCode(PHYSFS_ERR_IO);
     }
     return result;
+#else
+    PHYSFS_setErrorCode(PHYSFS_ERR_IO);
+    return -1;
+#endif /* MKXPZ_RETRO */
 }
 
 PHYSFS_sint64 __PHYSFS_libretroFileLength(void *handle) {
     assert(__PHYSFS_libretroVfsIsActive());
+#ifdef MKXPZ_RETRO
     PHYSFS_sint64 result = (PHYSFS_sint64)mkxp_vfs.iface->size((struct retro_vfs_file_handle *)handle);
     if (result == -1) {
         PHYSFS_setErrorCode(PHYSFS_ERR_IO);
     }
     return result;
+#else
+    PHYSFS_setErrorCode(PHYSFS_ERR_IO);
+    return -1;
+#endif /* MKXPZ_RETRO */
 }
 
 int __PHYSFS_libretroStat(const char *fn, PHYSFS_Stat *stat, const int follow) {
     assert(__PHYSFS_libretroVfsIsActive());
 
+#ifdef MKXPZ_RETRO
     PHYSFS_sint64 size;
     int flags;
     if (mkxp_vfs.required_interface_version >= 4) {
@@ -157,25 +203,37 @@ int __PHYSFS_libretroStat(const char *fn, PHYSFS_Stat *stat, const int follow) {
     stat->readonly = 0;
 
     return 1;
+#else
+    PHYSFS_setErrorCode(PHYSFS_ERR_IO);
+    return 0;
+#endif /* MKXPZ_RETRO */
 }
 
 int __PHYSFS_libretroFlush(void *opaque) {
     assert(__PHYSFS_libretroVfsIsActive());
+#ifdef MKXPZ_RETRO
     if (mkxp_vfs.iface->flush((struct retro_vfs_file_handle *)opaque) == -1) {
         PHYSFS_setErrorCode(PHYSFS_ERR_IO);
         return 0;
     }
     return 1;
+#else
+    PHYSFS_setErrorCode(PHYSFS_ERR_IO);
+    return 0;
+#endif /* MKXPZ_RETRO */
 }
 
 void __PHYSFS_libretroClose(void *opaque) {
     assert(__PHYSFS_libretroVfsIsActive());
+#ifdef MKXPZ_RETRO
     mkxp_vfs.iface->close((struct retro_vfs_file_handle *)opaque);
+#endif /* MKXPZ_RETRO */
 }
 
 PHYSFS_EnumerateCallbackResult __PHYSFS_libretroEnumerate(const char *dirname, PHYSFS_EnumerateCallback callback, const char *origdir, void *callbackdata) {
     assert(__PHYSFS_libretroVfsIsActive());
 
+#ifdef MKXPZ_RETRO
     struct retro_vfs_dir_handle *handle = mkxp_vfs.iface->opendir(dirname, 1);
     if (handle == NULL) {
         PHYSFS_setErrorCode(PHYSFS_ERR_IO);
@@ -196,22 +254,36 @@ PHYSFS_EnumerateCallbackResult __PHYSFS_libretroEnumerate(const char *dirname, P
 
     mkxp_vfs.iface->closedir(handle);
     return result;
+#else
+    PHYSFS_setErrorCode(PHYSFS_ERR_IO);
+    return PHYSFS_ENUM_ERROR;
+#endif /* MKXPZ_RETRO */
 }
 
 int __PHYSFS_libretroMkDir(const char *path) {
     assert(__PHYSFS_libretroVfsIsActive());
+#ifdef MKXPZ_RETRO
     if (mkxp_vfs.iface->mkdir(path) == -1) {
         PHYSFS_setErrorCode(PHYSFS_ERR_IO);
         return 0;
     }
     return 1;
+#else
+    PHYSFS_setErrorCode(PHYSFS_ERR_IO);
+    return 0;
+#endif /* MKXPZ_RETRO */
 }
 
 int __PHYSFS_libretroDelete(const char *path) {
     assert(__PHYSFS_libretroVfsIsActive());
+#ifdef MKXPZ_RETRO
     if (mkxp_vfs.iface->remove(path) == -1) {
         PHYSFS_setErrorCode(PHYSFS_ERR_IO);
         return 0;
     }
     return 1;
+#else
+    PHYSFS_setErrorCode(PHYSFS_ERR_IO);
+    return 0;
+#endif /* MKXPZ_RETRO */
 }
