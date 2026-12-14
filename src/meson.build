@@ -1330,7 +1330,6 @@ if not is_libretro
 
         libyaml = dependency('yaml-0.1', allow_fallback: false, method: 'pkg-config', required: get_option('libyaml_system').disable_auto_if(default_system_disabled).enable_auto_if(default_system_enabled))
         if not libyaml.found()
-
             libyaml_options = meson_base_options
             libyaml = subproject('libyaml', default_options: libyaml_options)
             libyaml_includes = ['-I' + libyaml.get_variable('includedir')]
