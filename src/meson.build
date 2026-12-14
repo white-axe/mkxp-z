@@ -153,18 +153,11 @@ endif
 
 zlib = dependency('zlib', allow_fallback: false, method: 'pkg-config', required: get_option('zlib_system').disable_auto_if(default_system_disabled).enable_auto_if(default_system_enabled))
 if not zlib.found()
-    zlib_options = cmake.subproject_options()
-    zlib_options.add_cmake_defines(cmake_base_options + {
-        'BUILD_SHARED_LIBS': false,
-        'ZLIB_BUILD_EXAMPLES': false,
-    })
-    foreach opt, val : cmake_override_options
-        zlib_options.set_override_option(opt, val)
-    endforeach
-    zlib = cmake.subproject('zlib', options: zlib_options).dependency('z')
-    zlib_includes = ['-I' + meson.project_source_root() / 'subprojects' / ('zlib-' + zlib.version()), '-I' + meson.project_build_root() / 'subprojects' / ('zlib-' + zlib.version()) / '__CMake_build']
-    zlib_libs = ['-L' + meson.project_build_root() / 'subprojects' / ('zlib-' + zlib.version())]
-    meson.override_dependency('zlib', zlib, static: true)
+    zlib_options = meson_base_options
+    zlib = subproject('zlib', default_options: zlib_options)
+    zlib_includes = ['-I' + zlib.get_variable('includedir')]
+    zlib_libs = ['-L' + zlib.get_variable('libdir')]
+    zlib = zlib.get_variable('zlib')
 else
     zlib_includes = ['-I' + zlib.get_variable(pkgconfig: 'includedir')]
     zlib_libs = ['-L' + zlib.get_variable(pkgconfig: 'libdir')]
@@ -1337,17 +1330,12 @@ if not is_libretro
 
         libyaml = dependency('yaml-0.1', allow_fallback: false, method: 'pkg-config', required: get_option('libyaml_system').disable_auto_if(default_system_disabled).enable_auto_if(default_system_enabled))
         if not libyaml.found()
-            libyaml_options = cmake.subproject_options()
-            libyaml_options.add_cmake_defines(cmake_base_options + {
-                'BUILD_SHARED_LIBS': false,
-            })
-            foreach opt, val : cmake_override_options
-                libyaml_options.set_override_option(opt, val)
-            endforeach
-            libyaml = cmake.subproject('libyaml', options: libyaml_options).dependency('yaml')
-            libyaml_includes = ['-I' + meson.project_source_root() / 'subprojects' / 'libyaml' / 'include', '-I' + meson.project_build_root() / 'subprojects' / 'libyaml' / '__CMake_build' / 'include']
-            libyaml_libs = ['-L' + meson.project_build_root() / 'subprojects' / 'libyaml']
-            meson.override_dependency('yaml-0.1', libyaml, static: true)
+
+            libyaml_options = meson_base_options
+            libyaml = subproject('libyaml', default_options: libyaml_options)
+            libyaml_includes = ['-I' + libyaml.get_variable('includedir')]
+            libyaml_libs = ['-L' + libyaml.get_variable('libdir')]
+            libyaml = libyaml.get_variable('libyaml')
         else
             libyaml_includes = ['-I' + libyaml.get_variable(pkgconfig: 'includedir')]
             libyaml_libs = ['-L' + libyaml.get_variable(pkgconfig: 'libdir')]
