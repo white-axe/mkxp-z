@@ -7,6 +7,7 @@ patch_directory = ruby-wasi-3.3
 diff_files =
     ruby-wasi-3.3-lto.patch,
     ruby-wasi-3.3-mkxp-z-patches.patch,
+    ruby-wasi-3.3-nkf-date-time.patch,
     ruby-wasi-3.3-prng-time.patch,
     ruby-wasi-3.3-ruby-bindings.patch,
     ruby-wasi-3.3-sockets.patch,

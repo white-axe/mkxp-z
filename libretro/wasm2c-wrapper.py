@@ -1,5 +1,5 @@
+import hashlib
 import os
-import random
 import re
 import shutil
 import subprocess
@@ -23,7 +23,7 @@ with open(output_prefix + '-impl.h', 'r') as impl_file, open(output_prefix + '-f
         if match is None:
             continue
         func_type = match.group(1)
-        func_types_file.write('#define ' + func_type + ' "' + ''.join('\\x' + hex(byte)[2:] for byte in random.randbytes(32)) + '"\n')
+        func_types_file.write('#define ' + func_type + ' "' + ''.join('\\x' + hex(byte)[2:] for byte in hashlib.sha256(func_type.encode()).digest()) + '"\n')
 
 # Find all the function types declared using `FUNC_TYPE_DECL_EXTERN_T` and remove them (we redeclared them in the func-types header above)
 # to fix the "initializer element is not constant" compilation error that occurs when using GCC versions earlier than 8.1.0
