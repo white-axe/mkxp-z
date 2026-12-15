@@ -755,7 +755,7 @@ if is_libretro
     wabt = subproject('wabt').get_variable('wabt')
     wasm2c = subproject('wabt').get_variable('wasm2c')
 
-    num_outputs = 256
+    num_outputs = 32
     outputs = [
         'mkxp-sandbox-ruby.h',
         'mkxp-sandbox-ruby-impl.h',
