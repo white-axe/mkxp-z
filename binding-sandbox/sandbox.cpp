@@ -85,7 +85,7 @@ sandbox::sandbox(const Config &conf) : ruby(new struct w2c_ruby), wasi(new wasi_
     // Determine Ruby command-line arguments
     std::vector<std::string> args{"mkxp-z"};
     args.push_back("-EUTF-8"); // Sets the default external encoding to UTF-8
-    args.push_back("/Dist/bin/mkxp-z");
+    args.push_back("-e ");
 
     // Copy all the command-line arguments into the sandbox (sandboxed code can't access memory that's outside the sandbox!)
     wasm_ptr_t argv_buf = sandbox_malloc(args.size() * sizeof(wasm_ptr_t));

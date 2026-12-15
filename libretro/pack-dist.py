@@ -25,6 +25,3 @@ with zipfile.ZipFile(output_path, mode='w', compression=zipfile.ZIP_DEFLATED, co
         'COPYING.ja',
     ):
         archive.write(os.path.join(src_path, license_filename), arcname='lib/ruby/' + license_filename)
-
-    # Create a dummy executable in the dist zip that we will use as argv[0]
-    archive.writestr('bin/mkxp-z', '')
