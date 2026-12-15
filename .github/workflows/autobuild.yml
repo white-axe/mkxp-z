@@ -18,6 +18,7 @@ jobs:
       matrix:
         include:
           - version: 3.1
+          - version: wasi-3.3
     env:
       packages: autoconf meson python3
     steps:
@@ -1134,8 +1135,8 @@ jobs:
           name: mkxp-z.macos.universal.app.${{github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name}}-${{steps.short-sha.outputs.sha}}
           path: artifact-bundle
 
-  build-libretro-stage1:
-    name: LR stage 1
+  build-libretro-sandbox:
+    name: LR sandbox
     runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.short-sha.outputs.sha }}
@@ -1153,7 +1154,9 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt update
-          sudo apt install -y git curl build-essential automake libtool zip universal-ctags ruby
+          sudo apt install -y binaryen ccache cmake diffutils git make meson ruby universal-ctags
+          sudo apt install -y gcc g++
+          sudo apt install -y curl
 
       - name: Set up WASI SDK
         run: |
@@ -1162,24 +1165,57 @@ jobs:
           tar -xzf ${{ runner.temp }}/wasi-sdk.tar.gz -C ${{ runner.temp }}/wasi-sdk --strip-components=1
           rm ${{ runner.temp }}/wasi-sdk.tar.gz
 
-      - name: Set up Binaryen
-        run: |
-          curl -Lo ${{ runner.temp }}/binaryen.tar.gz https://github.com/WebAssembly/binaryen/releases/download/version_126/binaryen-version_126-x86_64-linux.tar.gz
-          mkdir ${{ runner.temp }}/binaryen
-          tar -xzf ${{ runner.temp }}/binaryen.tar.gz -C ${{ runner.temp }}/binaryen --strip-components=1
-          rm ${{ runner.temp }}/binaryen.tar.gz
+      - name: Restore from cache
+        if: true
+        uses: actions/cache/restore@v6
+        with:
+          path: ccache
+          key: libretro-sandbox-
+          restore-keys: libretro-sandbox-
 
-      - name: Build stage 1
+      - name: Set up ccache
         run: |
-          cd libretro
-          CLICOLOR_FORCE=1 make -j $(nproc) WASI_SDK=${{ runner.temp }}/wasi-sdk WASM_OPT=${{ runner.temp }}/binaryen/bin/wasm-opt
+          ccache --set-config=cache_dir="$(pwd)/ccache"
+          ccache --set-config=compiler_check=content
+          ccache --set-config=max_size=1280MiB
+          ccache --zero-stats
+
+      - name: Configure sandbox
+        run: |
+          meson setup --prefix "$(pwd)/build-sandbox" --buildtype release -Dlibretro=true -Dsandbox_only=true -Dwasi_sdk_path=${{ runner.temp }}/wasi-sdk build
+
+      - name: Build sandbox
+        run: |
+          exit_code=0
+          CLICOLOR_FORCE=1 ninja -C build -v || exit_code=$?
+          echo exit-code=$exit_code >> "$GITHUB_OUTPUT"
+          date -u +time=%Y-%m-%dT%H:%M:%SZ >> "$GITHUB_OUTPUT"
+
+      - name: Save to cache
+        if: true
+        uses: actions/cache/save@v6
+        with:
+          path: ccache
+          key: libretro-sandbox-${{ github.sha }}-${{ steps.build.outputs.time }}
+
+      - name: Show ccache statistics
+        run: |
+          ccache --show-stats --verbose
+
+      - name: Check build status
+        run: |
+          exit ${{ steps.build.outputs.exit-code }}
+
+      - name: Prepare artifact
+        run: |
+          meson install -C build --no-rebuild --tags mkxp-z-sandbox
 
       - id: upload-artifact
         name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: stage1.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ steps.short-sha.outputs.sha }}
-          path: libretro/build/libretro-stage1
+          name: sandbox.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ steps.short-sha.outputs.sha }}
+          path: build-sandbox
 
   wiiurpxtool:
     name: wiiurpxtool
@@ -1216,7 +1252,7 @@ jobs:
           path: wiiurpxtool-ng
 
   build-libretro-windows:
-    needs: build-libretro-stage1
+    needs: build-libretro-sandbox
     name: LR Windows ${{ matrix.arch_mkxpz }}
     runs-on: ubuntu-latest
     container:
@@ -1254,13 +1290,13 @@ jobs:
       - name: Checkout repository
         uses: taiki-e/checkout-action@v1
 
-      - name: Download stage 1
+      - name: Download sandbox
         run: |
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             const artifact = new DefaultArtifactClient();
-            await artifact.downloadArtifact(${{ needs.build-libretro-stage1.outputs.artifact-id }}, {
-              path: "libretro/build/libretro-stage1",
+            await artifact.downloadArtifact(${{ needs.build-libretro-sandbox.outputs.artifact-id }}, {
+              path: "build-sandbox",
             });
           '
 
@@ -1288,7 +1324,7 @@ jobs:
           EOF
           echo '--------------------------------------------------------------------------------'
           git config --global --add safe.directory "$(pwd)"
-          CLICOLOR_FORCE=1 meson setup build --cross-file ~/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true
+          CLICOLOR_FORCE=1 meson setup build --cross-file ~/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -1315,14 +1351,14 @@ jobs:
             process.chdir(process.env.HOME + "/dist");
             const artifact = new DefaultArtifactClient();
             await artifact.uploadArtifact(
-              "mkxp-z_libretro.windows.${{ matrix.arch_mkxpz }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-stage1.outputs.sha }}",
+              "mkxp-z_libretro.windows.${{ matrix.arch_mkxpz }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
               fg.globSync("**"),
               ".",
             );
           '
 
   build-libretro-linux-gnu:
-    needs: build-libretro-stage1
+    needs: build-libretro-sandbox
     name: LR GNU/Linux ${{ matrix.arch_mkxpz }}
     runs-on: ubuntu-latest
     strategy:
@@ -1497,11 +1533,11 @@ jobs:
 
           grep "^$fs_spec " /proc/mounts | cut -d ' ' -f 2 | sort -r | tr '\n' '\0' | xargs -0 -n 1 printf '%b\0' | xargs -0 -n 1 sudo umount
 
-      - name: Download stage 1
+      - name: Download sandbox
         uses: actions/download-artifact@v8
         with:
-          artifact-ids: ${{ needs.build-libretro-stage1.outputs.artifact-id }}
-          path: libretro/build/libretro-stage1
+          artifact-ids: ${{ needs.build-libretro-sandbox.outputs.artifact-id }}
+          path: build-sandbox
 
       - name: Restore from cache
         if: ${{ matrix.cache }}
@@ -1554,7 +1590,7 @@ jobs:
           else
             arm_neon=disabled
           fi
-          CLICOLOR_FORCE=1 meson setup build --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Darm_neon=$arm_neon -Dlibretro=true -Dlibretro_save_states=true
+          CLICOLOR_FORCE=1 meson setup build --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Darm_neon=$arm_neon -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -1583,11 +1619,11 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: mkxp-z_libretro.linux-gnu.${{ matrix.arch_mkxpz }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-stage1.outputs.sha }}
+          name: mkxp-z_libretro.linux-gnu.${{ matrix.arch_mkxpz }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}
           path: ${{ runner.temp }}/dist
 
   build-libretro-android:
-    needs: build-libretro-stage1
+    needs: build-libretro-sandbox
     name: LR Android ${{ matrix.arch_mkxpz }}
     runs-on: ubuntu-latest
     strategy:
@@ -1639,11 +1675,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Download stage 1
+      - name: Download sandbox
         uses: actions/download-artifact@v8
         with:
-          artifact-ids: ${{ needs.build-libretro-stage1.outputs.artifact-id }}
-          path: libretro/build/libretro-stage1
+          artifact-ids: ${{ needs.build-libretro-sandbox.outputs.artifact-id }}
+          path: build-sandbox
 
       - name: Restore from cache
         if: ${{ matrix.cache }}
@@ -1677,7 +1713,7 @@ jobs:
             CMAKE_SYSTEM_PROCESSOR = '${{ matrix.arch_cmake }}'
           EOF
           echo '--------------------------------------------------------------------------------'
-          CLICOLOR_FORCE=1 meson setup build --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true
+          CLICOLOR_FORCE=1 meson setup build --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -1706,11 +1742,11 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: mkxp-z_libretro.android.${{ matrix.arch_mkxpz }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-stage1.outputs.sha }}
+          name: mkxp-z_libretro.android.${{ matrix.arch_mkxpz }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}
           path: ${{ runner.temp }}/dist
 
   build-libretro-webos:
-    needs: build-libretro-stage1
+    needs: build-libretro-sandbox
     name: LR webOS
     runs-on: ubuntu-latest
     steps:
@@ -1731,11 +1767,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Download stage 1
+      - name: Download sandbox
         uses: actions/download-artifact@v8
         with:
-          artifact-ids: ${{ needs.build-libretro-stage1.outputs.artifact-id }}
-          path: libretro/build/libretro-stage1
+          artifact-ids: ${{ needs.build-libretro-sandbox.outputs.artifact-id }}
+          path: build-sandbox
 
       - name: Restore from cache
         if: false
@@ -1767,7 +1803,7 @@ jobs:
             endian = 'little'
           EOF
           echo '--------------------------------------------------------------------------------'
-          CLICOLOR_FORCE=1 meson setup build --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Darm_neon=auto -Dlibretro=true -Dlibretro_save_states=true
+          CLICOLOR_FORCE=1 meson setup build --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Darm_neon=auto -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -1796,11 +1832,11 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: mkxp-z_libretro.webos.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-stage1.outputs.sha }}
+          name: mkxp-z_libretro.webos.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}
           path: ${{ runner.temp }}/dist
 
   build-libretro-darwin:
-    needs: build-libretro-stage1
+    needs: build-libretro-sandbox
     name: LR ${{ matrix.system_name }} ${{ matrix.arch_mkxpz }}
     runs-on: macos-latest
     strategy:
@@ -1855,11 +1891,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Download stage 1
+      - name: Download sandbox
         uses: actions/download-artifact@v8
         with:
-          artifact-ids: ${{ needs.build-libretro-stage1.outputs.artifact-id }}
-          path: libretro/build/libretro-stage1
+          artifact-ids: ${{ needs.build-libretro-sandbox.outputs.artifact-id }}
+          path: build-sandbox
 
       - name: Restore from cache
         if: ${{ matrix.cache }}
@@ -1893,7 +1929,7 @@ jobs:
             endian = '${{ matrix.endian }}'
           EOF
           echo '--------------------------------------------------------------------------------'
-          CLICOLOR_FORCE=1 meson setup build --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true
+          CLICOLOR_FORCE=1 meson setup build --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -1922,11 +1958,11 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: mkxp-z_libretro.${{ matrix.system_mkxpz }}.${{ matrix.arch_mkxpz }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-stage1.outputs.sha }}
+          name: mkxp-z_libretro.${{ matrix.system_mkxpz }}.${{ matrix.arch_mkxpz }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}
           path: ${{ runner.temp }}/dist
 
   build-libretro-emscripten:
-    needs: build-libretro-stage1
+    needs: build-libretro-sandbox
     name: LR Emscripten ${{ matrix.threading }}
     runs-on: ubuntu-latest
     strategy:
@@ -1953,11 +1989,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Download stage 1
+      - name: Download sandbox
         uses: actions/download-artifact@v8
         with:
-          artifact-ids: ${{ needs.build-libretro-stage1.outputs.artifact-id }}
-          path: libretro/build/libretro-stage1
+          artifact-ids: ${{ needs.build-libretro-sandbox.outputs.artifact-id }}
+          path: build-sandbox
 
       - name: Restore from cache
         if: ${{ matrix.cache }}
@@ -1997,7 +2033,7 @@ jobs:
           else
             threaded=false
           fi
-          CLICOLOR_FORCE=1 meson setup build --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Demscripten_threaded=$threaded
+          CLICOLOR_FORCE=1 meson setup build --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox -Demscripten_threaded=$threaded
 
       - name: Build core
         id: build
@@ -2043,11 +2079,11 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: mkxp-z_libretro.emscripten.${{ matrix.threading }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-stage1.outputs.sha }}
+          name: mkxp-z_libretro.emscripten.${{ matrix.threading }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}
           path: ${{ runner.temp }}/dist
 
   build-libretro-ps3:
-    needs: build-libretro-stage1
+    needs: build-libretro-sandbox
     name: LR PlayStation 3
     runs-on: ubuntu-latest
     container:
@@ -2072,13 +2108,13 @@ jobs:
       - name: Checkout repository
         uses: taiki-e/checkout-action@v1
 
-      - name: Download stage 1
+      - name: Download sandbox
         run: |
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             const artifact = new DefaultArtifactClient();
-            await artifact.downloadArtifact(${{ needs.build-libretro-stage1.outputs.artifact-id }}, {
-              path: "libretro/build/libretro-stage1",
+            await artifact.downloadArtifact(${{ needs.build-libretro-sandbox.outputs.artifact-id }}, {
+              path: "build-sandbox",
             });
           '
 
@@ -2092,7 +2128,7 @@ jobs:
       - name: Configure core
         run: |
           git config --global --add safe.directory "$(pwd)"
-          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-ps3.txt --buildtype release -Db_lto=false -Dlibretro=true -Dlibretro_save_states=true
+          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-ps3.txt --buildtype release -Db_lto=false -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -2128,14 +2164,14 @@ jobs:
             process.chdir(process.env.HOME + "/dist");
             const artifact = new DefaultArtifactClient();
             await artifact.uploadArtifact(
-              "mkxp-z_libretro.ps3.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-stage1.outputs.sha }}",
+              "mkxp-z_libretro.ps3.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
               fg.globSync("**"),
               ".",
             );
           '
 
   build-libretro-3ds:
-    needs: build-libretro-stage1
+    needs: build-libretro-sandbox
     name: LR Nintendo 3DS
     runs-on: ubuntu-latest
     container:
@@ -2160,13 +2196,13 @@ jobs:
       - name: Checkout repository
         uses: taiki-e/checkout-action@v1
 
-      - name: Download stage 1
+      - name: Download sandbox
         run: |
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             const artifact = new DefaultArtifactClient();
-            await artifact.downloadArtifact(${{ needs.build-libretro-stage1.outputs.artifact-id }}, {
-              path: "libretro/build/libretro-stage1",
+            await artifact.downloadArtifact(${{ needs.build-libretro-sandbox.outputs.artifact-id }}, {
+              path: "build-sandbox",
             });
           '
 
@@ -2180,7 +2216,7 @@ jobs:
       - name: Configure core
         run: |
           git config --global --add safe.directory "$(pwd)"
-          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-3ds.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true
+          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-3ds.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -2217,14 +2253,14 @@ jobs:
             process.chdir(process.env.HOME + "/dist");
             const artifact = new DefaultArtifactClient();
             await artifact.uploadArtifact(
-              "mkxp-z_libretro.3ds.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-stage1.outputs.sha }}",
+              "mkxp-z_libretro.3ds.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
               fg.globSync("**"),
               ".",
             );
           '
 
   build-libretro-vita:
-    needs: build-libretro-stage1
+    needs: build-libretro-sandbox
     name: LR PlayStation Vita
     runs-on: ubuntu-latest
     container:
@@ -2249,13 +2285,13 @@ jobs:
       - name: Checkout repository
         uses: taiki-e/checkout-action@v1
 
-      - name: Download stage 1
+      - name: Download sandbox
         run: |
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             const artifact = new DefaultArtifactClient();
-            await artifact.downloadArtifact(${{ needs.build-libretro-stage1.outputs.artifact-id }}, {
-              path: "libretro/build/libretro-stage1",
+            await artifact.downloadArtifact(${{ needs.build-libretro-sandbox.outputs.artifact-id }}, {
+              path: "build-sandbox",
             });
           '
 
@@ -2269,7 +2305,7 @@ jobs:
       - name: Configure core
         run: |
           git config --global --add safe.directory "$(pwd)"
-          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-vita.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true
+          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-vita.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -2305,7 +2341,7 @@ jobs:
             process.chdir(process.env.HOME + "/dist");
             const artifact = new DefaultArtifactClient();
             await artifact.uploadArtifact(
-              "mkxp-z_libretro.vita.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-stage1.outputs.sha }}",
+              "mkxp-z_libretro.vita.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
               fg.globSync("**"),
               ".",
             );
@@ -2313,7 +2349,7 @@ jobs:
 
   build-libretro-wiiu:
     needs:
-      - build-libretro-stage1
+      - build-libretro-sandbox
       - wiiurpxtool
     name: LR Wii U
     runs-on: ubuntu-latest
@@ -2342,13 +2378,13 @@ jobs:
       - name: Checkout repository
         uses: taiki-e/checkout-action@v1
 
-      - name: Download stage 1
+      - name: Download sandbox
         run: |
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             const artifact = new DefaultArtifactClient();
-            await artifact.downloadArtifact(${{ needs.build-libretro-stage1.outputs.artifact-id }}, {
-              path: "libretro/build/libretro-stage1",
+            await artifact.downloadArtifact(${{ needs.build-libretro-sandbox.outputs.artifact-id }}, {
+              path: "build-sandbox",
             });
           '
 
@@ -2384,7 +2420,7 @@ jobs:
       - name: Configure core
         run: |
           git config --global --add safe.directory "$(pwd)"
-          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-wiiu.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true
+          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-wiiu.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -2420,14 +2456,14 @@ jobs:
             process.chdir(process.env.HOME + "/dist");
             const artifact = new DefaultArtifactClient();
             await artifact.uploadArtifact(
-              "mkxp-z_libretro.wiiu.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-stage1.outputs.sha }}",
+              "mkxp-z_libretro.wiiu.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
               fg.globSync("**"),
               ".",
             );
           '
 
   build-libretro-ps4:
-    needs: build-libretro-stage1
+    needs: build-libretro-sandbox
     name: LR PlayStation 4
     runs-on: ubuntu-latest
     container:
@@ -2450,13 +2486,13 @@ jobs:
       - name: Checkout repository
         uses: taiki-e/checkout-action@v1
 
-      - name: Download stage 1
+      - name: Download sandbox
         run: |
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             const artifact = new DefaultArtifactClient();
-            await artifact.downloadArtifact(${{ needs.build-libretro-stage1.outputs.artifact-id }}, {
-              path: "libretro/build/libretro-stage1",
+            await artifact.downloadArtifact(${{ needs.build-libretro-sandbox.outputs.artifact-id }}, {
+              path: "build-sandbox",
             });
           '
 
@@ -2470,7 +2506,7 @@ jobs:
       - name: Configure core
         run: |
           git config --global --add safe.directory "$(pwd)"
-          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-ps4.txt --buildtype release -Db_lto=false -Dlibretro=true -Dlibretro_save_states=true
+          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-ps4.txt --buildtype release -Db_lto=false -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -2506,14 +2542,14 @@ jobs:
             process.chdir(process.env.HOME + "/dist");
             const artifact = new DefaultArtifactClient();
             await artifact.uploadArtifact(
-              "mkxp-z_libretro.ps4.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-stage1.outputs.sha }}",
+              "mkxp-z_libretro.ps4.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
               fg.globSync("**"),
               ".",
             );
           '
 
   build-libretro-switch:
-    needs: build-libretro-stage1
+    needs: build-libretro-sandbox
     name: LR Nintendo Switch core
     runs-on: ubuntu-latest
     container:
@@ -2540,13 +2576,13 @@ jobs:
       - name: Checkout repository
         uses: taiki-e/checkout-action@v1
 
-      - name: Download stage 1
+      - name: Download sandbox
         run: |
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             const artifact = new DefaultArtifactClient();
-            await artifact.downloadArtifact(${{ needs.build-libretro-stage1.outputs.artifact-id }}, {
-              path: "libretro/build/libretro-stage1",
+            await artifact.downloadArtifact(${{ needs.build-libretro-sandbox.outputs.artifact-id }}, {
+              path: "build-sandbox",
             });
           '
 
@@ -2560,7 +2596,7 @@ jobs:
       - name: Configure core
         run: |
           git config --global --add safe.directory "$(pwd)"
-          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-switch.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true
+          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-switch.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -2588,7 +2624,7 @@ jobs:
             process.chdir(process.env.HOME + "/dist");
             const artifact = new DefaultArtifactClient();
             const {id, size} = await artifact.uploadArtifact(
-              "libretro_libnx.a.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-stage1.outputs.sha }}",
+              "libretro_libnx.a.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
               fg.globSync("**"),
               ".",
             );
@@ -2597,7 +2633,7 @@ jobs:
 
   build-libretro-switch-frontend:
     needs:
-      - build-libretro-stage1
+      - build-libretro-sandbox
       - build-libretro-switch
     name: LR Nintendo Switch frontend ${{ matrix.type }}
     runs-on: ubuntu-latest
@@ -2679,7 +2715,7 @@ jobs:
             process.chdir(process.env.HOME + "/dist");
             const artifact = new DefaultArtifactClient();
             await artifact.uploadArtifact(
-              "mkxp-z_libretro.switch.${{ matrix.type }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-stage1.outputs.sha }}",
+              "mkxp-z_libretro.switch.${{ matrix.type }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
               fg.globSync("**"),
               ".",
             );

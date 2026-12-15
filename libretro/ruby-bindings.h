@@ -36,6 +36,8 @@
 #include "wasm/machine.h"
 #include "wasm/setjmp.h"
 
+#define MKXPZ_RUBY_HAVE_USER_THREADS
+
 #define MKXP_SANDBOX_API __attribute__((__visibility__("default")))
 
 MKXP_SANDBOX_API struct __rb_wasm_asyncify_jmp_buf mkxp_sandbox_async_buf;

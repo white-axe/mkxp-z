@@ -16,6 +16,14 @@ option('gfx_backend', type: 'combo', value: 'auto', choices: ['auto', 'gl', 'gle
 option('libretro', type: 'boolean', value: false, description: 'Build a libretro core instead of an executable')
 option('libretro_stage1_path', type: 'string', value: 'libretro/build/libretro-stage1', description: 'Path to libretro-stage1 for libretro builds')
 option('libretro_save_states', type: 'boolean', value: true, description: 'Enable support for save states in libretro builds')
+option('wasi_sdk_path', type: 'string', value: '', description: 'Path to WASI SDK, required to be specified when building the sandbox in libretro builds')
+option('wasi_target', type: 'combo', description: 'WASI target to build the sandbox against in libretro builds', choices: [
+    'wasm32-wasip1',
+    'wasm32-wasip1-threads',
+    'wasm32-wasip2',
+], value: 'wasm32-wasip2')
+option('sandbox_only', type: 'boolean', value: false, description: 'In libretro builds, the "sandbox" is a platform-agnostic component that is part of the build process. Enabling this in libretro builds causes only the sandbox to be built, and not the rest of the libretro build process. To complete the build process, configure this project with sandbox_path set to the output of the previously built sandbox. This can be useful for CI builds where you need to build for several different platforms, since you can build the sandbox once and then use it in each of the builds instead of having to build the sandbox multiple times.')
+option('sandbox_path', type: 'string', value: '', description: 'In libretro builds, if you already built the sandbox by using the sandbox_only option, this is the path to the previously built sandbox directory. If this is unset, the sandbox will be built from scratch instead.')
 
 option('emscripten_threaded', type: 'boolean', value: true, description: 'Enable multithreading support in libretro Emscripten builds')
 

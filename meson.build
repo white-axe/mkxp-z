@@ -576,7 +576,7 @@ mkxp_polyfill = declare_dependency(compile_args: mkxp_polyfill_includes)
 meson.override_dependency('mkxp-polyfill', mkxp_polyfill, static: true)
 global_dependencies += mkxp_polyfill
 
-common = subproject('common', default_options: {'c_std': c_std, 'cpp_std': cpp_std, 'extra_base_cflags': extra_base_cflags, 'extra_base_cppflags': extra_base_cppflags})
+common = subproject('common', default_options: {'c_std': c_std, 'cpp_std': cpp_std, 'extra_base_cflags': extra_base_cflags, 'extra_base_cppflags': extra_base_cppflags, 'wasi_target': get_option('wasi_target')})
 cmake = import('cmake')
 python = common.get_variable('python')
 embedtool = common.get_variable('embedtool')
@@ -594,26 +594,10 @@ if sizeof['long'] <= 0
 endif
 win64 = (sizeof['void*'] != sizeof['long'])
 
-if is_libretro
-    libretro_stage1_path = get_option('libretro_stage1_path')
+global_args += '-DHAVE_NANOSLEEP'
 
-    if not get_option('libretro_save_states')
-        global_args += '-DMKXPZ_RETRO_NO_SAVE_STATES'
-    endif
-
-    wasi_target = import('fs').read(libretro_stage1_path / 'ruby/mkxp-sandbox-ruby-target.txt').strip()
-    if wasi_target.endswith('-wasip1') or wasi_target.endswith('-wasip1-threads') or wasi_target.endswith('-wasi') or wasi_target.endswith('-wasi-threads')
-        global_args += '-DMKXPZ_WASI_VERSION_MAJOR=0'
-        global_args += '-DMKXPZ_WASI_VERSION_MINOR=1'
-    elif wasi_target.endswith('-wasip2')
-        global_args += '-DMKXPZ_WASI_VERSION_MAJOR=0'
-        global_args += '-DMKXPZ_WASI_VERSION_MINOR=2'
-    else
-        error('Unsupported WASI target "' + wasi_target + '".')
-    endif
-    message('WASI target: "' + wasi_target + '"')
-else
-    global_args += '-DHAVE_NANOSLEEP'
+if is_libretro and not get_option('libretro_save_states')
+    global_args += '-DMKXPZ_RETRO_NO_SAVE_STATES'
 endif
 
 if sizeof['void*'] <= 4
@@ -698,10 +682,51 @@ endif
 
 global_args += '-DMKXPZ_INIT_GL_LATER'
 
+cmake_base_options = {
+    'CMAKE_POLICY_VERSION_MINIMUM': '3.10',
+    'CMAKE_ANDROID_API': android_api_level,
+    'CMAKE_ANDROID_NDK': android_ndk_root,
+    'CMAKE_OSX_SYSROOT': '/nonexistent',
+    'CMAKE_C_STANDARD': common.get_variable('c_std').replace('-std=c', '').replace('-std=gnu', ''),
+    'CMAKE_CXX_STANDARD': common.get_variable('cpp_std').replace('-std=c++', '').replace('-std=gnu++', ''),
+    'CMAKE_C_BYTE_ORDER': host_endian == 'big' ? 'BIG_ENDIAN' : 'LITTLE_ENDIAN',
+    'CMAKE_CXX_BYTE_ORDER': host_endian == 'big' ? 'BIG_ENDIAN' : 'LITTLE_ENDIAN',
+    'CMAKE_OBJC_BYTE_ORDER': host_endian == 'big' ? 'BIG_ENDIAN' : 'LITTLE_ENDIAN',
+    'CMAKE_OBJCXX_BYTE_ORDER': host_endian == 'big' ? 'BIG_ENDIAN' : 'LITTLE_ENDIAN',
+    'CMAKE_BUILD_TYPE': 'Custom',
+    'CMAKE_EXE_LINKER_FLAGS': run_command(quotetool, common.get_variable('c_linker_flags'), check: true).stdout().strip(),
+    'CMAKE_POSITION_INDEPENDENT_CODE': use_pic,
+}
+
+cmake_override_options = {
+    'b_coverage': 'false',
+    'b_staticpic': use_pic ? 'true' : 'false',
+}
+
+meson_base_options = cmake_override_options + {
+    'default_library': 'static',
+    'c_std': c_std,
+    'cpp_std': cpp_std,
+}
+
+if is_libretro
+    if get_option('sandbox_path') == ''
+        subdir('libretro')
+    else
+        sandbox_includes = include_directories(get_option('sandbox_path'))
+        sandbox_ruby = files(get_option('sandbox_path') / 'sandbox.wasm')
+        sandbox_dist_zip = files(get_option('sandbox_path') / 'dist.zip')
+        sandbox_bindgen = files(get_option('sandbox_path') / 'mkxp-sandbox-bindgen.cpp')
+    endif
+endif
+
+if not get_option('sandbox_only')
+
 subdir('src')
 subdir(is_libretro ? 'binding-sandbox' : 'binding')
 subdir('shader')
 subdir('assets')
+subdir('scripts')
 
 global_include_dirs += include_directories('src')
 if is_libretro
@@ -727,10 +752,82 @@ global_dependencies += declare_dependency(
 )
 
 if is_libretro
-    libretro_ruby_sources = []
-    foreach i : range(import('fs').read(libretro_stage1_path / 'ruby/mkxp-sandbox-ruby-num-outputs.txt').to_int())
-        libretro_ruby_sources += libretro_stage1_path / 'ruby/mkxp-sandbox-ruby_@0@.c'.format(i)
-    endforeach
+    wabt = subproject('wabt').get_variable('wabt')
+    wasm2c = subproject('wabt').get_variable('wasm2c')
+
+    num_outputs = 32
+    outputs = [
+        'mkxp-sandbox-ruby.h',
+        'mkxp-sandbox-ruby-impl.h',
+        'mkxp-sandbox-ruby-func-types.h',
+    ]
+    if num_outputs == 1
+        outputs += 'mkxp-sandbox-ruby.c'
+    else
+        foreach i : range(num_outputs)
+            outputs += 'mkxp-sandbox-ruby_' + i.to_string() + '.c'
+        endforeach
+    endif
+    sandbox_ruby_module_name = 'ruby'
+    sandbox_ruby_sources = custom_target(
+        'mkxp-sandbox-ruby.c',
+        output: outputs,
+        command: [
+            python,
+            files('libretro/wasm2c-wrapper.py'),
+            '@PRIVATE_DIR@',
+            '@OUTDIR@' / 'mkxp-sandbox-ruby',
+            wasm2c,
+            sandbox_ruby,
+            '-n', sandbox_ruby_module_name,
+            '--num-outputs=' + num_outputs.to_string(),
+            '-o', '@OUTDIR@' / 'mkxp-sandbox-ruby.c',
+        ],
+    )
+    sandbox_ruby_header = sandbox_ruby_sources[0]
+
+    sandbox_dist_zip_embedded = custom_target(
+        'dist.zip.cpp',
+        output: 'dist.zip.cpp',
+        command: [
+            embedtool,
+            sandbox_dist_zip,
+            '@OUTPUT@',
+            'mkxp_dist_zip',
+        ],
+    )
+
+    sandbox_ruby_indices = custom_target(
+        'mkxp-sandbox-ruby-indices.h',
+        output: 'mkxp-sandbox-ruby-indices.h',
+        capture: true,
+        command: [
+            executable(
+                'indexer',
+                native: true,
+                override_options: {'cpp_std': 'c++17'}, # WABT's header files require C++17 or later
+                dependencies: [
+                    wabt,
+                ],
+                sources: [
+                    'libretro/indexer.cpp',
+                ],
+            ),
+            sandbox_ruby,
+        ],
+    )
+
+    sandbox_ruby_instantiate_args = custom_target(
+        'mkxp-sandbox-ruby-instantiate-args.h',
+        output: 'mkxp-sandbox-ruby-instantiate-args.h',
+        command: [
+            python,
+            files('libretro/generate-instantiate-args.py'),
+            sandbox_ruby_module_name,
+            sandbox_ruby_header,
+            '@OUTPUT@',
+        ],
+    )
 
     global_dependencies += declare_dependency(
         link_with: static_library(
@@ -743,47 +840,28 @@ if is_libretro
                 '-Wno-unused-but-set-variable',
             ] + (is_clang ? [] : ['-fsignaling-nans']),
             include_directories: [
-                include_directories('binding-sandbox'),
-                include_directories(libretro_stage1_path),
-                include_directories(libretro_stage1_path / 'sandbox-bindgen'),
-                include_directories(libretro_stage1_path / 'ruby'),
+                sandbox_includes,
+                'binding-sandbox',
             ],
-            sources: libretro_ruby_sources,
+            dependencies: declare_dependency(sources: sandbox_ruby_sources),
             gnu_symbol_visibility: 'hidden',
             install: false,
             pic: use_pic,
         ),
         include_directories: [
-            include_directories(libretro_stage1_path),
-            include_directories(libretro_stage1_path / 'sandbox-bindgen'),
-            include_directories(libretro_stage1_path / 'ruby'),
+            sandbox_includes,
+            'binding-sandbox',
         ],
     )
 
-    global_sources += libretro_stage1_path / 'sandbox-bindgen/mkxp-sandbox-bindgen.cpp'
-
-    global_sources += custom_target(
-        'dist-zip',
-        input: libretro_stage1_path / 'dist.zip',
-        output: 'dist.zip.cpp',
-        command: [
-            embedtool,
-            '@INPUT@',
-            '@OUTPUT@',
-            'dist_zip',
-        ],
-    )
-
-    global_sources += custom_target(
-        'preload-zip',
-        input: libretro_stage1_path / 'preload.zip',
-        output: 'preload.zip.cpp',
-        command: [
-            embedtool,
-            '@INPUT@',
-            '@OUTPUT@',
-            'preload_zip',
-        ],
+    global_dependencies += declare_dependency(
+        sources: [
+            sandbox_bindgen,
+            sandbox_dist_zip_embedded,
+            sandbox_ruby_header,
+            sandbox_ruby_indices,
+            sandbox_ruby_instantiate_args,
+        ]
     )
 
     if core_is_static
@@ -1033,3 +1111,5 @@ summary('License', gplv3_features.length() != 0 ? 'GPL-3.0-or-later' : 'GPL-2.0-
 if gplv3_features.length() != 0
     summary('Enabled features requiring GPLv3', gplv3_features)
 endif
+
+endif # not get_option('sandbox_only')

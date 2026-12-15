@@ -40,3 +40,7 @@ zlib = declare_dependency(
 )
 
 meson.override_dependency('zlib', zlib)
+
+if get_option('wasi_sdk_path') != ''
+    subdir('wasi')
+endif

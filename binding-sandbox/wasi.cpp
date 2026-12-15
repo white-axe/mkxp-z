@@ -29,6 +29,7 @@
 #include <random>
 #include <utility>
 #include <mkxp-sandbox-ruby.h>
+#include <mkxp-sandbox-wasi-target.h>
 #include "filesystem.h"
 #include "core.h"
 #include "wasi.h"

@@ -30,3 +30,7 @@ libyaml = declare_dependency(
 )
 
 meson.override_dependency('yaml-0.1', libyaml)
+
+if get_option('wasi_sdk_path') != ''
+    subdir('wasi')
+endif

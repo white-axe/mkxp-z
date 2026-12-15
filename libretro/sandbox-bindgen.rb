@@ -19,6 +19,10 @@
 
 ################################################################################
 
+INPUT_PATH = ARGV[0]
+OUTPUT_CPP_PATH = ARGV[1]
+OUTPUT_H_PATH = ARGV[2]
+
 # The name passed as the `-n`/`--module-name` flag to `wasm2c`
 MODULE_NAME = 'ruby'
 
@@ -358,7 +362,7 @@ for call_type in CALL_TYPES
 end
 
 # Find all `RUBY_Q` values defined in the Ruby headers (e.g. `RUBY_Qnil`, `RUBY_Qfalse`)
-File.readlines('tags', chomp: true).each do |line|
+File.readlines(INPUT_PATH, chomp: true).each do |line|
   line = line.split("\t")
 
   # Skip tags that are not enumerators (the values inside of an `enum` declaration)
@@ -378,7 +382,7 @@ File.readlines('tags', chomp: true).each do |line|
 end
 
 # Find all `rb_` global variable declarations in the Ruby headers
-File.readlines('tags', chomp: true).each do |line|
+File.readlines(INPUT_PATH, chomp: true).each do |line|
   line = line.split("\t")
 
   # Skip tags that are not variable declarations
@@ -396,7 +400,7 @@ File.readlines('tags', chomp: true).each do |line|
 end
 
 # Find all `rb_` and `mkxp_` functions declared in the Ruby headers and generate bindings for them
-(File.readlines('tags', chomp: true) + EXTRA_FUNCTIONS).each do |line|
+(File.readlines(INPUT_PATH, chomp: true) + EXTRA_FUNCTIONS).each do |line|
   line = line.split("\t")
 
   # Skip tags that are not function declarations
@@ -672,7 +676,7 @@ end
   declarations.append(coroutine_declaration)
 end
 
-File.open('mkxp-sandbox-bindgen.h', 'w') do |file|
+File.open(OUTPUT_H_PATH, 'w') do |file|
   file.write(HEADER_START)
   for global_name in globals
     file.write("        inline VALUE #{global_name}() const noexcept { return ref<VALUE>(instance().w2c_#{global_name}); }\n")
@@ -687,7 +691,7 @@ File.open('mkxp-sandbox-bindgen.h', 'w') do |file|
   end
   file.write(HEADER_END)
 end
-File.open('mkxp-sandbox-bindgen.cpp', 'w') do |file|
+File.open(OUTPUT_CPP_PATH, 'w') do |file|
   file.write(PRELUDE)
   for call_binding in call_bindings
     file.write("\n\n")

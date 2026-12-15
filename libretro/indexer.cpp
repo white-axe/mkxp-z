@@ -22,9 +22,10 @@
 #include <fstream>
 #include <iostream>
 #include <vector>
-#include "wabt/binary-reader.h"
-#include "wabt/binary-reader-ir.h"
-#include "wabt/ir.h"
+
+#include <wabt/binary-reader.h>
+#include <wabt/binary-reader-ir.h>
+#include <wabt/ir.h>
 
 int main(int argc, char **argv) {
     if (argc < 2) {

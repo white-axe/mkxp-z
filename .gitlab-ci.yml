@@ -12,11 +12,11 @@
 
 .needs-shared:
   dependencies:
-    - stage1
+    - sandbox
 
 .needs-static:
   needs:
-    - job: stage1
+    - job: sandbox
       artifacts: true
 
 .miniforge:
@@ -173,26 +173,25 @@ stages:
 #################################### STAGES ##################################
 ##############################################################################
 
-stage1:
+sandbox:
   image: debian:stable-slim
   stage: build-prepare
   before_script:
     - apt update
-    - apt install -y git curl build-essential automake libtool zip universal-ctags ruby
+    - apt install -y binaryen ccache cmake diffutils git make meson ruby universal-ctags
+    - apt install -y gcc g++
+    - apt install -y curl
     - curl -Lo ~/wasi-sdk.tar.gz https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-30/wasi-sdk-30.0-x86_64-linux.tar.gz
     - mkdir ~/wasi-sdk
     - tar -xzf ~/wasi-sdk.tar.gz -C ~/wasi-sdk --strip-components=1
     - rm ~/wasi-sdk.tar.gz
-    - curl -Lo ~/binaryen.tar.gz https://github.com/WebAssembly/binaryen/releases/download/version_126/binaryen-version_126-x86_64-linux.tar.gz
-    - mkdir ~/binaryen
-    - tar -xzf ~/binaryen.tar.gz -C ~/binaryen --strip-components=1
-    - rm ~/binaryen.tar.gz
   script:
-    - cd libretro
-    - CLICOLOR_FORCE=1 make -j $(($(nproc)/5)) WASI_SDK="$HOME/wasi-sdk" WASM_OPT="$HOME/binaryen/bin/wasm-opt"
+    - meson setup --prefix "$(pwd)/build-sandbox" --buildtype release -Dlibretro=true -Dsandbox_only=true -Dwasi_sdk_path="$HOME/wasi-sdk" build
+    - CLICOLOR_FORCE=1 ninja -C build -j $(($(nproc)/5)) -v
+    - meson install -C build --no-rebuild --tags mkxp-z-sandbox
   artifacts:
     paths:
-      - libretro/build/libretro-stage1/
+      - build-sandbox/
     expire_in: 1 day
 
 ################################### DESKTOPS #################################
