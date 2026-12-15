@@ -1283,6 +1283,7 @@ jobs:
           bash ~/Miniforge3.sh -b -p ~/miniforge3
           source ~/miniforge3/etc/profile.d/conda.sh
           conda install -y ccache cmake git meson
+          conda install -y gcc gxx
           conda install -y nodejs=22
           PATH="$HOME/miniforge3/bin:$PATH" npm install @actions/artifact@4 fast-glob@3
           echo "$HOME/miniforge3/bin" >> "$GITHUB_PATH"
@@ -1309,6 +1310,11 @@ jobs:
 
       - name: Configure core
         run: |
+          sed 's/^  //' << EOF >> ~/native.toml
+            [binaries]
+            c = ['ccache', '$HOME/miniforge3/bin/gcc']
+            cpp = ['ccache', '$HOME/miniforge3/bin/g++']
+          EOF
           sed 's/^  //' << EOF | tee -a ~/cross.toml
             [binaries]
             c = ['ccache', '${{ matrix.arch_gcc }}-gcc']
@@ -1324,7 +1330,7 @@ jobs:
           EOF
           echo '--------------------------------------------------------------------------------'
           git config --global --add safe.directory "$(pwd)"
-          CLICOLOR_FORCE=1 meson setup build --cross-file ~/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
+          CLICOLOR_FORCE=1 meson setup build --native-file ~/native.toml --cross-file ~/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -2100,6 +2106,7 @@ jobs:
           bash ~/Miniforge3.sh -b -p ~/miniforge3
           source ~/miniforge3/etc/profile.d/conda.sh
           conda install -y ccache cmake git meson
+          conda install -y gcc gxx
           conda install -y jq
           conda install -y nodejs=22
           PATH="$HOME/miniforge3/bin:$PATH" npm install @actions/artifact@4 fast-glob@3
@@ -2127,8 +2134,13 @@ jobs:
 
       - name: Configure core
         run: |
+          sed 's/^  //' << EOF >> ~/native.toml
+            [binaries]
+            c = ['ccache', '$HOME/miniforge3/bin/gcc']
+            cpp = ['ccache', '$HOME/miniforge3/bin/g++']
+          EOF
           git config --global --add safe.directory "$(pwd)"
-          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-ps3.txt --buildtype release -Db_lto=false -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
+          CLICOLOR_FORCE=1 meson setup build --native-file ~/native.toml --cross-file libretro/meson-ps3.txt --buildtype release -Db_lto=false -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -2188,6 +2200,7 @@ jobs:
           bash ~/Miniforge3.sh -b -p ~/miniforge3
           source ~/miniforge3/etc/profile.d/conda.sh
           conda install -y ccache cmake git meson
+          conda install -y gcc gxx
           conda install -y jq
           conda install -y nodejs=22
           PATH="$HOME/miniforge3/bin:$PATH" npm install @actions/artifact@4 fast-glob@3
@@ -2215,8 +2228,13 @@ jobs:
 
       - name: Configure core
         run: |
+          sed 's/^  //' << EOF >> ~/native.toml
+            [binaries]
+            c = ['ccache', '$HOME/miniforge3/bin/gcc']
+            cpp = ['ccache', '$HOME/miniforge3/bin/g++']
+          EOF
           git config --global --add safe.directory "$(pwd)"
-          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-3ds.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
+          CLICOLOR_FORCE=1 meson setup build --native-file ~/native.toml --cross-file libretro/meson-3ds.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -2277,6 +2295,7 @@ jobs:
           bash ~/Miniforge3.sh -b -p ~/miniforge3
           source ~/miniforge3/etc/profile.d/conda.sh
           conda install -y ccache cmake git meson
+          conda install -y gcc gxx
           conda install -y jq
           conda install -y nodejs=22
           PATH="$HOME/miniforge3/bin:$PATH" npm install @actions/artifact@4 fast-glob@3
@@ -2304,8 +2323,13 @@ jobs:
 
       - name: Configure core
         run: |
+          sed 's/^  //' << EOF >> ~/native.toml
+            [binaries]
+            c = ['ccache', '$HOME/miniforge3/bin/gcc']
+            cpp = ['ccache', '$HOME/miniforge3/bin/g++']
+          EOF
           git config --global --add safe.directory "$(pwd)"
-          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-vita.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
+          CLICOLOR_FORCE=1 meson setup build --native-file ~/native.toml --cross-file libretro/meson-vita.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -2370,6 +2394,7 @@ jobs:
           bash ~/Miniforge3.sh -b -p ~/miniforge3
           source ~/miniforge3/etc/profile.d/conda.sh
           conda install -y ccache cmake git meson
+          conda install -y gcc gxx
           conda install -y jq
           conda install -y nodejs=22
           PATH="$HOME/miniforge3/bin:$PATH" npm install @actions/artifact@4 fast-glob@3
@@ -2419,8 +2444,13 @@ jobs:
 
       - name: Configure core
         run: |
+          sed 's/^  //' << EOF >> ~/native.toml
+            [binaries]
+            c = ['ccache', '$HOME/miniforge3/bin/gcc']
+            cpp = ['ccache', '$HOME/miniforge3/bin/g++']
+          EOF
           git config --global --add safe.directory "$(pwd)"
-          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-wiiu.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
+          CLICOLOR_FORCE=1 meson setup build --native-file ~/native.toml --cross-file libretro/meson-wiiu.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -2568,6 +2598,7 @@ jobs:
           bash ~/Miniforge3.sh -b -p ~/miniforge3
           source ~/miniforge3/etc/profile.d/conda.sh
           conda install -y ccache cmake git meson
+          conda install -y gcc gxx
           conda install -y jq
           conda install -y nodejs=22
           PATH="$HOME/miniforge3/bin:$PATH" npm install @actions/artifact@4 fast-glob@3
@@ -2595,8 +2626,13 @@ jobs:
 
       - name: Configure core
         run: |
+          sed 's/^  //' << EOF >> ~/native.toml
+            [binaries]
+            c = ['ccache', '$HOME/miniforge3/bin/gcc']
+            cpp = ['ccache', '$HOME/miniforge3/bin/g++']
+          EOF
           git config --global --add safe.directory "$(pwd)"
-          CLICOLOR_FORCE=1 meson setup build --cross-file libretro/meson-switch.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
+          CLICOLOR_FORCE=1 meson setup build --native-file ~/native.toml --cross-file libretro/meson-switch.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox
 
       - name: Build core
         id: build
@@ -2657,6 +2693,7 @@ jobs:
           bash ~/Miniforge3.sh -b -p ~/miniforge3
           source ~/miniforge3/etc/profile.d/conda.sh
           conda install -y ccache cmake git meson
+          conda install -y gcc gxx
           conda install -y jq
           conda install -y nodejs=22
           PATH="$HOME/miniforge3/bin:$PATH" npm install @actions/artifact@4 fast-glob@3

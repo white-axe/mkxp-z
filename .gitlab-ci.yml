@@ -26,12 +26,16 @@
     - source ~/miniforge3/etc/profile.d/conda.sh
     - conda install -y ${MINIFORGE_PACKAGES}
     - export PATH="$HOME/miniforge3/bin:$PATH"
+    - export NATIVE_CC="$HOME/miniforge3/bin/gcc"
+    - export NATIVE_CXX="$HOME/miniforge3/bin/g++"
 
 .deps-linux:
   extends:
     - .miniforge
   variables:
-    MINIFORGE_PACKAGES: cmake git meson
+    MINIFORGE_PACKAGES: |
+      cmake git meson
+      gcc gxx
   before_script:
     - !reference [.miniforge, before_script]
     - git config --global --add safe.directory "$(pwd)"
