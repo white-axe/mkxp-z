@@ -9,7 +9,7 @@ input_paths = sys.argv[2:]
 
 hasher = hashlib.sha256()
 
-def hash_file(path: str):
+def hash_file(path: str) -> None:
     with open(path, 'rb') as input_file:
         for data in iter(functools.partial(input_file.read, 4096), b''):
             hasher.update(data)
