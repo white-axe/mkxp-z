@@ -37,11 +37,13 @@ wasmoptflags = [
 ]
 
 srcdir = meson.project_source_root()
+raw_srcdir = srcdir
 if build_machine.system() in ['windows', 'cygwin']
     srcdir = run_command(subproject('common').get_variable('cygpath'), '-u', srcdir, check: true).stdout().strip()
 endif
 
 destdir = meson.project_build_root() / 'dist'
+raw_destdir = destdir
 if build_machine.system() in ['windows', 'cygwin']
     destdir = run_command(subproject('common').get_variable('cygpath'), '-m', destdir, check: true).stdout().strip()
 endif

@@ -90,7 +90,7 @@ sandbox = custom_target(
     command: [
         python,
         files('extract-sandbox.py'),
-        ruby.get_variable('destdir') / 'bin' / 'ruby',
+        ruby.get_variable('raw_destdir') / 'bin' / 'ruby',
         '@OUTPUT@',
     ],
     build_by_default: true,
@@ -108,8 +108,8 @@ sandbox_dist_zip = custom_target(
     command: [
         python,
         files('pack-dist.py'),
-        ruby.get_variable('srcdir'),
-        ruby.get_variable('destdir'),
+        ruby.get_variable('raw_srcdir'),
+        ruby.get_variable('raw_destdir'),
         '@OUTPUT@',
     ],
     build_by_default: true,
@@ -143,7 +143,7 @@ sandbox_bindgen = custom_target(
                     ],
                     command: [
                         find_program(get_option('wasi_sdk_path') / 'bin' / 'clang'),
-                        '-I' + ruby.get_variable('destdir') / 'include',
+                        '-I' + ruby.get_variable('raw_destdir') / 'include',
                         '-o', '@OUTPUT@',
                         '-E', files('tags-input.c'),
                     ],
