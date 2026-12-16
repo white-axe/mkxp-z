@@ -36,8 +36,6 @@
 #include "wasm/machine.h"
 #include "wasm/setjmp.h"
 
-#define MKXPZ_RUBY_HAVE_USER_THREADS
-
 #define MKXP_SANDBOX_API __attribute__((__visibility__("default")))
 
 MKXP_SANDBOX_API struct __rb_wasm_asyncify_jmp_buf mkxp_sandbox_async_buf;
@@ -126,15 +124,12 @@ MKXP_SANDBOX_API bool mkxp_sandbox_getcwd(void) {
 }
 
 static void mkxp_sandbox_update_fiber(void) {
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
     rb_thread_t *th = GET_THREAD();
     th->nt->fiber_entry_point = mkxp_sandbox_fiber_entry_point;
     th->nt->fiber_arg0 = mkxp_sandbox_fiber_arg0;
     th->nt->fiber_arg1 = mkxp_sandbox_fiber_arg1;
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
 }
 
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
 static rb_thread_t **mkxp_thread_priorityqueue = NULL;
 static size_t mkxp_thread_priorityqueue_size = 0;
 static size_t mkxp_thread_priorityqueue_capacity = 4;
@@ -775,7 +770,6 @@ static void mkxp_thread_stop_waiting(rb_thread_t *th) {
         th->nt->cond_node = NULL;
     }
 }
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
 
 /* This function drives Ruby's asynchronous runtime. It's based on the `rb_wasm_rt_start()` function from wasm/runtime.c in the Ruby source code.
  * After calling `mkxp_sandbox_run_threads()` or any function that starts with `rb_` or `ruby_` other than `ruby_sysinit()`, you need to call `mkxp_sandbox_yield()`.
@@ -789,55 +783,32 @@ MKXP_SANDBOX_API __attribute__((noinline)) uint8_t mkxp_sandbox_yield(void) {
     static bool unwound;
     static bool new_fiber_started;
     static void *asyncify_buf;
-
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
     static rb_thread_t *next_thread;
     static bool all_threads_sleeping = false;
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
 
     extern void *rb_asyncify_unwind_buf; /* Defined in wasm/setjmp.c in Ruby source code */
 
     unwound = false;
 
     while (1) {
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
-        if (!all_threads_sleeping)
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
-        {
+        if (!all_threads_sleeping) {
             if (mkxp_sandbox_fiber_entry_point != NULL) {
                 mkxp_sandbox_fiber_entry_point(mkxp_sandbox_fiber_arg0, mkxp_sandbox_fiber_arg1);
-            }
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
-            else if (mkxp_sandbox_thread != NULL) {
+            } else if (mkxp_sandbox_thread != NULL) {
                 void mkxp_thread_entry_point(rb_thread_t *);
                 mkxp_thread_entry_point(mkxp_sandbox_thread);
-            }
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
-            else if (unwound) {
+            } else if (unwound) {
                 return 1;
             }
         }
 
         unwound = true;
 
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
         if (all_threads_sleeping) {
             all_threads_sleeping = false;
-        }
-        else
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
-        {
+        } else {
             if (rb_asyncify_unwind_buf == NULL) {
-                return (
-                    (
-                        mkxp_sandbox_fiber_entry_point != NULL
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
-                            || mkxp_sandbox_thread != NULL
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
-                    )
-                        ? 2
-                        : 0
-                );
+                return mkxp_sandbox_fiber_entry_point != NULL || mkxp_sandbox_thread != NULL ? 2 : 0;
             }
 
             asyncify_stop_unwind();
@@ -861,7 +832,6 @@ MKXP_SANDBOX_API __attribute__((noinline)) uint8_t mkxp_sandbox_yield(void) {
             }
         }
 
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
         if ((next_thread = mkxp_thread_priorityqueue_peek()) == NULL) {
             all_threads_sleeping = true;
             return 2;
@@ -879,19 +849,14 @@ MKXP_SANDBOX_API __attribute__((noinline)) uint8_t mkxp_sandbox_yield(void) {
             asyncify_start_rewind(&next_thread->nt->async_buf);
         }
         continue;
-#else
-        return 0;
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
     }
 }
 
 /* Call this function every once in a while to schedule the threads.
  * Note that this function requires `mkxp_sandbox_yield()` afterwards; see the comments for `mkxp_sandbox_yield()`. */
 MKXP_SANDBOX_API void mkxp_sandbox_pump_threads(void) {
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
     mkxp_thread_schedule(GET_THREAD());
     mkxp_thread_switch();
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
 }
 
 /* WASK SDK versions later than 21 ship a broken version of mprotect() that causes Ruby to crash on startup.
