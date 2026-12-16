@@ -5,7 +5,7 @@ module_name = sys.argv[1]
 input_path = sys.argv[2]
 output_path = sys.argv[3]
 
-pattern = re.compile(r'^ *void * wasm2c_' + module_name.replace(' ', '_').replace('-', '_') + r'_instantiate *\((.*)\);')
+pattern = re.compile(r'^ *void * wasm2c_' + module_name.replace('_', '__') + r'_instantiate *\((.*)\);')
 
 with open(input_path, 'r') as input_file, open(output_path, 'w') as output_file:
     for line in input_file:

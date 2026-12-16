@@ -714,8 +714,8 @@ if is_libretro
         subdir('libretro')
     else
         sandbox_includes = include_directories(get_option('sandbox_path'))
-        sandbox_ruby = files(get_option('sandbox_path') / 'sandbox.wasm')
-        sandbox_dist_zip = files(get_option('sandbox_path') / 'dist.zip')
+        sandbox = files(get_option('sandbox_path') / 'sandbox.wasm')
+        sandbox_dist_zip = files(get_option('sandbox_path') / 'sandbox-dist.zip')
         sandbox_bindgen = files(get_option('sandbox_path') / 'mkxp-sandbox-bindgen.cpp')
     endif
 endif
@@ -757,49 +757,49 @@ if is_libretro
 
     num_outputs = 64
     outputs = [
-        'mkxp-sandbox-ruby.h',
-        'mkxp-sandbox-ruby-impl.h',
-        'mkxp-sandbox-ruby-func-types.h',
+        'mkxp-sandbox.h',
+        'mkxp-sandbox-impl.h',
+        'mkxp-sandbox-func-types.h',
     ]
     if num_outputs == 1
-        outputs += 'mkxp-sandbox-ruby.c'
+        outputs += 'mkxp-sandbox.c'
     else
         foreach i : range(num_outputs)
-            outputs += 'mkxp-sandbox-ruby_' + i.to_string() + '.c'
+            outputs += 'mkxp-sandbox_' + i.to_string() + '.c'
         endforeach
     endif
-    sandbox_ruby_module_name = 'ruby'
-    sandbox_ruby_sources = custom_target(
-        'mkxp-sandbox-ruby.c',
+    sandbox_module_name = 'mkxp_sandbox'
+    sandbox_sources = custom_target(
+        'mkxp-sandbox.c',
         output: outputs,
         command: [
             python,
             files('libretro/wasm2c-wrapper.py'),
             '@PRIVATE_DIR@',
-            '@OUTDIR@' / 'mkxp-sandbox-ruby',
+            '@OUTDIR@' / 'mkxp-sandbox',
             wasm2c,
-            sandbox_ruby,
-            '-n', sandbox_ruby_module_name,
+            sandbox,
+            '-n', sandbox_module_name,
             '--num-outputs=' + num_outputs.to_string(),
-            '-o', '@OUTDIR@' / 'mkxp-sandbox-ruby.c',
+            '-o', '@OUTDIR@' / 'mkxp-sandbox.c',
         ],
     )
-    sandbox_ruby_header = sandbox_ruby_sources[0]
+    sandbox_header = sandbox_sources[0]
 
     sandbox_dist_zip_embedded = custom_target(
-        'dist.zip.cpp',
-        output: 'dist.zip.cpp',
+        'sandbox-dist.zip.cpp',
+        output: 'sandbox-dist.zip.cpp',
         command: [
             embedtool,
             sandbox_dist_zip,
             '@OUTPUT@',
-            'mkxp_dist_zip',
+            'mkxp_sandbox_dist_zip',
         ],
     )
 
-    sandbox_ruby_indices = custom_target(
-        'mkxp-sandbox-ruby-indices.h',
-        output: 'mkxp-sandbox-ruby-indices.h',
+    sandbox_indices = custom_target(
+        'mkxp-sandbox-indices.h',
+        output: 'mkxp-sandbox-indices.h',
         capture: true,
         command: [
             executable(
@@ -813,18 +813,18 @@ if is_libretro
                     'libretro/indexer.cpp',
                 ],
             ),
-            sandbox_ruby,
+            sandbox,
         ],
     )
 
-    sandbox_ruby_instantiate_args = custom_target(
-        'mkxp-sandbox-ruby-instantiate-args.h',
-        output: 'mkxp-sandbox-ruby-instantiate-args.h',
+    sandbox_instantiate_args = custom_target(
+        'mkxp-sandbox-instantiate-args.h',
+        output: 'mkxp-sandbox-instantiate-args.h',
         command: [
             python,
             files('libretro/generate-instantiate-args.py'),
-            sandbox_ruby_module_name,
-            sandbox_ruby_header,
+            sandbox_module_name,
+            sandbox_header,
             '@OUTPUT@',
         ],
     )
@@ -843,7 +843,7 @@ if is_libretro
                 sandbox_includes,
                 'binding-sandbox',
             ],
-            dependencies: declare_dependency(sources: sandbox_ruby_sources),
+            dependencies: declare_dependency(sources: sandbox_sources),
             gnu_symbol_visibility: 'hidden',
             install: false,
             pic: use_pic,
@@ -858,9 +858,9 @@ if is_libretro
         sources: [
             sandbox_bindgen,
             sandbox_dist_zip_embedded,
-            sandbox_ruby_header,
-            sandbox_ruby_indices,
-            sandbox_ruby_instantiate_args,
+            sandbox_header,
+            sandbox_indices,
+            sandbox_instantiate_args,
         ]
     )
 

@@ -28,7 +28,7 @@
 #include <functional>
 #include <random>
 #include <utility>
-#include <mkxp-sandbox-ruby.h>
+#include <mkxp-sandbox.h>
 #include <mkxp-sandbox-wasi-target.h>
 #include "filesystem.h"
 #include "core.h"
@@ -99,7 +99,7 @@ struct ai_stream *wasi_file_entry::ai_stream() const noexcept {
     return (struct ai_stream *)handle;
 }
 
-wasi_instance::wasi_instance(std::shared_ptr<struct w2c_ruby> ruby) : ruby(ruby), prng_buffer_size(0) {
+wasi_instance::wasi_instance(std::shared_ptr<struct w2c_mkxp__sandbox> sandbox_instance) : sandbox_instance(sandbox_instance), prng_buffer_size(0) {
     // Initialize PRNG
     static_assert(sizeof(unsigned int) == sizeof(uint32_t), "unsigned int should be 32 bits");
     static std::random_device dev;
@@ -218,28 +218,28 @@ void wasi_instance::deallocate_file_descriptor(uint32_t fd, bool add_to_vacant_f
 }
 
 void wasi_instance::check_bounds(mkxp_sandbox::wasm_ptr_t address, mkxp_sandbox::wasm_size_t size) const noexcept {
-    sandbox_check_bounds(*ruby, address, size);
+    sandbox_check_bounds(*sandbox_instance, address, size);
 }
 
 wasm_size_t wasi_instance::strlen(wasm_ptr_t address) const noexcept {
-    return sandbox_strlen(*ruby, address);
+    return sandbox_strlen(*sandbox_instance, address);
 }
 
 void wasi_instance::strcpy(wasm_ptr_t dst_address, const char *src) const noexcept {
-    sandbox_strcpy(*ruby, dst_address, src);
+    sandbox_strcpy(*sandbox_instance, dst_address, src);
 }
 
 void wasi_instance::strncpy_s(wasm_ptr_t dst_address, const char *src, wasm_size_t max_size) const noexcept {
-    sandbox_strncpy_s(*ruby, dst_address, src, max_size);
+    sandbox_strncpy_s(*sandbox_instance, dst_address, src, max_size);
 }
 
 struct mkxp_sandbox::sandbox_str_guard wasi_instance::str(wasm_ptr_t address, wasm_size_t max_size) const noexcept {
-    return sandbox_str(*ruby, address, max_size);
+    return sandbox_str(*sandbox_instance, address, max_size);
 }
 
 wasm_ptr_t wasi_instance::cabi_alloc_impl(wasm_size_t alignment, wasm_size_t size) const noexcept {
 #if MKXPZ_WASI_VERSION_MAJOR > 0 || MKXPZ_WASI_VERSION_MINOR >= 2
-    wasm_ptr_t ptr = w2c_ruby_cabi_realloc(ruby.get(), 0, 0, alignment, size);
+    wasm_ptr_t ptr = w2c_mkxp__sandbox_cabi_realloc(sandbox_instance.get(), 0, 0, alignment, size);
 #else
     wasm_ptr_t ptr = 0;
 #endif

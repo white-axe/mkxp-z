@@ -81,7 +81,7 @@ ruby_dep = executable(
     ],
 )
 
-sandbox_ruby = custom_target(
+sandbox = custom_target(
     'sandbox.wasm',
     output: 'sandbox.wasm',
     depends: [
@@ -100,8 +100,8 @@ sandbox_ruby = custom_target(
 )
 
 sandbox_dist_zip = custom_target(
-    'dist.zip',
-    output: 'dist.zip',
+    'sandbox-dist.zip',
+    output: 'sandbox-dist.zip',
     depends: [
         ruby_dep,
     ],

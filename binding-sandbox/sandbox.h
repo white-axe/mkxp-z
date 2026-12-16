@@ -47,7 +47,7 @@ namespace mkxp_retro {
 namespace mkxp_sandbox {
     struct sandbox {
         private:
-        std::shared_ptr<struct w2c_ruby> ruby;
+        std::shared_ptr<struct w2c_mkxp__sandbox> sandbox_instance;
         std::unique_ptr<struct wasi_instance> wasi;
         boost::optional<struct mkxp_sandbox::bindings> bindings;
         std::atomic<Movie *> movie;
@@ -83,20 +83,20 @@ namespace mkxp_sandbox {
         // Internal utility method of the `SANDBOX_YIELD` macro.
         inline void _begin_yield() {
             yielding = true;
-            w2c_ruby_asyncify_start_unwind(ruby.get(), ruby->w2c_mkxp_sandbox_async_buf);
+            w2c_mkxp__sandbox_asyncify_start_unwind(sandbox_instance.get(), sandbox_instance->w2c_mkxp_sandbox_async_buf);
         }
 
         // Internal utility method of the `SANDBOX_YIELD` macro.
         inline void _end_yield() {
             assert(!yielding);
-            w2c_ruby_asyncify_stop_rewind(ruby.get());
+            w2c_mkxp__sandbox_asyncify_stop_rewind(sandbox_instance.get());
         }
 
         // Executes the given coroutine as the top-level coroutine. Don't call this from inside of another coroutine; use `sb()->bind<T>()` instead.
         // Returns the return value of the coroutine if it completed execution.
         template <typename T> boost::optional<decltype(bindings->bind<T>()()())> run() {
-            if (w2c_ruby_asyncify_get_state(ruby.get()) == 1) {
-                w2c_ruby_asyncify_start_rewind(ruby.get(), ruby->w2c_mkxp_sandbox_async_buf);
+            if (w2c_mkxp__sandbox_asyncify_get_state(sandbox_instance.get()) == 1) {
+                w2c_mkxp__sandbox_asyncify_start_rewind(sandbox_instance.get(), sandbox_instance->w2c_mkxp_sandbox_async_buf);
             }
             for (;;) {
                 if (sandbox_yield_state != 2) {
@@ -113,7 +113,7 @@ namespace mkxp_sandbox {
                         return boost::none;
                     }
                 }
-                if ((sandbox_yield_state = w2c_ruby_mkxp_sandbox_yield(ruby.get())) == 2) {
+                if ((sandbox_yield_state = w2c_mkxp__sandbox_mkxp_sandbox_yield(sandbox_instance.get())) == 2) {
                     yielding = false;
                     return boost::none;
                 }

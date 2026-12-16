@@ -202,8 +202,8 @@ static struct atomic<uint64_t> frame_time;
 static uint64_t frame_time_remainder;
 static uint64_t retro_run_count;
 
-extern const uint8_t mkxp_dist_zip[];
-extern const size_t mkxp_dist_zip_len;
+extern const uint8_t mkxp_sandbox_dist_zip[];
+extern const size_t mkxp_sandbox_dist_zip_len;
 extern const uint8_t mkxp_preload_zip[];
 extern const size_t mkxp_preload_zip_len;
 
@@ -856,7 +856,7 @@ static bool init_sandbox() {
     std::vector<std::string> postload_scripts;
 
     // Mount /Dist
-    PHYSFS_mountMemory(mkxp_dist_zip, mkxp_dist_zip_len, nullptr, "/dist.zip", "/Dist", true);
+    PHYSFS_mountMemory(mkxp_sandbox_dist_zip, mkxp_sandbox_dist_zip_len, nullptr, "/dist.zip", "/Dist", true);
 
     // Mount /System
     {

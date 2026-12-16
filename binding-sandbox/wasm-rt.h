@@ -29,7 +29,7 @@
 #  include <string.h>
 #endif
 
-#include <mkxp-sandbox-ruby-func-types.h>
+#include <mkxp-sandbox-func-types.h>
 
 #ifdef __cplusplus
 extern "C" {

@@ -21,7 +21,7 @@
 
 #include "binding-base.h"
 #include "wasm-rt.h"
-#include "mkxp-sandbox-ruby-indices.h"
+#include <mkxp-sandbox-indices.h>
 #include <algorithm>
 #include <cassert>
 #include <boost/preprocessor/cat.hpp>
@@ -51,7 +51,7 @@ binding_base::stack_frame::~stack_frame() {
     }
 }
 
-binding_base::binding_base(std::shared_ptr<struct w2c_ruby> m) : _instance(m) {}
+binding_base::binding_base(std::shared_ptr<struct w2c_mkxp__sandbox> m) : _instance(m) {}
 
 binding_base::~binding_base() {
     // Destroy all stack frames in order from top to bottom to enforce a portable, compiler-independent ordering of stack frame destruction
@@ -64,12 +64,12 @@ binding_base::~binding_base() {
     }
 }
 
-struct w2c_ruby &binding_base::instance() const noexcept {
+struct w2c_mkxp__sandbox &binding_base::instance() const noexcept {
     return *_instance;
 }
 
 wasm_ptr_t binding_base::sandbox_malloc(wasm_size_t size) {
-    wasm_ptr_t buf = w2c_ruby_mkxp_sandbox_malloc(&instance(), size);
+    wasm_ptr_t buf = w2c_mkxp__sandbox_mkxp_sandbox_malloc(&instance(), size);
 
     // Verify that the entire allocated buffer is in valid memory
     wasm_ptr_t buf_end;
@@ -81,7 +81,7 @@ wasm_ptr_t binding_base::sandbox_malloc(wasm_size_t size) {
 }
 
 void binding_base::sandbox_free(wasm_ptr_t ptr) {
-    w2c_ruby_mkxp_sandbox_free(&instance(), ptr);
+    w2c_mkxp__sandbox_mkxp_sandbox_free(&instance(), ptr);
 }
 
 wasm_ptr_t binding_base::rtypeddata_data(VALUE obj) const noexcept {
@@ -89,19 +89,19 @@ wasm_ptr_t binding_base::rtypeddata_data(VALUE obj) const noexcept {
 }
 
 void binding_base::rtypeddata_dmark(wasm_ptr_t data, wasm_ptr_t ptr) {
-    w2c_ruby_mkxp_sandbox_rtypeddata_dmark(&instance(), data, ptr);
+    w2c_mkxp__sandbox_mkxp_sandbox_rtypeddata_dmark(&instance(), data, ptr);
 }
 
 void binding_base::rtypeddata_dfree(wasm_ptr_t data, wasm_ptr_t ptr) {
-    w2c_ruby_mkxp_sandbox_rtypeddata_dfree(&instance(), data, ptr);
+    w2c_mkxp__sandbox_mkxp_sandbox_rtypeddata_dfree(&instance(), data, ptr);
 }
 
 wasm_size_t binding_base::rtypeddata_dsize(wasm_ptr_t data, wasm_ptr_t ptr) {
-    return w2c_ruby_mkxp_sandbox_rtypeddata_dsize(&instance(), data, ptr);
+    return w2c_mkxp__sandbox_mkxp_sandbox_rtypeddata_dsize(&instance(), data, ptr);
 }
 
 void binding_base::rtypeddata_dcompact(wasm_ptr_t data, wasm_ptr_t ptr) {
-    w2c_ruby_mkxp_sandbox_rtypeddata_dcompact(&instance(), data, ptr);
+    w2c_mkxp__sandbox_mkxp_sandbox_rtypeddata_dcompact(&instance(), data, ptr);
 }
 
 wasm_size_t binding_base::memory_capacity() const noexcept {
@@ -126,11 +126,11 @@ void binding_base::copy_memory_from(const void *ptr, wasm_size_t size, wasm_size
     }
 }
 
-void mkxp_sandbox::sandbox_check_bounds(struct w2c_ruby &instance, wasm_ptr_t address, wasm_size_t size) noexcept {
+void mkxp_sandbox::sandbox_check_bounds(struct w2c_mkxp__sandbox &instance, wasm_ptr_t address, wasm_size_t size) noexcept {
     MKXPZ_FORCED_ASSERT(address < instance.w2c_memory.size && instance.w2c_memory.size - address >= size);
 }
 
-wasm_size_t mkxp_sandbox::sandbox_strlen(struct w2c_ruby &instance, wasm_ptr_t address) noexcept {
+wasm_size_t mkxp_sandbox::sandbox_strlen(struct w2c_mkxp__sandbox &instance, wasm_ptr_t address) noexcept {
     const char *ptr = &sandbox_ref<char>(instance, address);
 #ifdef MKXPZ_BIG_ENDIAN
     wasm_size_t size = 0;
@@ -147,11 +147,11 @@ wasm_size_t mkxp_sandbox::sandbox_strlen(struct w2c_ruby &instance, wasm_ptr_t a
 #endif
 }
 
-struct sandbox_str_guard mkxp_sandbox::sandbox_str(struct w2c_ruby &instance, wasm_ptr_t address) noexcept {
+struct sandbox_str_guard mkxp_sandbox::sandbox_str(struct w2c_mkxp__sandbox &instance, wasm_ptr_t address) noexcept {
     return sandbox_str(instance, address, sandbox_strlen(instance, address));
 }
 
-struct sandbox_str_guard mkxp_sandbox::sandbox_str(struct w2c_ruby &instance, wasm_ptr_t address, wasm_size_t max_size) noexcept {
+struct sandbox_str_guard mkxp_sandbox::sandbox_str(struct w2c_mkxp__sandbox &instance, wasm_ptr_t address, wasm_size_t max_size) noexcept {
 #ifdef MKXPZ_BIG_ENDIAN
     const char *ptr = &sandbox_ref<char>(instance, address);
     wasm_size_t i = 0;
@@ -168,11 +168,11 @@ struct sandbox_str_guard mkxp_sandbox::sandbox_str(struct w2c_ruby &instance, wa
 #endif // MKXPZ_BIG_ENDIAN
 }
 
-void mkxp_sandbox::sandbox_strcpy(struct w2c_ruby &instance, wasm_ptr_t dst_address, const char *src) noexcept {
+void mkxp_sandbox::sandbox_strcpy(struct w2c_mkxp__sandbox &instance, wasm_ptr_t dst_address, const char *src) noexcept {
     sandbox_arycpy(instance, dst_address, src, (wasm_size_t)std::strlen(src) + 1);
 }
 
-void mkxp_sandbox::sandbox_strncpy_s(struct w2c_ruby &instance, wasm_ptr_t dst_address, const char *src, wasm_size_t max_size) noexcept {
+void mkxp_sandbox::sandbox_strncpy_s(struct w2c_mkxp__sandbox &instance, wasm_ptr_t dst_address, const char *src, wasm_size_t max_size) noexcept {
     sandbox_arycpy(instance, dst_address, src, std::min((wasm_size_t)std::strlen(src) + 1, max_size));
 }
 
@@ -269,11 +269,11 @@ void binding_base::destroy_object(wasm_objkey_t key) {
 }
 
 wasm_ptr_t binding_base::get_machine_stack_pointer() const noexcept {
-    return w2c_ruby_rb_wasm_get_stack_pointer(&instance());
+    return w2c_mkxp__sandbox_rb_wasm_get_stack_pointer(&instance());
 }
 
 void binding_base::set_machine_stack_pointer(wasm_ptr_t sp) noexcept {
-    w2c_ruby_rb_wasm_set_stack_pointer(&instance(), sp);
+    w2c_mkxp__sandbox_rb_wasm_set_stack_pointer(&instance(), sp);
 }
 
 uint8_t binding_base::get_asyncify_state() const noexcept {

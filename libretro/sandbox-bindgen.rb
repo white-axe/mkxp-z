@@ -24,7 +24,7 @@ OUTPUT_CPP_PATH = ARGV[1]
 OUTPUT_H_PATH = ARGV[2]
 
 # The name passed as the `-n`/`--module-name` flag to `wasm2c`
-MODULE_NAME = 'ruby'
+MODULE_NAME = 'mkxp__sandbox'
 
 # The name of the `malloc()` binding defined in ruby-bindings.h
 MALLOC_FUNC = 'mkxp_sandbox_malloc'
