@@ -32,9 +32,9 @@ ldflags = [
 ]
 
 wasmoptflags = [
+    '--no-inline=Init_*', # The ruby_setup() function becomes so big if we don't prevent Init_ functions from being inlined that it causes the CI runners to run out of memory when building for Emscripten
     subproject('common').get_variable('wasm_opt_flags'),
     '--pass-arg=asyncify-ignore-imports',
-    '--no-inline=Init_*', # The ruby_setup() function becomes so big if we don't prevent Init_ functions from being inlined that it causes the CI runners to run out of memory when building for Emscripten
 ]
 
 srcdir = meson.project_source_root()
