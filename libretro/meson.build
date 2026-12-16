@@ -62,8 +62,6 @@ libyaml_libs = ['-L' + libyaml.get_variable('wasi_libdir')]
 ruby_cflags += libyaml_includes
 ruby_ldflags += libyaml_libs
 
-ruby_cflags += '-I' + meson.current_source_dir() # So that Ruby can access ruby-bindings.h
-
 ruby_options = meson_wasi_base_options + {
     'cflags': run_command(quotetool, ruby_cflags, check: true).stdout().strip(),
     'cppflags': run_command(quotetool, ruby_cflags, check: true).stdout().strip(),

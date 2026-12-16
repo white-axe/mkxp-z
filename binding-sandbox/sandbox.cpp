@@ -58,22 +58,7 @@ sandbox::sandbox(const Config &conf) : sandbox_instance(new struct w2c_mkxp__san
         LOG_PRINTF(RETRO_LOG_INFO, "RGSS version %d (RPG Maker %s)\n", conf.rgssVersion, conf.rgssVersion >= 1 && conf.rgssVersion <= 3 ? makers[conf.rgssVersion - 1] : nullptr);
     }
 
-    w2c_mkxp__sandbox_mkxp_sandbox_init(
-        sandbox_instance.get(),
-        0,              // heap_free_slots
-        1.1,            // growth_factor
-        0,              // growth_max_slots
-        0,              // heap_free_slots_min_ratio
-        0,              // heap_free_slots_goal_ratio
-        0,              // heap_free_slots_max_ratio
-        0,              // oldobject_limit_factor
-        1 * 0x100000,   // malloc_limit_min
-        4 * 0x100000,   // malloc_limit_max
-        1.1,            // malloc_limit_growth_factor
-        4 * 0x100000,   // oldmalloc_limit_min
-        8 * 0x100000,   // oldmalloc_limit_max
-        1.1             // oldmalloc_limit_growth_factor
-    );
+    w2c_mkxp__sandbox_mkxp_sandbox_init(sandbox_instance.get());
 
     // Change the current working directory to the game directory
     wasm_ptr_t chdir_buf = sandbox_malloc(sizeof("/Game"));
