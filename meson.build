@@ -831,7 +831,7 @@ if is_libretro
 
     global_dependencies += declare_dependency(
         link_with: static_library(
-            'ruby',
+            meson.project_name() + '-sandbox',
             c_args: global_args + [
                 '-frounding-math',
                 '-Wno-unused-function',
