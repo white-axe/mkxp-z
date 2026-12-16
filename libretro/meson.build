@@ -119,16 +119,13 @@ sandbox_dist_zip = custom_target(
 sandbox_hash = custom_target(
     'sandbox-hash',
     output: 'sandbox-hash',
-    depends: [
-        ruby_dep,
-    ],
     command: [
         python,
         files('generate-sandbox-hash.py'),
         '@OUTPUT@',
-        zlib.get_variable('srcdir'),
-        libyaml.get_variable('srcdir'),
-        ruby.get_variable('raw_srcdir'),
+        meson.project_source_root() / 'subprojects' / 'zlib.wrap',
+        meson.project_source_root() / 'subprojects' / 'libyaml.wrap',
+        meson.project_source_root() / 'subprojects' / 'ruby-wasi-3.3.wrap',
     ],
     build_by_default: true,
     install: true,

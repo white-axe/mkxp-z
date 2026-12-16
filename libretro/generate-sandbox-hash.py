@@ -1,3 +1,4 @@
+import configparser
 import functools
 import hashlib
 import os
@@ -8,14 +9,30 @@ input_paths = sys.argv[2:]
 
 hasher = hashlib.sha256()
 
+def hash_file(path: str):
+    with open(path, 'rb') as input_file:
+        for data in iter(functools.partial(input_file.read, 4096), b''):
+            hasher.update(data)
+    print('    ' + path + ' -> ' + hasher.hexdigest(), file=sys.stderr)
+
 for input_path in input_paths:
-    for dirpath, dirnames, filenames in os.walk(input_path):
-        dirnames.sort()
-        filenames.sort()
-        for filename in filenames:
-            with open(os.path.join(dirpath, filename), 'rb') as file:
-                for data in iter(functools.partial(file.read, 4096), b''):
-                    hasher.update(data)
+    hash_file(input_path)
+
+    config = configparser.ConfigParser()
+    config.read(input_path)
+    assert 'wrap-file' in config
+
+    if 'patch_directory' in config['wrap-file']:
+        for dirpath, dirnames, filenames in os.walk(os.path.join(os.path.dirname(input_path), 'packagefiles', config['wrap-file']['patch_directory'])):
+            dirnames.sort()
+            filenames.sort()
+            for filename in filenames:
+                hash_file(os.path.join(dirpath, filename))
+
+    if 'diff_files' in config['wrap-file']:
+        for diff_file in config['wrap-file']['diff_files'].split(','):
+            diff_file = diff_file.strip()
+            hash_file(os.path.join(os.path.dirname(input_path), 'packagefiles', diff_file))
 
 with open(output_path, 'wb') as output_file:
     output_file.write(hasher.digest())

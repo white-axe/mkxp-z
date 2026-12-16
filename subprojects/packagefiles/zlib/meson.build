@@ -1,7 +1,5 @@
 project('zlib', 'c', meson_version: '>= 1.4.0')
 
-srcdir = meson.project_source_root()
-
 includedir = '.'
 includes = include_directories(includedir)
 includedir = meson.current_source_dir() / includedir
