@@ -716,6 +716,7 @@ if is_libretro
         sandbox_includes = include_directories(get_option('sandbox_path'))
         sandbox = files(get_option('sandbox_path') / 'sandbox.wasm')
         sandbox_dist_zip = files(get_option('sandbox_path') / 'sandbox-dist.zip')
+        sandbox_hash = files(get_option('sandbox_path') / 'sandbox-hash')
         sandbox_bindgen = files(get_option('sandbox_path') / 'mkxp-sandbox-bindgen.cpp')
     endif
 endif
