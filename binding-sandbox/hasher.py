@@ -11,6 +11,7 @@ for input_path in input_paths:
     with open(input_path, 'rb') as input_file:
         for data in iter(functools.partial(input_file.read, 4096), b''):
             hasher.update(data)
+    print('    ' + input_path + ' -> ' + hasher.hexdigest(), file=sys.stderr)
 
 with open(output_path, 'w') as output_file:
     output_file.write('#ifndef MKXPZ_BINDING_SANDBOX_HASH\n')
