@@ -34,7 +34,7 @@ ldflags = [
 wasmoptflags = [
     subproject('common').get_variable('wasm_opt_flags'),
     '--pass-arg=asyncify-ignore-imports',
-    '--no-inline=Init_*', # The rb_call_inits() function becomes so big if we don't inline Init_ functions that it causes problems in some of the libretro builds
+    '--no-inline=Init_*', # The ruby_setup() function becomes so big if we don't prevent Init_ functions from being inlined that it causes the CI runners to run out of memory when building for Emscripten
 ]
 
 srcdir = meson.project_source_root()
