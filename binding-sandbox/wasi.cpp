@@ -3949,7 +3949,7 @@ static void get_random_impl(struct wasi_instance *wasi, wasm_ptr_t buf, wasm_siz
 }
 
 extern "C" void w2c_wasi0x3Arandom0x2Frandom0x4000x2E20x2E0_get0x2Drandom0x2Dbytes(struct w2c_wasi0x3Arandom0x2Frandom0x4000x2E20x2E0 *wasi, uint64_t len, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:random/random@0.2.0::get-random-bytes(%lld)\n", (unsigned long long)len);
+    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:random/random@0.2.0::get-random-bytes(%llu)\n", (unsigned long long)len);
 
     MKXPZ_FORCED_ASSERT(len <= (wasm_size_t)-1);
     wasi->check_bounds(result, 2 * sizeof(wasm_ptr_t));
