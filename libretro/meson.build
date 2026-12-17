@@ -133,40 +133,27 @@ sandbox_hash = custom_target(
     install_tag: meson.project_name() + '-sandbox',
 )
 
-sandbox_bindgen = custom_target(
-    'mkxp-sandbox-bindgen.cpp',
-    output: [
-        'mkxp-sandbox-bindgen.cpp',
-        'mkxp-sandbox-bindgen.h',
-    ],
+sandbox_tags = custom_target(
+    'sandbox-tags',
+    output: 'sandbox-tags',
     command: [
-        meson.version().version_compare('>=1.10.0') ? find_program('ruby').cmd_array() : find_program('ruby'),
-        files('sandbox-bindgen.rb'),
+        meson.version().version_compare('>=1.10.0') ? find_program('ctags').cmd_array() : find_program('ctags'),
+        '--fields=kS',
+        '--kinds-c=epx',
+        '-o', '@OUTPUT@',
         custom_target(
-            'tags',
-            output: 'tags',
+            'sandbox-tags.c',
+            output: 'sandbox-tags.c',
+            depends: [
+                ruby_dep,
+            ],
             command: [
-                meson.version().version_compare('>=1.10.0') ? find_program('ctags').cmd_array() : find_program('ctags'),
-                '--fields=kS',
-                '--kinds-c=epx',
+                find_program(get_option('wasi_sdk_path') / 'bin' / 'clang'),
+                '-I' + ruby.get_variable('raw_destdir') / 'include',
                 '-o', '@OUTPUT@',
-                custom_target(
-                    'tags.c',
-                    output: 'tags.c',
-                    depends: [
-                        ruby_dep,
-                    ],
-                    command: [
-                        find_program(get_option('wasi_sdk_path') / 'bin' / 'clang'),
-                        '-I' + ruby.get_variable('raw_destdir') / 'include',
-                        '-o', '@OUTPUT@',
-                        '-E', files('tags-input.c'),
-                    ],
-                ),
+                '-E', files('sandbox-tags-input.c'),
             ],
         ),
-        '@OUTPUT0@',
-        '@OUTPUT1@',
     ],
     build_by_default: true,
     install: true,

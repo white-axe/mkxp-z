@@ -717,7 +717,7 @@ if is_libretro
         sandbox = files(get_option('sandbox_path') / 'sandbox.wasm')
         sandbox_dist_zip = files(get_option('sandbox_path') / 'sandbox-dist.zip')
         sandbox_hash = files(get_option('sandbox_path') / 'sandbox-hash')
-        sandbox_bindgen = files(get_option('sandbox_path') / 'mkxp-sandbox-bindgen.cpp')
+        sandbox_tags = files(get_option('sandbox_path') / 'sandbox-tags')
     endif
 endif
 
@@ -853,6 +853,26 @@ if is_libretro
             sandbox_includes,
             'binding-sandbox',
         ],
+    )
+
+    sandbox_bindgen = custom_target(
+        'mkxp-sandbox-bindgen.cpp',
+        output: [
+            'mkxp-sandbox-bindgen.cpp',
+            'mkxp-sandbox-bindgen.h',
+        ],
+        command: [
+            python,
+            files('libretro/sandbox-bindgen.py'),
+            sandbox_module_name,
+            sandbox_tags,
+            '@OUTPUT0@',
+            '@OUTPUT1@',
+        ],
+        build_by_default: true,
+        install: true,
+        install_dir: '.',
+        install_tag: meson.project_name() + '-sandbox',
     )
 
     global_dependencies += declare_dependency(
