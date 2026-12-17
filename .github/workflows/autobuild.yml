@@ -1331,7 +1331,7 @@ jobs:
           EOF
           echo '--------------------------------------------------------------------------------'
           git config --global --add safe.directory "$(pwd)"
-          meson setup --native-file ~/native.toml --cross-file ~/cross.toml --buildtype release -Dstrip=true -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --prefix "$(pwd)/build/artifact" --native-file ~/native.toml --cross-file ~/cross.toml --buildtype release -Dstrip=true -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
@@ -1601,7 +1601,7 @@ jobs:
           else
             arm_neon=disabled
           fi
-          meson setup --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Dstrip=true -Db_lto=true -Darm_neon=$arm_neon -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --prefix "$(pwd)/build/artifact" --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Dstrip=true -Db_lto=true -Darm_neon=$arm_neon -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
@@ -1728,7 +1728,7 @@ jobs:
             CMAKE_SYSTEM_PROCESSOR = '${{ matrix.arch_cmake }}'
           EOF
           echo '--------------------------------------------------------------------------------'
-          meson setup --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Dstrip=true -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --prefix "$(pwd)/build/artifact" --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Dstrip=true -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
@@ -1822,7 +1822,7 @@ jobs:
             endian = 'little'
           EOF
           echo '--------------------------------------------------------------------------------'
-          meson setup --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Dstrip=true -Db_lto=true -Darm_neon=auto -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --prefix "$(pwd)/build/artifact" --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Dstrip=true -Db_lto=true -Darm_neon=auto -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
@@ -1952,7 +1952,7 @@ jobs:
             endian = '${{ matrix.endian }}'
           EOF
           echo '--------------------------------------------------------------------------------'
-          meson setup --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Dstrip=true -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --prefix "$(pwd)/build/artifact" --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Dstrip=true -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
@@ -2059,7 +2059,7 @@ jobs:
           else
             threaded=false
           fi
-          meson setup --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox -Demscripten_threaded=$threaded build
+          meson setup --prefix "$(pwd)/build/artifact" --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox -Demscripten_threaded=$threaded build
 
       - name: Build core
         id: build
@@ -2160,7 +2160,7 @@ jobs:
             cpp = ['ccache', '$HOME/miniforge3/bin/g++']
           EOF
           git config --global --add safe.directory "$(pwd)"
-          meson setup --native-file ~/native.toml --cross-file libretro/meson-ps3.txt --buildtype release -Db_lto=false -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --prefix "$(pwd)/build/artifact" --native-file ~/native.toml --cross-file libretro/meson-ps3.txt --buildtype release -Db_lto=false -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
@@ -2255,7 +2255,7 @@ jobs:
             cpp = ['ccache', '$HOME/miniforge3/bin/g++']
           EOF
           git config --global --add safe.directory "$(pwd)"
-          meson setup --native-file ~/native.toml --cross-file libretro/meson-3ds.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --prefix "$(pwd)/build/artifact" --native-file ~/native.toml --cross-file libretro/meson-3ds.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
@@ -2351,7 +2351,7 @@ jobs:
             cpp = ['ccache', '$HOME/miniforge3/bin/g++']
           EOF
           git config --global --add safe.directory "$(pwd)"
-          meson setup --native-file ~/native.toml --cross-file libretro/meson-vita.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --prefix "$(pwd)/build/artifact" --native-file ~/native.toml --cross-file libretro/meson-vita.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
@@ -2473,7 +2473,7 @@ jobs:
             cpp = ['ccache', '$HOME/miniforge3/bin/g++']
           EOF
           git config --global --add safe.directory "$(pwd)"
-          meson setup --native-file ~/native.toml --cross-file libretro/meson-wiiu.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --prefix "$(pwd)/build/artifact" --native-file ~/native.toml --cross-file libretro/meson-wiiu.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
@@ -2560,7 +2560,7 @@ jobs:
       - name: Configure core
         run: |
           git config --global --add safe.directory "$(pwd)"
-          meson setup --cross-file libretro/meson-ps4.txt --buildtype release -Db_lto=false -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --prefix "$(pwd)/build/artifact" --cross-file libretro/meson-ps4.txt --buildtype release -Db_lto=false -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
@@ -2657,7 +2657,7 @@ jobs:
             cpp = ['ccache', '$HOME/miniforge3/bin/g++']
           EOF
           git config --global --add safe.directory "$(pwd)"
-          meson setup --native-file ~/native.toml --cross-file libretro/meson-switch.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --prefix "$(pwd)/build/artifact" --native-file ~/native.toml --cross-file libretro/meson-switch.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
