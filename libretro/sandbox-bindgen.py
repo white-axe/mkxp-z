@@ -211,9 +211,9 @@ def push_funcref(call_type: [str, list[str]]) -> str:
     return textwrap.dedent(f'''\
         _SBINDGEN_SLOT({num_slots}) = wasm_rt_push_funcref(&bind.instance().w2c_T0, wasm_rt_funcref_t {{
             wasm2c_{module_name}_get_func_type({join_args(get_func_type_args)}),
-            (wasm_rt_function_ptr_t)_sbindgen_call_{call_type_hash(call_type)},
+            reinterpret_cast<wasm_rt_function_ptr_t>(_sbindgen_call_{call_type_hash(call_type)}),
             {{nullptr}},
-            (void *)a{i},
+            reinterpret_cast<void *>(a{i}),
         }});
     ''')
 
@@ -301,30 +301,30 @@ postscript = textwrap.dedent(f'''\
 
         ref<wasm_ptr_t>(buf, 1) = dmark == nullptr ? 0 : wasm_rt_push_funcref(&instance().w2c_T0, wasm_rt_funcref_t {{
             wasm2c_{module_name}_get_func_type(1, 0, {func_type_table['ptr']}),
-            (wasm_rt_function_ptr_t)_sbindgen_call_{call_type_hash(['void', ['value']])},
+            reinterpret_cast<wasm_rt_function_ptr_t>(_sbindgen_call_{call_type_hash(['void', ['value']])}),
             {{nullptr}},
-            (void *)dmark,
+            reinterpret_cast<void *>(dmark),
         }});
 
         ref<wasm_ptr_t>(buf, 2) = dfree == nullptr ? 0 : wasm_rt_push_funcref(&instance().w2c_T0, wasm_rt_funcref_t {{
             wasm2c_{module_name}_get_func_type(1, 0, {func_type_table['ptr']}),
-            (wasm_rt_function_ptr_t)_sbindgen_call_{call_type_hash(['void', ['value']])},
+            reinterpret_cast<wasm_rt_function_ptr_t>(_sbindgen_call_{call_type_hash(['void', ['value']])}),
             {{nullptr}},
-            (void *)dfree,
+            reinterpret_cast<void *>(dfree),
         }});
 
         ref<wasm_ptr_t>(buf, 3) = dsize == nullptr ? 0 : wasm_rt_push_funcref(&instance().w2c_T0, wasm_rt_funcref_t {{
             wasm2c_{module_name}_get_func_type(1, 0, {func_type_table['ptr']}, {func_type_table['size']}),
-            (wasm_rt_function_ptr_t)_sbindgen_call_{call_type_hash(['size', ['value']])},
+            reinterpret_cast<wasm_rt_function_ptr_t>(_sbindgen_call_{call_type_hash(['size', ['value']])}),
             {{nullptr}},
-            (void *)dsize,
+            reinterpret_cast<void *>(dsize),
         }});
 
         ref<wasm_ptr_t>(buf, 4) = dcompact == nullptr ? 0 : wasm_rt_push_funcref(&instance().w2c_T0, wasm_rt_funcref_t {{
             wasm2c_{module_name}_get_func_type(1, 0, {func_type_table['ptr']}),
-            (wasm_rt_function_ptr_t)_sbindgen_call_{call_type_hash(['void', ['value']])},
+            reinterpret_cast<wasm_rt_function_ptr_t>(_sbindgen_call_{call_type_hash(['void', ['value']])}),
             {{nullptr}},
-            (void *)dcompact,
+            reinterpret_cast<void *>(dcompact),
         }});
 
         ref<wasm_ptr_t>(buf, 5) = 0;
@@ -364,11 +364,8 @@ for call_type in call_types:
     sbindgen_call_args = [f'{call_return_type} (*func)({join_args(call_arg_types)})']
     sbindgen_call_args += [f'{convert_type_to_unsigned(call_arg_type)} a{i}' for i, call_arg_type in enumerate(call_arg_types)]
     sbindgen_call_declaration = f'static {convert_type_to_unsigned(call_return_type)} _sbindgen_call_{call_type_hash(call_type)}({join_args(sbindgen_call_args)})'
-    sbindgen_call_body = ''
-    if call_type[0] != 'void':
-        sbindgen_call_body += f'return ({convert_type_to_unsigned(call_return_type)})'
-    func_args = join_args(f'({call_arg_type})a{i}' for i, call_arg_type in enumerate(call_arg_types))
-    sbindgen_call_body += f'func({func_args});'
+    func_args = join_args(f'static_cast<{call_arg_type}>(a{i})' for i, call_arg_type in enumerate(call_arg_types))
+    sbindgen_call_body = f'return static_cast<{convert_type_to_unsigned(call_return_type)}>(func({func_args}));'
     call_bindings.append(textwrap.dedent(f'''\
         {sbindgen_call_declaration} {{
             {sbindgen_call_body}
