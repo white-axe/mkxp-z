@@ -2106,7 +2106,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: mkxp-z_libretro.emscripten.${{ matrix.threading }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}
-          path: ${{ runner.temp }}/dist
+          path: build/artifact
 
   build-libretro-ps3:
     needs: build-libretro-sandbox
