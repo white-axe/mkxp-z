@@ -720,40 +720,7 @@ if is_libretro
         sandbox_hash = files(get_option('sandbox_path') / 'sandbox-hash')
         sandbox_tags = files(get_option('sandbox_path') / 'sandbox-tags')
     endif
-endif
 
-if not get_option('sandbox_only')
-
-subdir('src')
-subdir(is_libretro ? 'binding-sandbox' : 'binding')
-subdir('shader')
-subdir('assets')
-subdir('scripts')
-
-global_include_dirs += include_directories('src')
-if is_libretro
-    global_include_dirs += include_directories('binding-sandbox')
-endif
-global_include_dirs += include_directories('binding')
-
-global_dependencies += declare_dependency(
-    link_with: static_library(
-        'mkxp-polyfill',
-        dependencies: global_dependencies,
-        c_args: global_args,
-        cpp_args: global_args + global_cpp_args + (mkxp_polyfill_needs_cpp17 ? ['-std=c++17'] : []),
-        override_options: {'c_std': c_std, 'cpp_std': cpp_std},
-        include_directories: global_include_dirs,
-        sources: [
-            'src/mkxp-polyfill.cpp',
-        ],
-        gnu_symbol_visibility: 'hidden',
-        install: false,
-        pic: use_pic,
-    ),
-)
-
-if is_libretro
     wabt = subproject('wabt').get_variable('wabt')
     wasm2c = subproject('wabt').get_variable('wasm2c')
 
@@ -875,6 +842,7 @@ if is_libretro
         install_dir: '.',
         install_tag: meson.project_name() + '-sandbox',
     )
+    sandbox_bindgen_source = sandbox_bindgen[0]
 
     global_dependencies += declare_dependency(
         sources: [
@@ -885,7 +853,40 @@ if is_libretro
             sandbox_instantiate_args,
         ]
     )
+endif
 
+if not get_option('sandbox_only')
+
+subdir('src')
+subdir(is_libretro ? 'binding-sandbox' : 'binding')
+subdir('shader')
+subdir('assets')
+subdir('scripts')
+
+global_include_dirs += include_directories('src')
+if is_libretro
+    global_include_dirs += include_directories('binding-sandbox')
+endif
+global_include_dirs += include_directories('binding')
+
+global_dependencies += declare_dependency(
+    link_with: static_library(
+        'mkxp-polyfill',
+        dependencies: global_dependencies,
+        c_args: global_args,
+        cpp_args: global_args + global_cpp_args + (mkxp_polyfill_needs_cpp17 ? ['-std=c++17'] : []),
+        override_options: {'c_std': c_std, 'cpp_std': cpp_std},
+        include_directories: global_include_dirs,
+        sources: [
+            'src/mkxp-polyfill.cpp',
+        ],
+        gnu_symbol_visibility: 'hidden',
+        install: false,
+        pic: use_pic,
+    ),
+)
+
+if is_libretro
     if core_is_static
         # We need to do this to force Meson to actually put all of our dependencies' object files into the static libretro core
         global_dependencies_processed = []
