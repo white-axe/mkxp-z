@@ -48,7 +48,7 @@ ignored_functions = {
 
 # Extra lines that will be appended to the input file
 extra_functions = [
-    'mkxp_sandbox_pump_threads	sandbox-tags.c	/^void mkxp_sandbox_pump_threads(void);$/;"	p	signature:(void)',
+    'mkxp_sandbox_pump_threads	libretro/sandbox-tags.c	/^void mkxp_sandbox_pump_threads(void);$/;"	p	signature:(void)',
 ]
 
 arg_handlers = {
