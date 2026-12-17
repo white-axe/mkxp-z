@@ -207,27 +207,24 @@ else
     MKXPZ_EXTENSION = a
 endif
 
-ifeq ($(MKXPZ_SYSTEM),emscripten)
-    MKXPZ_EXTENSION_COPY = bc
-else
-    MKXPZ_EXTENSION_COPY = $(MKXPZ_EXTENSION)
-endif
-
-MKXPZ_BUILD_OUTPUT = mkxp-z_libretro.$(MKXPZ_EXTENSION)
 ifeq ($(MKXPZ_SUFFIX),)
-    MKXPZ_BUILD_OUTPUT_COPY = mkxp-z_libretro.$(MKXPZ_EXTENSION_COPY)
+    MKXPZ_BUILD_OUTPUT = mkxp-z_libretro.$(MKXPZ_EXTENSION)
 else
-    MKXPZ_BUILD_OUTPUT_COPY = mkxp-z_libretro_$(MKXPZ_SUFFIX).$(MKXPZ_EXTENSION_COPY)
+    MKXPZ_BUILD_OUTPUT = mkxp-z_libretro_$(MKXPZ_SUFFIX).$(MKXPZ_EXTENSION)
 endif
 
 MKXPZ_BUILD_DIR = build
+MKXPZ_INSTALL_DIR = $(MKXPZ_BUILD_DIR)/artifact
 MKXPZ_NATIVE_FILE = native.toml
 MKXPZ_CROSS_FILE = cross.toml
 
-all default: $(MKXPZ_BUILD_OUTPUT_COPY)
+all default: $(MKXPZ_INSTALL_OUTPUT)
 
-$(MKXPZ_BUILD_OUTPUT_COPY): $(MKXPZ_BUILD_DIR)/$(MKXPZ_BUILD_OUTPUT)
-	cp $(MKXPZ_BUILD_DIR)/$(MKXPZ_BUILD_OUTPUT) $(MKXPZ_BUILD_OUTPUT_COPY)
+$(MKXPZ_BUILD_OUTPUT): $(MKXPZ_INSTALL_DIR)/$(MKXPZ_BUILD_OUTPUT)
+	cp $(MKXPZ_INSTALL_DIR)/$(MKXPZ_BUILD_OUTPUT) $(MKXPZ_BUILD_OUTPUT)
+
+$(MKXPZ_INSTALL_DIR)/$(MKXPZ_BUILD_OUTPUT): $(MKXPZ_BUILD_DIR)/$(MKXPZ_BUILD_OUTPUT)
+	meson install -C $(MKXPZ_BUILD_DIR) --no-rebuild --tags mkxp-z
 
 $(MKXPZ_BUILD_DIR)/$(MKXPZ_BUILD_OUTPUT): $(MKXPZ_BUILD_DIR)/build.ninja
 ifneq ($(NUMPROC),)
@@ -237,7 +234,7 @@ else
 endif
 
 $(MKXPZ_BUILD_DIR)/build.ninja: $(MKXPZ_NATIVE_FILE) $(MKXPZ_CROSS_FILE)
-	CFLAGS= CXXFLAGS= OBJCFLAGS= OBJCXXFLAGS= LDFLAGS= CC= CXX= OBJC= OBJCXX= LD= AR= AS= NM= OBJCOPY= OBJDUMP= RANLIB= STRIP= STRINGS= meson setup $(MKXPZ_BUILD_DIR) --native-file $(MKXPZ_NATIVE_FILE) --cross-file $(MKXPZ_CROSS_FILE) --buildtype release -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox -Demscripten_threaded=false -Db_lto=$(MKXPZ_LTO) -Db_lto_mode=$(MKXPZ_LTO_MODE) -Darm_neon=$(MKXPZ_ARM_NEON)
+	CFLAGS= CXXFLAGS= OBJCFLAGS= OBJCXXFLAGS= LDFLAGS= CC= CXX= OBJC= OBJCXX= LD= AR= AS= NM= OBJCOPY= OBJDUMP= RANLIB= STRIP= STRINGS= meson setup --prefix $(shell pwd)/$(MKXPZ_INSTALL_DIR) --native-file $(MKXPZ_NATIVE_FILE) --cross-file $(MKXPZ_CROSS_FILE) --buildtype release -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox -Demscripten_threaded=false -Db_lto=$(MKXPZ_LTO) -Db_lto_mode=$(MKXPZ_LTO_MODE) -Darm_neon=$(MKXPZ_ARM_NEON) $(MKXPZ_BUILD_DIR)
 
 $(MKXPZ_NATIVE_FILE):
 	echo "[binaries]" > $(MKXPZ_NATIVE_FILE)

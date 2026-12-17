@@ -1321,6 +1321,7 @@ jobs:
             cpp = ['ccache', '${{ matrix.arch_gcc }}-g++']
             windres = '${{ matrix.arch_gcc }}-windres'
             ar = '${{ matrix.arch_gcc }}-ar'
+            strip = '${{ matrix.arch_gcc }}-strip'
             cmake = 'cmake'
             [host_machine]
             system = 'windows'
@@ -1330,14 +1331,13 @@ jobs:
           EOF
           echo '--------------------------------------------------------------------------------'
           git config --global --add safe.directory "$(pwd)"
-          meson setup --native-file ~/native.toml --cross-file ~/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --native-file ~/native.toml --cross-file ~/cross.toml --buildtype release -Dstrip=true -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
         run: |
-          mkdir ~/dist
           exit_code=0
-          (CLICOLOR_FORCE=1 ninja -C build -v && ${{ matrix.arch_gcc }}-strip build/mkxp-z_libretro.dll && mv build/mkxp-z_libretro.dll ~/dist/mkxp-z_libretro.dll) || exit_code=$?
+          CLICOLOR_FORCE=1 ninja -C build -v || exit_code=$?
           echo exit-code=$exit_code >> "$GITHUB_OUTPUT"
           date -u +time=%Y-%m-%dT%H:%M:%SZ >> "$GITHUB_OUTPUT"
 
@@ -1349,12 +1349,16 @@ jobs:
         run: |
           exit ${{ steps.build.outputs.exit-code }}
 
+      - name: Prepare artifact
+        run: |
+          meson install -C build --no-rebuild --tags mkxp-z
+
       - name: Upload artifact
         run: |
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             import fg from "fast-glob";
-            process.chdir(process.env.HOME + "/dist");
+            process.chdir("build/artifact");
             const artifact = new DefaultArtifactClient();
             await artifact.uploadArtifact(
               "mkxp-z_libretro.windows.${{ matrix.arch_mkxpz }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
@@ -1582,6 +1586,7 @@ jobs:
             cpp = ['ccache', 'clang++', '--sysroot=${{ runner.temp }}/sysroot', '--target=$target'$abi_flag]
             cpp_ld = '$linker'
             ar = 'llvm-ar'
+            strip = 'llvm-strip'
             cmake = 'cmake'
             [host_machine]
             system = 'linux'
@@ -1596,14 +1601,13 @@ jobs:
           else
             arm_neon=disabled
           fi
-          meson setup --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Darm_neon=$arm_neon -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Dstrip=true -Db_lto=true -Darm_neon=$arm_neon -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
         run: |
-          mkdir ${{ runner.temp }}/dist
           exit_code=0
-          (CLICOLOR_FORCE=1 ninja -C build -v && llvm-strip build/mkxp-z_libretro.so && mv build/mkxp-z_libretro.so ${{ runner.temp }}/dist/mkxp-z_libretro.so) || exit_code=$?
+          CLICOLOR_FORCE=1 ninja -C build -v || exit_code=$?
           echo exit-code=$exit_code >> "$GITHUB_OUTPUT"
           date -u +time=%Y-%m-%dT%H:%M:%SZ >> "$GITHUB_OUTPUT"
 
@@ -1622,11 +1626,15 @@ jobs:
         run: |
           exit ${{ steps.build.outputs.exit-code }}
 
+      - name: Prepare artifact
+        run: |
+          meson install -C build --no-rebuild --tags mkxp-z
+
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: mkxp-z_libretro.linux-gnu.${{ matrix.arch_mkxpz }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}
-          path: ${{ runner.temp }}/dist
+          path: build/artifact
 
   build-libretro-android:
     needs: build-libretro-sandbox
@@ -1709,6 +1717,7 @@ jobs:
             c = ['ccache', '${{ steps.ndk.outputs.ndk-path }}/toolchains/llvm/prebuilt/linux-x86_64/bin/clang', '--target=${{ matrix.arch_llvm }}']
             cpp = ['ccache', '${{ steps.ndk.outputs.ndk-path }}/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++', '--target=${{ matrix.arch_llvm }}']
             ar = '${{ steps.ndk.outputs.ndk-path }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar'
+            strip = '${{ steps.ndk.outputs.ndk-path }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip'
             cmake = 'cmake'
             [host_machine]
             system = 'android'
@@ -1719,14 +1728,13 @@ jobs:
             CMAKE_SYSTEM_PROCESSOR = '${{ matrix.arch_cmake }}'
           EOF
           echo '--------------------------------------------------------------------------------'
-          meson setup --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Dstrip=true -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
         run: |
-          mkdir ${{ runner.temp }}/dist
           exit_code=0
-          (CLICOLOR_FORCE=1 ninja -C build -v && ${{ steps.ndk.outputs.ndk-path }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip build/mkxp-z_libretro.so && mv build/mkxp-z_libretro.so ${{ runner.temp }}/dist/mkxp-z_libretro_android.so) || exit_code=$?
+          CLICOLOR_FORCE=1 ninja -C build -v || exit_code=$?
           echo exit-code=$exit_code >> "$GITHUB_OUTPUT"
           date -u +time=%Y-%m-%dT%H:%M:%SZ >> "$GITHUB_OUTPUT"
 
@@ -1745,11 +1753,15 @@ jobs:
         run: |
           exit ${{ steps.build.outputs.exit-code }}
 
+      - name: Prepare artifact
+        run: |
+          meson install -C build --no-rebuild --tags mkxp-z
+
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: mkxp-z_libretro.android.${{ matrix.arch_mkxpz }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}
-          path: ${{ runner.temp }}/dist
+          path: build/artifact
 
   build-libretro-webos:
     needs: build-libretro-sandbox
@@ -1801,6 +1813,7 @@ jobs:
             c = ['ccache', '${{ runner.temp }}/webos-sdk/bin/arm-webos-linux-gnueabi-gcc']
             cpp = ['ccache', '${{ runner.temp }}/webos-sdk/bin/arm-webos-linux-gnueabi-g++']
             ar = '${{ runner.temp }}/webos-sdk/bin/arm-webos-linux-gnueabi-ar'
+            strip = '${{ runner.temp }}/webos-sdk/bin/arm-webos-linux-gnueabi-strip'
             cmake = 'cmake'
             [host_machine]
             system = 'linux'
@@ -1809,14 +1822,13 @@ jobs:
             endian = 'little'
           EOF
           echo '--------------------------------------------------------------------------------'
-          meson setup --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Darm_neon=auto -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Dstrip=true -Db_lto=true -Darm_neon=auto -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
         run: |
-          mkdir ${{ runner.temp }}/dist
           exit_code=0
-          (CLICOLOR_FORCE=1 ninja -C build -v && ${{ runner.temp }}/webos-sdk/bin/arm-webos-linux-gnueabi-strip build/mkxp-z_libretro.so && mv build/mkxp-z_libretro.so ${{ runner.temp }}/dist/mkxp-z_libretro.so) || exit_code=$?
+          CLICOLOR_FORCE=1 ninja -C build -v || exit_code=$?
           echo exit-code=$exit_code >> "$GITHUB_OUTPUT"
           date -u +time=%Y-%m-%dT%H:%M:%SZ >> "$GITHUB_OUTPUT"
 
@@ -1835,11 +1847,15 @@ jobs:
         run: |
           exit ${{ steps.build.outputs.exit-code }}
 
+      - name: Prepare artifact
+        run: |
+          meson install -C build --no-rebuild --tags mkxp-z
+
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: mkxp-z_libretro.webos.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}
-          path: ${{ runner.temp }}/dist
+          path: build/artifact
 
   build-libretro-darwin:
     needs: build-libretro-sandbox
@@ -1927,6 +1943,7 @@ jobs:
             objc = ['ccache', '$(xcrun --sdk ${{ matrix.sdk }} --find clang)', '--sysroot=$(xcrun --sdk ${{ matrix.sdk }} --show-sdk-path)', '--target=${{ matrix.arch_llvm }}']
             objcpp = ['ccache', '$(xcrun --sdk ${{ matrix.sdk }} --find clang++)', '--sysroot=$(xcrun --sdk ${{ matrix.sdk }} --show-sdk-path)', '--target=${{ matrix.arch_llvm }}']
             ar = 'ar'
+            strip = 'strip'
             cmake = 'cmake'
             [host_machine]
             system = 'darwin'
@@ -1935,14 +1952,13 @@ jobs:
             endian = '${{ matrix.endian }}'
           EOF
           echo '--------------------------------------------------------------------------------'
-          meson setup --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Dstrip=true -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
         run: |
-          mkdir ${{ runner.temp }}/dist
           exit_code=0
-          (CLICOLOR_FORCE=1 ninja -C build -v && strip -x build/mkxp-z_libretro.dylib && mv build/mkxp-z_libretro.dylib ${{ runner.temp }}/dist/mkxp-z_libretro${{ matrix.suffix }}.dylib) || exit_code=$?
+          CLICOLOR_FORCE=1 ninja -C build -v || exit_code=$?
           echo exit-code=$exit_code >> "$GITHUB_OUTPUT"
           date -u +time=%Y-%m-%dT%H:%M:%SZ >> "$GITHUB_OUTPUT"
 
@@ -1961,11 +1977,15 @@ jobs:
         run: |
           exit ${{ steps.build.outputs.exit-code }}
 
+      - name: Prepare artifact
+        run: |
+          meson install -C build --no-rebuild --tags mkxp-z
+
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: mkxp-z_libretro.${{ matrix.system_mkxpz }}.${{ matrix.arch_mkxpz }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}
-          path: ${{ runner.temp }}/dist
+          path: build/artifact
 
   build-libretro-emscripten:
     needs: build-libretro-sandbox
@@ -2044,9 +2064,8 @@ jobs:
       - name: Build core
         id: build
         run: |
-          mkdir ${{ runner.temp }}/dist
           exit_code=0
-          (CLICOLOR_FORCE=1 ninja -C build -v && mv build/mkxp-z_libretro.a ${{ runner.temp }}) || exit_code=$?
+          CLICOLOR_FORCE=1 ninja -C build -v || exit_code=$?
           echo exit-code=$exit_code >> "$GITHUB_OUTPUT"
           date -u +time=%Y-%m-%dT%H:%M:%SZ >> "$GITHUB_OUTPUT"
 
@@ -2065,22 +2084,23 @@ jobs:
         run: |
           exit ${{ steps.build.outputs.exit-code }}
 
+      - name: Prepare artifact
+        run: |
+          meson install -C build --no-rebuild --tags mkxp-z
+
       - name: Build frontend
         run: |
-          cd ${{ runner.temp }}
-          tag_name=$(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
-          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b "$tag_name"
-          mv mkxp-z_libretro.a retroarch/libretro_emscripten.a
-          cd retroarch
+          git clone https://github.com/libretro/RetroArch ${{ runner.temp }}/retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
+          mv build/artifact/mkxp-z_libretro_emscripten.a ${{ runner.temp }}/retroarch/libretro_emscripten.a
           if [ '${{ matrix.threading }}' = 'threaded' ]
           then
             flags='HAVE_THREADS=1 PROXY_TO_PTHREAD=1 HAVE_AUDIOWORKLET=1 HAVE_RWEBAUDIO=0 HAVE_AL=0 HAVE_WASMFS=1 HAVE_EXTRA_WASMFS=1'
           else
             flags='HAVE_THREADS=0 PROXY_TO_PTHREAD=0 HAVE_AUDIOWORKLET=0 HAVE_RWEBAUDIO=1 HAVE_AL=1 HAVE_WASMFS=0 HAVE_EXTRA_WASMFS=0'
           fi
-          CLICOLOR_FORCE=1 emmake make -f Makefile.emscripten LIBRETRO=mkxp-z $flags
-          mv mkxp-z_libretro.wasm ${{ runner.temp }}/dist/mkxp-z_libretro.wasm
-          mv mkxp-z_libretro.js ${{ runner.temp }}/dist/mkxp-z_libretro.js
+          emmake make -C ${{ runner.temp }}/retroarch -f Makefile.emscripten LIBRETRO=mkxp-z $flags
+          mv ${{ runner.temp }}/retroarch/mkxp-z_libretro.wasm build/artifact/mkxp-z_libretro.wasm
+          mv ${{ runner.temp }}/retroarch/mkxp-z_libretro.js build/artifact/mkxp-z_libretro.js
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
@@ -2145,9 +2165,8 @@ jobs:
       - name: Build core
         id: build
         run: |
-          mkdir ~/dist
           exit_code=0
-          (CLICOLOR_FORCE=1 ninja -C build -v && mv build/mkxp-z_libretro.a ~) || exit_code=$?
+          CLICOLOR_FORCE=1 ninja -C build -v || exit_code=$?
           echo exit-code=$exit_code >> "$GITHUB_OUTPUT"
           date -u +time=%Y-%m-%dT%H:%M:%SZ >> "$GITHUB_OUTPUT"
 
@@ -2159,21 +2178,23 @@ jobs:
         run: |
           exit ${{ steps.build.outputs.exit-code }}
 
+      - name: Prepare artifact
+        run: |
+          meson install -C build --no-rebuild --tags mkxp-z
+
       - name: Build frontend
         run: |
-          cd ~
-          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
-          mv mkxp-z_libretro.a retroarch/libretro_psl1ght.a
-          cd retroarch
-          CLICOLOR_FORCE=1 make -f Makefile.psl1ght LIBRETRO=mkxp-z
-          mv retroarch_psl1ght.self ~/dist/mkxp-z_libretro_psl1ght.self
+          git clone https://github.com/libretro/RetroArch ~/retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
+          mv build/artifact/mkxp-z_libretro_psl1ght.a retroarch/libretro_psl1ght.a
+          make -C ~/retroarch -f Makefile.psl1ght LIBRETRO=mkxp-z
+          mv ~/retroarch/retroarch_psl1ght.self build/artifact/mkxp-z_libretro_psl1ght.self
 
       - name: Upload artifact
         run: |
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             import fg from "fast-glob";
-            process.chdir(process.env.HOME + "/dist");
+            process.chdir("build/artifact");
             const artifact = new DefaultArtifactClient();
             await artifact.uploadArtifact(
               "mkxp-z_libretro.ps3.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
@@ -2239,9 +2260,8 @@ jobs:
       - name: Build core
         id: build
         run: |
-          mkdir ~/dist
           exit_code=0
-          (CLICOLOR_FORCE=1 ninja -C build -v && mv build/mkxp-z_libretro.a ~) || exit_code=$?
+          CLICOLOR_FORCE=1 ninja -C build -v || exit_code=$?
           echo exit-code=$exit_code >> "$GITHUB_OUTPUT"
           date -u +time=%Y-%m-%dT%H:%M:%SZ >> "$GITHUB_OUTPUT"
 
@@ -2253,22 +2273,24 @@ jobs:
         run: |
           exit ${{ steps.build.outputs.exit-code }}
 
+      - name: Prepare artifact
+        run: |
+          meson install -C build --no-rebuild --tags mkxp-z
+
       - name: Build frontend
         run: |
-          cd ~
-          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
-          mv mkxp-z_libretro.a retroarch/libretro_ctr.a
-          cd retroarch
-          CLICOLOR_FORCE=1 make -f Makefile.ctr LIBRETRO=mkxp-z USE_CTRULIB_2=1
-          mv retroarch_3ds.cia ~/dist/mkxp-z_libretro.cia
-          mv retroarch_3ds.3dsx ~/dist/mkxp-z_libretro.3dsx
+          git clone https://github.com/libretro/RetroArch ~/retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
+          mv build/artifact/mkxp-z_libretro_ctr.a retroarch/libretro_ctr.a
+          make -C ~/retroarch -f Makefile.ctr LIBRETRO=mkxp-z USE_CTRULIB_2=1
+          mv ~/retroarch/retroarch_3ds.cia build/artifact/mkxp-z_libretro.cia
+          mv ~/retroarch/retroarch_3ds.3dsx build/artifact/mkxp-z_libretro.3dsx
 
       - name: Upload artifact
         run: |
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             import fg from "fast-glob";
-            process.chdir(process.env.HOME + "/dist");
+            process.chdir("build/artifact");
             const artifact = new DefaultArtifactClient();
             await artifact.uploadArtifact(
               "mkxp-z_libretro.3ds.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
@@ -2334,9 +2356,8 @@ jobs:
       - name: Build core
         id: build
         run: |
-          mkdir ~/dist
           exit_code=0
-          (CLICOLOR_FORCE=1 ninja -C build -v && mv build/mkxp-z_libretro.a ~) || exit_code=$?
+          CLICOLOR_FORCE=1 ninja -C build -v || exit_code=$?
           echo exit-code=$exit_code >> "$GITHUB_OUTPUT"
           date -u +time=%Y-%m-%dT%H:%M:%SZ >> "$GITHUB_OUTPUT"
 
@@ -2348,21 +2369,23 @@ jobs:
         run: |
           exit ${{ steps.build.outputs.exit-code }}
 
+      - name: Prepare artifact
+        run: |
+          meson install -C build --no-rebuild --tags mkxp-z
+
       - name: Build frontend
         run: |
-          cd ~
-          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
-          mv mkxp-z_libretro.a retroarch/libretro_vita.a
-          cd retroarch
-          CLICOLOR_FORCE=1 make -f Makefile.vita LIBRETRO=mkxp-z
-          mv retroarch_vita.self ~/dist/mkxp-z_libretro_vita.self
+          git clone https://github.com/libretro/RetroArch ~/retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
+          mv build/artifact/mkxp-z_libretro_vita.a retroarch/libretro_vita.a
+          CLICOLOR_FORCE=1 -C ~/retroarch make -f Makefile.vita LIBRETRO=mkxp-z
+          mv ~/retroarch/retroarch_vita.self build/artifact/mkxp-z_libretro_vita.self
 
       - name: Upload artifact
         run: |
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             import fg from "fast-glob";
-            process.chdir(process.env.HOME + "/dist");
+            process.chdir("build/artifact");
             const artifact = new DefaultArtifactClient();
             await artifact.uploadArtifact(
               "mkxp-z_libretro.vita.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
@@ -2455,9 +2478,8 @@ jobs:
       - name: Build core
         id: build
         run: |
-          mkdir ~/dist
           exit_code=0
-          (CLICOLOR_FORCE=1 ninja -C build -v && mv build/mkxp-z_libretro.a ~) || exit_code=$?
+          CLICOLOR_FORCE=1 ninja -C build -v || exit_code=$?
           echo exit-code=$exit_code >> "$GITHUB_OUTPUT"
           date -u +time=%Y-%m-%dT%H:%M:%SZ >> "$GITHUB_OUTPUT"
 
@@ -2469,21 +2491,23 @@ jobs:
         run: |
           exit ${{ steps.build.outputs.exit-code }}
 
+      - name: Prepare artifact
+        run: |
+          meson install -C build --no-rebuild --tags mkxp-z
+
       - name: Build frontend
         run: |
-          cd ~
-          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
-          mv mkxp-z_libretro.a retroarch/libretro_wiiu.a
-          cd retroarch
-          CLICOLOR_FORCE=1 make -f Makefile.wiiu LIBRETRO=mkxp-z
-          mv retroarch_wiiu.rpx ~/dist/mkxp-z_libretro.rpx
+          git clone https://github.com/libretro/RetroArch ~/retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
+          mv build/artifact/mkxp-z_libretro_wiiu.a retroarch/libretro_wiiu.a
+          make -C ~/retroarch -f Makefile.wiiu LIBRETRO=mkxp-z
+          mv ~/retroarch/retroarch_wiiu.rpx build/artifact/mkxp-z_libretro.rpx
 
       - name: Upload artifact
         run: |
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             import fg from "fast-glob";
-            process.chdir(process.env.HOME + "/dist");
+            process.chdir("build/artifact");
             const artifact = new DefaultArtifactClient();
             await artifact.uploadArtifact(
               "mkxp-z_libretro.wiiu.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
@@ -2541,9 +2565,8 @@ jobs:
       - name: Build core
         id: build
         run: |
-          mkdir ~/dist
           exit_code=0
-          (CLICOLOR_FORCE=1 ninja -C build -v && mv build/mkxp-z_libretro.a ~) || exit_code=$?
+          CLICOLOR_FORCE=1 ninja -C build -v || exit_code=$?
           echo exit-code=$exit_code >> "$GITHUB_OUTPUT"
           date -u +time=%Y-%m-%dT%H:%M:%SZ >> "$GITHUB_OUTPUT"
 
@@ -2555,21 +2578,23 @@ jobs:
         run: |
           exit ${{ steps.build.outputs.exit-code }}
 
+      - name: Prepare artifact
+        run: |
+          meson install -C build --no-rebuild --tags mkxp-z
+
       - name: Build frontend
         run: |
-          cd ~
-          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
-          mv mkxp-z_libretro.a retroarch/libretro_orbis.a
-          cd retroarch
-          CLICOLOR_FORCE=1 make -f Makefile.orbis LIBRETRO=mkxp-z
-          mv retroarch_orbis.self ~/dist/mkxp-z_libretro_orbis.self
+          git clone https://github.com/libretro/RetroArch ~/retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
+          mv build/artifact/mkxp-z_libretro_orbis.a retroarch/libretro_orbis.a
+          make -f Makefile.orbis LIBRETRO=mkxp-z
+          mv ~/retroarch/retroarch_orbis.self build/artifact/mkxp-z_libretro_orbis.self
 
       - name: Upload artifact
         run: |
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             import fg from "fast-glob";
-            process.chdir(process.env.HOME + "/dist");
+            process.chdir("build/artifact");
             const artifact = new DefaultArtifactClient();
             await artifact.uploadArtifact(
               "mkxp-z_libretro.ps4.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
@@ -2637,9 +2662,8 @@ jobs:
       - name: Build core
         id: build
         run: |
-          mkdir ~/dist
           exit_code=0
-          (CLICOLOR_FORCE=1 ninja -C build -v && mv build/mkxp-z_libretro.a ~/dist/libretro_libnx.a) || exit_code=$?
+          CLICOLOR_FORCE=1 ninja -C build -v || exit_code=$?
           echo exit-code=$exit_code >> "$GITHUB_OUTPUT"
           date -u +time=%Y-%m-%dT%H:%M:%SZ >> "$GITHUB_OUTPUT"
 
@@ -2651,13 +2675,17 @@ jobs:
         run: |
           exit ${{ steps.build.outputs.exit-code }}
 
+      - name: Prepare artifact
+        run: |
+          meson install -C build --no-rebuild --tags mkxp-z
+
       - id: upload-artifact
         name: Upload artifact
         run: |
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             import fg from "fast-glob";
-            process.chdir(process.env.HOME + "/dist");
+            process.chdir("build/artifact");
             const artifact = new DefaultArtifactClient();
             const {id, size} = await artifact.uploadArtifact(
               "libretro_libnx.a.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
@@ -2708,40 +2736,34 @@ jobs:
             import {DefaultArtifactClient} from "@actions/artifact";
             const artifact = new DefaultArtifactClient();
             await artifact.downloadArtifact(${{ needs.build-libretro-switch.outputs.artifact-id }}, {
-              path: "libretro_libnx",
+              path: "build/artifact",
             });
           '
 
       - name: Build frontend
         run: |
-          mkdir ~/dist
-          mv libretro_libnx/libretro_libnx.a ~
           tag_name=$(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
+          git clone https://github.com/libretro/RetroArch ~/retroarch --depth 1 -b $tag_name
+          mv build/artifact/mkxp-z_libretro_libnx.a ~/retroarch/libretro_libnx.a
           if [ "$tag_name" = 'v1.22.2' ]
           then
-            mv libretro/retroarch-pr18459.patch ~
+            patch_file="$(realpath libretro/retroarch-pr18459.patch)"
+            pushd ~/retroarch
+            git apply "$patch_file"
+            popd
           fi
           if [ '${{ matrix.type }}' = 'bootstrap' ]
           then
-            mv libretro/switch-bootstrap ~
-          fi
-          cd ~
-          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $tag_name
-          mv libretro_libnx.a retroarch/
-          cd retroarch
-          if [ "$tag_name" = 'v1.22.2' ]
-          then
-            git apply ~/retroarch-pr18459.patch
-          fi
-          if [ '${{ matrix.type }}' = 'bootstrap' ]
-          then
-            git apply ~/switch-bootstrap/switch-bootstrap.patch
-            CLICOLOR_FORCE=1 make -f Makefile.libnx LIBRETRO=mkxp-z
-            /opt/devkitpro/devkitA64/bin/aarch64-none-elf-strip retroarch_switch.elf
-            mv retroarch_switch.elf ~/dist/mkxp-z_libretro_libnx.elf
+            patch_file="$(realpath libretro/switch-bootstrap.patch)"
+            pushd ~/retroarch
+            git apply "$patch_file"
+            popd
+            make -C ~/retroarch -f Makefile.libnx LIBRETRO=mkxp-z
+            mv ~/retroarch/retroarch_switch.elf build/artifact/mkxp-z_libretro_libnx.elf
+            /opt/devkitpro/devkitA64/bin/aarch64-none-elf-strip build/artifact/mkxp-z_libretro_libnx.elf
           else
-            CLICOLOR_FORCE=1 make -f Makefile.libnx LIBRETRO=mkxp-z
-            mv retroarch_switch.nro ~/dist/mkxp-z_libretro_libnx.nro
+            make -C ~/retroarch -f Makefile.libnx LIBRETRO=mkxp-z
+            mv ~/retroarch/retroarch_switch.nro build/artifact/mkxp-z_libretro_libnx.nro
           fi
 
       - name: Upload artifact
@@ -2749,7 +2771,7 @@ jobs:
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             import fg from "fast-glob";
-            process.chdir(process.env.HOME + "/dist");
+            process.chdir("build/artifact");
             const artifact = new DefaultArtifactClient();
             await artifact.uploadArtifact(
               "mkxp-z_libretro.switch.${{ matrix.type }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
