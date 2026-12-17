@@ -20,6 +20,7 @@ foreach source : sources
             wasi_cc,
             subproject('common').get_variable('wasi_target_flags'),
             subproject('common').get_variable('wasi_cflags'),
+            subproject('common').get_variable('wasi_logging_flags'),
             '-std=c99',
             '-I' + includedir,
             '-DYAML_VERSION_MAJOR=' + meson.project_version().split('.')[0],

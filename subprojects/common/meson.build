@@ -49,6 +49,7 @@ wasi_target_flags = []
 wasi_cflags = []
 wasi_cppflags = []
 wasi_ldflags = []
+wasi_logging_flags = []
 wasm_opt_flags = []
 
 c_std = []
@@ -194,8 +195,7 @@ endif
 
 base_cflags += meson.get_compiler('c').first_supported_argument('-fdiagnostics-color=' + get_option('b_colorout'))
 base_cppflags += meson.get_compiler('cpp').first_supported_argument('-fdiagnostics-color=' + get_option('b_colorout'))
-wasi_cflags += '-fdiagnostics-color=' + get_option('b_colorout')
-wasi_cppflags += '-fdiagnostics-color=' + get_option('b_colorout')
+wasi_logging_flags += '-fdiagnostics-color=' + get_option('b_colorout')
 
 base_cflags += get_option('extra_base_cflags')
 base_cppflags += get_option('extra_base_cppflags')
