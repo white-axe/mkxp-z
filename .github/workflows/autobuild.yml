@@ -1160,7 +1160,7 @@ jobs:
 
       - name: Set up WASI SDK
         run: |
-          curl -Lo ${{ runner.temp }}/wasi-sdk.tar.gz https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-30/wasi-sdk-30.0-x86_64-linux.tar.gz
+          curl --retry 5 -Lo ${{ runner.temp }}/wasi-sdk.tar.gz https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-30/wasi-sdk-30.0-x86_64-linux.tar.gz
           mkdir ${{ runner.temp }}/wasi-sdk
           tar -xzf ${{ runner.temp }}/wasi-sdk.tar.gz -C ${{ runner.temp }}/wasi-sdk --strip-components=1
           rm ${{ runner.temp }}/wasi-sdk.tar.gz
@@ -1279,7 +1279,7 @@ jobs:
       - name: Install dependencies
         shell: bash
         run: |
-          curl -Lo ~/Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+          curl --retry 5 -Lo ~/Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
           bash ~/Miniforge3.sh -b -p ~/miniforge3
           source ~/miniforge3/etc/profile.d/conda.sh
           conda install -y ccache cmake git meson
@@ -1764,8 +1764,8 @@ jobs:
 
       - name: Set up webOS SDK
         run: |
-          tag_name=$(curl -s https://api.github.com/repos/openlgtv/buildroot-nc4/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
-          curl -Lo ${{ runner.temp }}/webos-sdk.tar.gz https://github.com/openlgtv/buildroot-nc4/releases/download/$tag_name/arm-webos-linux-gnueabi_sdk-buildroot-x86_64.tar.gz
+          tag_name=$(curl --retry 5 -Ls https://api.github.com/repos/openlgtv/buildroot-nc4/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
+          curl --retry 5 -Lo ${{ runner.temp }}/webos-sdk.tar.gz https://github.com/openlgtv/buildroot-nc4/releases/download/$tag_name/arm-webos-linux-gnueabi_sdk-buildroot-x86_64.tar.gz
           mkdir ${{ runner.temp }}/webos-sdk
           tar -xzf ${{ runner.temp }}/webos-sdk.tar.gz -C ${{ runner.temp }}/webos-sdk --strip-components=1
           rm ${{ runner.temp }}/webos-sdk.tar.gz
@@ -2068,7 +2068,7 @@ jobs:
       - name: Build frontend
         run: |
           cd ${{ runner.temp }}
-          tag_name=$(curl -s https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
+          tag_name=$(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
           git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b "$tag_name"
           mv mkxp-z_libretro.a retroarch/libretro_emscripten.a
           cd retroarch
@@ -2102,7 +2102,7 @@ jobs:
       - name: Install dependencies
         shell: bash
         run: |
-          curl -Lo ~/Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+          curl --retry 5 -Lo ~/Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
           bash ~/Miniforge3.sh -b -p ~/miniforge3
           source ~/miniforge3/etc/profile.d/conda.sh
           conda install -y ccache cmake git meson
@@ -2162,7 +2162,7 @@ jobs:
       - name: Build frontend
         run: |
           cd ~
-          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $(curl -s https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
+          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
           mv mkxp-z_libretro.a retroarch/libretro_psl1ght.a
           cd retroarch
           CLICOLOR_FORCE=1 make -f Makefile.psl1ght LIBRETRO=mkxp-z
@@ -2196,7 +2196,7 @@ jobs:
       - name: Install dependencies
         shell: bash
         run: |
-          curl -Lo ~/Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+          curl --retry 5 -Lo ~/Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
           bash ~/Miniforge3.sh -b -p ~/miniforge3
           source ~/miniforge3/etc/profile.d/conda.sh
           conda install -y ccache cmake git meson
@@ -2256,7 +2256,7 @@ jobs:
       - name: Build frontend
         run: |
           cd ~
-          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $(curl -s https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
+          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
           mv mkxp-z_libretro.a retroarch/libretro_ctr.a
           cd retroarch
           CLICOLOR_FORCE=1 make -f Makefile.ctr LIBRETRO=mkxp-z USE_CTRULIB_2=1
@@ -2291,7 +2291,7 @@ jobs:
       - name: Install dependencies
         shell: bash
         run: |
-          curl -Lo ~/Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+          curl --retry 5 -Lo ~/Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
           bash ~/Miniforge3.sh -b -p ~/miniforge3
           source ~/miniforge3/etc/profile.d/conda.sh
           conda install -y ccache cmake git meson
@@ -2351,7 +2351,7 @@ jobs:
       - name: Build frontend
         run: |
           cd ~
-          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $(curl -s https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
+          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
           mv mkxp-z_libretro.a retroarch/libretro_vita.a
           cd retroarch
           CLICOLOR_FORCE=1 make -f Makefile.vita LIBRETRO=mkxp-z
@@ -2390,7 +2390,7 @@ jobs:
       - name: Install dependencies
         shell: bash
         run: |
-          curl -Lo ~/Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+          curl --retry 5 -Lo ~/Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
           bash ~/Miniforge3.sh -b -p ~/miniforge3
           source ~/miniforge3/etc/profile.d/conda.sh
           conda install -y ccache cmake git meson
@@ -2472,7 +2472,7 @@ jobs:
       - name: Build frontend
         run: |
           cd ~
-          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $(curl -s https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
+          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
           mv mkxp-z_libretro.a retroarch/libretro_wiiu.a
           cd retroarch
           CLICOLOR_FORCE=1 make -f Makefile.wiiu LIBRETRO=mkxp-z
@@ -2558,7 +2558,7 @@ jobs:
       - name: Build frontend
         run: |
           cd ~
-          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $(curl -s https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
+          git clone https://github.com/libretro/RetroArch retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
           mv mkxp-z_libretro.a retroarch/libretro_orbis.a
           cd retroarch
           CLICOLOR_FORCE=1 make -f Makefile.orbis LIBRETRO=mkxp-z
@@ -2594,7 +2594,7 @@ jobs:
       - name: Install dependencies
         shell: bash
         run: |
-          curl -Lo ~/Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+          curl --retry 5 -Lo ~/Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
           bash ~/Miniforge3.sh -b -p ~/miniforge3
           source ~/miniforge3/etc/profile.d/conda.sh
           conda install -y ccache cmake git meson
@@ -2689,7 +2689,7 @@ jobs:
       - name: Install dependencies
         shell: bash
         run: |
-          curl -Lo ~/Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+          curl --retry 5 -Lo ~/Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
           bash ~/Miniforge3.sh -b -p ~/miniforge3
           source ~/miniforge3/etc/profile.d/conda.sh
           conda install -y ccache cmake git meson
@@ -2716,7 +2716,7 @@ jobs:
         run: |
           mkdir ~/dist
           mv libretro_libnx/libretro_libnx.a ~
-          tag_name=$(curl -s https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
+          tag_name=$(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
           if [ "$tag_name" = 'v1.22.2' ]
           then
             mv libretro/retroarch-pr18459.patch ~

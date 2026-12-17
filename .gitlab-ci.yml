@@ -21,7 +21,7 @@
 
 .miniforge:
   before_script:
-    - curl -Lo ~/Miniforge3.sh https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
+    - curl --retry 5 -Lo ~/Miniforge3.sh https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
     - bash ~/Miniforge3.sh -b -p ~/miniforge3
     - source ~/miniforge3/etc/profile.d/conda.sh
     - conda install -y ${MINIFORGE_PACKAGES}
@@ -185,7 +185,7 @@ sandbox:
     - apt install -y binaryen ccache cmake diffutils git make meson ruby universal-ctags
     - apt install -y gcc g++
     - apt install -y curl
-    - curl -Lo ~/wasi-sdk.tar.gz https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-30/wasi-sdk-30.0-x86_64-linux.tar.gz
+    - curl --retry 5 -Lo ~/wasi-sdk.tar.gz https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-30/wasi-sdk-30.0-x86_64-linux.tar.gz
     - mkdir ~/wasi-sdk
     - tar -xzf ~/wasi-sdk.tar.gz -C ~/wasi-sdk --strip-components=1
     - rm ~/wasi-sdk.tar.gz
