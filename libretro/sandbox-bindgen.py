@@ -619,13 +619,13 @@ with open(input_path) as file:
             if (w2c_{module_name}_asyncify_get_state(&bind.instance()) != 1) break;
             BOOST_ASIO_CORO_YIELD;
         ''')
-        coroutine_inner = coroutine_initializer + coroutine_inner
 
         coroutine_definition = f'{func_name}::{func_name}(struct binding_base &b) : bind(b) {{}}\n'
         coroutine_definition += f'{coroutine_ret} {func_name}::operator()({join_args(coroutine_args)}) {{\n'
         if ret_handler['primitive'] != 'void':
             coroutine_definition += f'    {coroutine_ret} r = 0;\n'
         coroutine_definition += f'    BOOST_ASIO_CORO_REENTER (this) {{\n'
+        coroutine_definition += textwrap.indent(coroutine_initializer, ' ' * 8)
         coroutine_definition += f'        for (;;) {{\n'
         coroutine_definition += textwrap.indent(coroutine_inner, ' ' * 12)
         coroutine_definition += f'        }}\n'
