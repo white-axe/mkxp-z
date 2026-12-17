@@ -38,7 +38,7 @@
 #include <boost/type_traits/is_detected.hpp>
 #include <boost/container_hash/hash.hpp>
 #include <boost/asio/coroutine.hpp>
-#include <mkxp-sandbox-ruby.h>
+#include <mkxp-sandbox.h>
 #include "wasm-types.h"
 #include "mkxp-polyfill.h"
 #include "forced-assert.h"
@@ -153,7 +153,7 @@ namespace mkxp_sandbox {
 
     // Gets a pointer to the given address in sandbox memory.
     // Unlike `sandbox_ref`, the address does not need to be aligned.
-    template <typename T> void *sandbox_ptr_unaligned(struct w2c_ruby &instance, wasm_ptr_t address) noexcept {
+    template <typename T> void *sandbox_ptr_unaligned(struct w2c_mkxp__sandbox &instance, wasm_ptr_t address) noexcept {
         static_assert(std::is_arithmetic<T>::value, "can only get references to numeric values in the sandbox");
         MKXPZ_FORCED_ASSERT(address + (wasm_ptr_t)sizeof(T) >= address && address + (wasm_ptr_t)sizeof(T) <= instance.w2c_memory.size);
 #ifdef MKXPZ_BIG_ENDIAN
@@ -165,20 +165,20 @@ namespace mkxp_sandbox {
 
     // Gets a pointer to the given index in the array at a given address in sandbox memory.
     // Unlike `sandbox_ref`, the address does not need to be aligned.
-    template <typename T> void *sandbox_ptr_unaligned(struct w2c_ruby &instance, wasm_ptr_t array_address, wasm_size_t array_index) noexcept {
+    template <typename T> void *sandbox_ptr_unaligned(struct w2c_mkxp__sandbox &instance, wasm_ptr_t array_address, wasm_size_t array_index) noexcept {
         MKXPZ_FORCED_ASSERT(array_address + array_index >= array_address);
         return sandbox_ptr_unaligned<T>(instance, array_address + array_index * sizeof(T));
     }
 
     // Gets a reference to the value stored at a given address in sandbox memory.
     // Make sure the address is aligned, or this function will abort.
-    template <typename T> T &sandbox_ref(struct w2c_ruby &instance, wasm_ptr_t address) noexcept {
+    template <typename T> T &sandbox_ref(struct w2c_mkxp__sandbox &instance, wasm_ptr_t address) noexcept {
         MKXPZ_FORCED_ASSERT(address % sizeof(T) == 0);
         return *(T *)sandbox_ptr_unaligned<T>(instance, address);
     }
 
     // Gets a reference to the value stored at the given index in the array at a given address in sandbox memory.
-    template <typename T> T &sandbox_ref(struct w2c_ruby &instance, wasm_ptr_t array_address, wasm_size_t array_index) noexcept {
+    template <typename T> T &sandbox_ref(struct w2c_mkxp__sandbox &instance, wasm_ptr_t array_address, wasm_size_t array_index) noexcept {
         MKXPZ_FORCED_ASSERT(array_index <= array_index * (wasm_size_t)sizeof(T));
         MKXPZ_FORCED_ASSERT(array_address + array_index * (wasm_size_t)sizeof(T) >= array_address);
         return sandbox_ref<T>(array_address + array_index * sizeof(T));
@@ -186,10 +186,10 @@ namespace mkxp_sandbox {
 
     // Checks if the array with the given address and size in bytes is within the bounds of sandbox memory.
     // If it isn't, aborts. Otherwise, does nothing.
-    void sandbox_check_bounds(struct w2c_ruby &instance, wasm_ptr_t address, wasm_size_t size) noexcept;
+    void sandbox_check_bounds(struct w2c_mkxp__sandbox &instance, wasm_ptr_t address, wasm_size_t size) noexcept;
 
     // Gets the length of a string stored at a given address in sandbox memory.
-    wasm_size_t sandbox_strlen(struct w2c_ruby &instance, wasm_ptr_t address) noexcept;
+    wasm_size_t sandbox_strlen(struct w2c_mkxp__sandbox &instance, wasm_ptr_t address) noexcept;
 
     struct sandbox_str_guard {
     private:
@@ -217,19 +217,19 @@ namespace mkxp_sandbox {
     };
 
     // Gets a string stored at a given address in sandbox memory.
-    struct sandbox_str_guard sandbox_str(struct w2c_ruby &instance, wasm_ptr_t address) noexcept;
+    struct sandbox_str_guard sandbox_str(struct w2c_mkxp__sandbox &instance, wasm_ptr_t address) noexcept;
 
     // Gets a string stored at a given address in sandbox memory.
-    struct sandbox_str_guard sandbox_str(struct w2c_ruby &instance, wasm_ptr_t address, wasm_size_t max_size) noexcept;
+    struct sandbox_str_guard sandbox_str(struct w2c_mkxp__sandbox &instance, wasm_ptr_t address, wasm_size_t max_size) noexcept;
 
     // Copies a string into a sandbox memory address.
-    void sandbox_strcpy(struct w2c_ruby &instance, wasm_ptr_t dst_address, const char *src) noexcept;
+    void sandbox_strcpy(struct w2c_mkxp__sandbox &instance, wasm_ptr_t dst_address, const char *src) noexcept;
 
     // Copies a string into a sandbox memory address.
-    void sandbox_strncpy_s(struct w2c_ruby &instance, wasm_ptr_t dst_address, const char *src, wasm_size_t max_size) noexcept;
+    void sandbox_strncpy_s(struct w2c_mkxp__sandbox &instance, wasm_ptr_t dst_address, const char *src, wasm_size_t max_size) noexcept;
 
     // Copies an array of length `num_elements` into a sandbox memory address.
-    template <typename T> void sandbox_arycpy(struct w2c_ruby &instance, wasm_ptr_t dst_address, const T *src, wasm_size_t num_elements) noexcept {
+    template <typename T> void sandbox_arycpy(struct w2c_mkxp__sandbox &instance, wasm_ptr_t dst_address, const T *src, wasm_size_t num_elements) noexcept {
         MKXPZ_FORCED_ASSERT(dst_address < instance.w2c_memory.size && instance.w2c_memory.size - dst_address >= num_elements * sizeof(T));
 #ifdef MKXPZ_BIG_ENDIAN
         for (wasm_size_t i = 0; i < num_elements; ++i) {
@@ -327,16 +327,16 @@ namespace mkxp_sandbox {
         std::vector<struct object> objects;
         boost::container::priority_deque<wasm_ptr_t> vacant_object_keys;
     private:
-        std::shared_ptr<struct w2c_ruby> _instance;
+        std::shared_ptr<struct w2c_mkxp__sandbox> _instance;
         wasm_ptr_t stack_ptr;
 
     public:
         std::list<struct fiber> fiber_list;
         std::unordered_map<key_t, decltype(fiber_list)::iterator, boost::hash<key_t>> fiber_map;
 
-        binding_base(std::shared_ptr<struct w2c_ruby> m);
+        binding_base(std::shared_ptr<struct w2c_mkxp__sandbox> m);
         ~binding_base();
-        struct w2c_ruby &instance() const noexcept;
+        struct w2c_mkxp__sandbox &instance() const noexcept;
         wasm_ptr_t sandbox_malloc(wasm_size_t);
         void sandbox_free(wasm_ptr_t ptr);
         wasm_ptr_t rtypeddata_data(VALUE obj) const noexcept;
@@ -457,7 +457,7 @@ namespace mkxp_sandbox {
             }
 
             stack_frame_guard(struct binding_base &b) : bind(&b), fiber(&init_fiber(b)) {
-                uint32_t state = w2c_ruby_asyncify_get_state(&b.instance());
+                uint32_t state = w2c_mkxp__sandbox_asyncify_get_state(&b.instance());
 
                 MKXPZ_FORCED_ASSERT(fiber->stack_index <= std::max(fiber->stack.size(), fiber->deser_stack.size()));
 
@@ -506,11 +506,11 @@ namespace mkxp_sandbox {
                     MKXPZ_THROW(std::bad_alloc());
                 }
 
-                b.stack_ptr = w2c_ruby_rb_wasm_get_stack_pointer(&b.instance()) - CEIL_WASMSTACKALIGN(declared_slots_size<T>::value);
+                b.stack_ptr = w2c_mkxp__sandbox_rb_wasm_get_stack_pointer(&b.instance()) - CEIL_WASMSTACKALIGN(declared_slots_size<T>::value);
                 assert(b.stack_ptr % sizeof(VALUE) == 0);
                 assert(b.stack_ptr % WASMSTACKALIGN == 0);
                 if (declared_slots_size<T>::value != 0) {
-                    w2c_ruby_rb_wasm_set_stack_pointer(&b.instance(), b.stack_ptr);
+                    w2c_mkxp__sandbox_rb_wasm_set_stack_pointer(&b.instance(), b.stack_ptr);
                 }
                 coroutine = construct_coroutine<T>(b);
                 fiber->stack.emplace_back(
@@ -554,7 +554,7 @@ namespace mkxp_sandbox {
 
                     assert(fiber->stack.size() == fiber->stack_index);
 
-                    w2c_ruby_rb_wasm_set_stack_pointer(&bind->instance(), fiber->stack.back().stack_ptr + CEIL_WASMSTACKALIGN(declared_slots_size<T>::value));
+                    w2c_mkxp__sandbox_rb_wasm_set_stack_pointer(&bind->instance(), fiber->stack.back().stack_ptr + CEIL_WASMSTACKALIGN(declared_slots_size<T>::value));
                     bind->stack_ptr = fiber->stack.back().stack_ptr;
                     fiber->stack.pop_back();
                 }

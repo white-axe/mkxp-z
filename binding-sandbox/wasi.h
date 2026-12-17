@@ -394,7 +394,7 @@ struct wasi_file_entry {
 };
 
 struct wasi_instance {
-    std::shared_ptr<struct w2c_ruby> ruby;
+    std::shared_ptr<struct w2c_mkxp__sandbox> sandbox_instance;
 
     // WASI file descriptor table. Maps WASI file descriptors (unsigned 32-bit integers) to file handles.
     std::vector<struct wasi_file_entry> fdtable;
@@ -409,7 +409,7 @@ struct wasi_instance {
     uint8_t prng_buffer[4];
     mkxp_sandbox::wasm_size_t prng_buffer_size;
 
-    wasi_instance(std::shared_ptr<struct w2c_ruby> ruby);
+    wasi_instance(std::shared_ptr<struct w2c_mkxp__sandbox> sandbox_instance);
     ~wasi_instance();
     uint32_t allocate_file_descriptor(enum wasi_fd_type type, void *handle = nullptr);
     void deallocate_file_descriptor(uint32_t fd, bool add_to_vacant_fds = true);
@@ -417,19 +417,19 @@ struct wasi_instance {
     // Gets a pointer to the given address in sandbox memory.
     // Unlike `sandbox_ref`, the address does not need to be aligned.
     template <typename T> void *ptr_unaligned(mkxp_sandbox::wasm_ptr_t address) const noexcept {
-        return mkxp_sandbox::sandbox_ptr_unaligned<T>(*ruby, address);
+        return mkxp_sandbox::sandbox_ptr_unaligned<T>(*sandbox_instance, address);
     }
 
     // Gets a pointer to the given index in the array at a given address in sandbox memory.
     // Unlike `sandbox_ref`, the address does not need to be aligned.
     template <typename T> void *ptr_unaligned(mkxp_sandbox::wasm_ptr_t array_address, mkxp_sandbox::wasm_size_t array_index) const noexcept {
-        return mkxp_sandbox::sandbox_ptr_unaligned<T>(*ruby, array_address, array_index);
+        return mkxp_sandbox::sandbox_ptr_unaligned<T>(*sandbox_instance, array_address, array_index);
     }
 
     // Gets a reference to the value stored at a given address in sandbox memory.
     // Make sure the address is aligned, or this function will abort.
     template <typename T> T &ref(mkxp_sandbox::wasm_ptr_t address) const noexcept {
-        return mkxp_sandbox::sandbox_ref<T>(*ruby, address);
+        return mkxp_sandbox::sandbox_ref<T>(*sandbox_instance, address);
     }
 
     // Gets a reference to the value stored at the given index in the array at a given address in sandbox memory.
@@ -456,7 +456,7 @@ struct wasi_instance {
 
     // Copies an array of length `num_elements` into a sandbox memory address.
     template <typename T> void arycpy(mkxp_sandbox::wasm_ptr_t dst_address, const T *src, mkxp_sandbox::wasm_size_t num_elements) const noexcept {
-        mkxp_sandbox::sandbox_arycpy(*ruby, dst_address, src, num_elements);
+        mkxp_sandbox::sandbox_arycpy(*sandbox_instance, dst_address, src, num_elements);
     }
 
     // Uses `cabi_realloc()` from the Canonical ABI (see https://github.com/WebAssembly/component-model/blob/main/design/mvp/CanonicalABI.md)

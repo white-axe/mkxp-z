@@ -202,10 +202,10 @@ static struct atomic<uint64_t> frame_time;
 static uint64_t frame_time_remainder;
 static uint64_t retro_run_count;
 
-extern const uint8_t dist_zip[];
-extern const size_t dist_zip_len;
-extern const uint8_t preload_zip[];
-extern const size_t preload_zip_len;
+extern const uint8_t mkxp_sandbox_dist_zip[];
+extern const size_t mkxp_sandbox_dist_zip_len;
+extern const uint8_t mkxp_preload_zip[];
+extern const size_t mkxp_preload_zip_len;
 
 static ALCdevice *al_device = nullptr;
 static ALCcontext *al_context = nullptr;
@@ -251,8 +251,6 @@ namespace mkxp_retro {
     bool keyboard_state[RETROK_LAST];
     bool input_polled;
     unsigned int sample_rate;
-
-    uint8_t ruby_revision[20];
 
     uint64_t get_ticks_ms() noexcept {
         return frame_time / 1000;
@@ -858,7 +856,7 @@ static bool init_sandbox() {
     std::vector<std::string> postload_scripts;
 
     // Mount /Dist
-    PHYSFS_mountMemory(dist_zip, dist_zip_len, nullptr, "/dist.zip", "/Dist", true);
+    PHYSFS_mountMemory(mkxp_sandbox_dist_zip, mkxp_sandbox_dist_zip_len, nullptr, "/dist.zip", "/Dist", true);
 
     // Mount /System
     {
@@ -908,7 +906,7 @@ static bool init_sandbox() {
             }
 
             PHYSFS_mount(system_path.c_str(), "/System", true);
-            PHYSFS_mountMemory(preload_zip, preload_zip_len, nullptr, "/preload.zip", "/System/Scripts/Preload", true);
+            PHYSFS_mountMemory(mkxp_preload_zip, mkxp_preload_zip_len, nullptr, "/preload.zip", "/System/Scripts/Preload", true);
 
             // Get the list of preload scripts
             {

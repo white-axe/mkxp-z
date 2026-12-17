@@ -22,24 +22,23 @@
 #include <string>
 #include <wasm-rt.h>
 #include "wasi.h"
-#include <mkxp-sandbox-ruby.h>
-#include <mkxp-sandbox-ruby-instantiate-args.h>
+#include <mkxp-sandbox.h>
+#include <mkxp-sandbox-instantiate-args.h>
 #include "mkxp-polyfill.h"
 #include "forced-assert.h"
 #include "sandbox.h"
 #include "core.h"
 
-#define RB (ruby.get())
-#define AWAIT(statement) do statement; while (w2c_ruby_mkxp_sandbox_yield(RB))
+#define AWAIT(statement) do statement; while (w2c_mkxp__sandbox_mkxp_sandbox_yield(sandbox_instance.get()))
 
 using namespace mkxp_sandbox;
 
 wasm_ptr_t sandbox::sandbox_malloc(wasm_size_t size) {
-    wasm_ptr_t buf = w2c_ruby_mkxp_sandbox_malloc(RB, size);
+    wasm_ptr_t buf = w2c_mkxp__sandbox_mkxp_sandbox_malloc(sandbox_instance.get(), size);
 
     // Verify that the returned pointer is non-null and the entire allocated buffer is in valid memory
     wasm_ptr_t buf_end;
-    if (buf == 0 || (buf_end = buf + size) < buf || buf_end >= ruby->w2c_memory.size) {
+    if (buf == 0 || (buf_end = buf + size) < buf || buf_end >= sandbox_instance->w2c_memory.size) {
         MKXPZ_THROW(std::bad_alloc());
     }
 
@@ -47,12 +46,12 @@ wasm_ptr_t sandbox::sandbox_malloc(wasm_size_t size) {
 }
 
 void sandbox::sandbox_free(wasm_ptr_t ptr) {
-    w2c_ruby_mkxp_sandbox_free(RB, ptr);
+    w2c_mkxp__sandbox_mkxp_sandbox_free(sandbox_instance.get(), ptr);
 }
 
-sandbox::sandbox(const Config &conf) : ruby(new struct w2c_ruby), wasi(new wasi_instance(ruby)), bindings(ruby), movie(nullptr), yielding(false), sandbox_yield_state(1), trans_map(nullptr), transitioning(false) {
+sandbox::sandbox(const Config &conf) : sandbox_instance(new struct w2c_mkxp__sandbox), wasi(new wasi_instance(sandbox_instance)), bindings(sandbox_instance), movie(nullptr), yielding(false), sandbox_yield_state(1), trans_map(nullptr), transitioning(false) {
     // Initialize the sandbox
-    wasm2c_ruby_instantiate(RB, SANDBOX_INSTANTIATE_ARGS(wasi.get()));
+    wasm2c_mkxp__sandbox_instantiate(sandbox_instance.get(), SANDBOX_INSTANTIATE_ARGS(wasi.get()));
 
     {
         static const char *const makers[] = {"XP", "VX", "VX Ace"};
@@ -62,55 +61,40 @@ sandbox::sandbox(const Config &conf) : ruby(new struct w2c_ruby), wasi(new wasi_
 #ifdef MKXPZ_HAVE_SYNTAX_TRANSFORM
     switch (conf.syntaxTransform) {
         default:
-            wasi->ref<uint32_t>(ruby->w2c_mkxp_syntax_transform_target_ruby_version_major) = -1;
-            wasi->ref<uint32_t>(ruby->w2c_mkxp_syntax_transform_target_ruby_version_minor) = -1;
-            wasi->ref<uint32_t>(ruby->w2c_mkxp_syntax_transform_target_ruby_version_teeny) = -1;
+            wasi->ref<uint32_t>(sandbox_instance->w2c_mkxp_syntax_transform_target_ruby_version_major) = -1;
+            wasi->ref<uint32_t>(sandbox_instance->w2c_mkxp_syntax_transform_target_ruby_version_minor) = -1;
+            wasi->ref<uint32_t>(sandbox_instance->w2c_mkxp_syntax_transform_target_ruby_version_teeny) = -1;
             LOG_PRINT(RETRO_LOG_INFO, "Syntax transform: Disabled\n");
             break;
         case 1:
-            wasi->ref<uint32_t>(ruby->w2c_mkxp_syntax_transform_target_ruby_version_major) = std::max(0, conf.syntaxTransformCustomVersionMajor);
-            wasi->ref<uint32_t>(ruby->w2c_mkxp_syntax_transform_target_ruby_version_minor) = std::max(0, conf.syntaxTransformCustomVersionMinor);
-            wasi->ref<uint32_t>(ruby->w2c_mkxp_syntax_transform_target_ruby_version_teeny) = std::max(0, conf.syntaxTransformCustomVersionTeeny);
-            LOG_PRINTF(RETRO_LOG_INFO, "Syntax transform: Ruby %u.%u.%u\n", (unsigned int)wasi->ref<uint32_t>(ruby->w2c_mkxp_syntax_transform_target_ruby_version_major), (unsigned int)wasi->ref<uint32_t>(ruby->w2c_mkxp_syntax_transform_target_ruby_version_minor), (unsigned int)wasi->ref<uint32_t>(ruby->w2c_mkxp_syntax_transform_target_ruby_version_teeny));
+            wasi->ref<uint32_t>(sandbox_instance->w2c_mkxp_syntax_transform_target_ruby_version_major) = std::max(0, conf.syntaxTransformCustomVersionMajor);
+            wasi->ref<uint32_t>(sandbox_instance->w2c_mkxp_syntax_transform_target_ruby_version_minor) = std::max(0, conf.syntaxTransformCustomVersionMinor);
+            wasi->ref<uint32_t>(sandbox_instance->w2c_mkxp_syntax_transform_target_ruby_version_teeny) = std::max(0, conf.syntaxTransformCustomVersionTeeny);
+            LOG_PRINTF(RETRO_LOG_INFO, "Syntax transform: Ruby %u.%u.%u\n", (unsigned int)wasi->ref<uint32_t>(sandbox_instance->w2c_mkxp_syntax_transform_target_ruby_version_major), (unsigned int)wasi->ref<uint32_t>(sandbox_instance->w2c_mkxp_syntax_transform_target_ruby_version_minor), (unsigned int)wasi->ref<uint32_t>(sandbox_instance->w2c_mkxp_syntax_transform_target_ruby_version_teeny));
             break;
         case 2:
-            wasi->ref<uint32_t>(ruby->w2c_mkxp_syntax_transform_target_ruby_version_major) = 1;
-            wasi->ref<uint32_t>(ruby->w2c_mkxp_syntax_transform_target_ruby_version_minor) = conf.rgssVersion >= 3 ? 9 : 8;
-            wasi->ref<uint32_t>(ruby->w2c_mkxp_syntax_transform_target_ruby_version_teeny) = conf.rgssVersion >= 3 ? 2 : 1;
-            LOG_PRINTF(RETRO_LOG_INFO, "Syntax transform: Compatibility mode (Ruby %u.%u.%u)\n", (unsigned int)wasi->ref<uint32_t>(ruby->w2c_mkxp_syntax_transform_target_ruby_version_major), (unsigned int)wasi->ref<uint32_t>(ruby->w2c_mkxp_syntax_transform_target_ruby_version_minor), (unsigned int)wasi->ref<uint32_t>(ruby->w2c_mkxp_syntax_transform_target_ruby_version_teeny));
+            wasi->ref<uint32_t>(sandbox_instance->w2c_mkxp_syntax_transform_target_ruby_version_major) = 1;
+            wasi->ref<uint32_t>(sandbox_instance->w2c_mkxp_syntax_transform_target_ruby_version_minor) = conf.rgssVersion >= 3 ? 9 : 8;
+            wasi->ref<uint32_t>(sandbox_instance->w2c_mkxp_syntax_transform_target_ruby_version_teeny) = conf.rgssVersion >= 3 ? 2 : 1;
+            LOG_PRINTF(RETRO_LOG_INFO, "Syntax transform: Compatibility mode (Ruby %u.%u.%u)\n", (unsigned int)wasi->ref<uint32_t>(sandbox_instance->w2c_mkxp_syntax_transform_target_ruby_version_major), (unsigned int)wasi->ref<uint32_t>(sandbox_instance->w2c_mkxp_syntax_transform_target_ruby_version_minor), (unsigned int)wasi->ref<uint32_t>(sandbox_instance->w2c_mkxp_syntax_transform_target_ruby_version_teeny));
             break;
     }
 #else
     LOG_PRINT(RETRO_LOG_INFO, "Syntax transform support was disabled at build time\n");
 #endif // MKXPZ_HAVE_SYNTAX_TRANSFORM
 
-    w2c_ruby_mkxp_sandbox_init(
-        RB,
-        0,              // heap_free_slots
-        1.1,            // growth_factor
-        0,              // growth_max_slots
-        0,              // heap_free_slots_min_ratio
-        0,              // heap_free_slots_goal_ratio
-        0,              // heap_free_slots_max_ratio
-        0,              // oldobject_limit_factor
-        1 * 0x100000,   // malloc_limit_min
-        4 * 0x100000,   // malloc_limit_max
-        1.1,            // malloc_limit_growth_factor
-        4 * 0x100000,   // oldmalloc_limit_min
-        8 * 0x100000,   // oldmalloc_limit_max
-        1.1             // oldmalloc_limit_growth_factor
-    );
+    w2c_mkxp__sandbox_mkxp_sandbox_init(sandbox_instance.get());
 
     // Change the current working directory to the game directory
     wasm_ptr_t chdir_buf = sandbox_malloc(sizeof("/Game"));
     wasi->strcpy(chdir_buf, "/Game");
-    w2c_ruby_mkxp_sandbox_chdir(RB, chdir_buf);
+    w2c_mkxp__sandbox_mkxp_sandbox_chdir(sandbox_instance.get(), chdir_buf);
     sandbox_free(chdir_buf);
 
     // Determine Ruby command-line arguments
     std::vector<std::string> args{"mkxp-z"};
     args.push_back(using_ruby18_encoding() ? "-EASCII-8BIT" : "-EUTF-8"); // Sets the default external encoding to 8-bit ASCII or UTF-8
-    args.push_back("/Dist/bin/mkxp-z");
+    args.push_back("-e ");
 
     // Copy all the command-line arguments into the sandbox (sandboxed code can't access memory that's outside the sandbox!)
     wasm_ptr_t argv_buf = sandbox_malloc(args.size() * sizeof(wasm_ptr_t));
@@ -121,21 +105,21 @@ sandbox::sandbox(const Config &conf) : ruby(new struct w2c_ruby), wasi(new wasi_
     }
 
     // Pass the command-line arguments to Ruby
-    AWAIT(w2c_ruby_ruby_init_stack(RB, w2c_ruby_rb_wasm_get_stack_pointer(RB)));
-    AWAIT(w2c_ruby_ruby_init(RB));
+    AWAIT(w2c_mkxp__sandbox_ruby_init_stack(sandbox_instance.get(), w2c_mkxp__sandbox_rb_wasm_get_stack_pointer(sandbox_instance.get())));
+    AWAIT(w2c_mkxp__sandbox_ruby_init(sandbox_instance.get()));
     wasm_ptr_t node;
-    AWAIT(node = w2c_ruby_ruby_options(RB, args.size(), argv_buf));
+    AWAIT(node = w2c_mkxp__sandbox_ruby_options(sandbox_instance.get(), args.size(), argv_buf));
 
     // Print the Ruby version to the log
-    AWAIT(w2c_ruby_ruby_show_version(RB));
+    AWAIT(w2c_mkxp__sandbox_ruby_show_version(sandbox_instance.get()));
 
     // Start up Ruby executable node
     bool valid;
     uint32_t state;
     wasm_ptr_t state_buf = sandbox_malloc(sizeof(wasm_ptr_t));
-    AWAIT(valid = w2c_ruby_ruby_executable_node(RB, node, state_buf));
+    AWAIT(valid = w2c_mkxp__sandbox_ruby_executable_node(sandbox_instance.get(), node, state_buf));
     if (valid) {
-        AWAIT(state = w2c_ruby_ruby_exec_node(RB, node));
+        AWAIT(state = w2c_mkxp__sandbox_ruby_exec_node(sandbox_instance.get(), node));
     }
     MKXPZ_FORCED_ASSERT(valid && state == 0);
     sandbox_free(state_buf);
@@ -143,11 +127,11 @@ sandbox::sandbox(const Config &conf) : ruby(new struct w2c_ruby), wasi(new wasi_
 
 sandbox::~sandbox() {
     set_movie(nullptr);
-    if (w2c_ruby_asyncify_get_state(ruby.get()) == 1) {
-        w2c_ruby_asyncify_stop_unwind(ruby.get());
+    if (w2c_mkxp__sandbox_asyncify_get_state(sandbox_instance.get()) == 1) {
+        w2c_mkxp__sandbox_asyncify_stop_unwind(sandbox_instance.get());
     }
     bindings.reset(); // Destroy the bindings before destroying the runtime since the bindings destructor requires the runtime to be alive
-    wasm2c_ruby_free(RB);
+    wasm2c_mkxp__sandbox_free(sandbox_instance.get());
 }
 
 bool sandbox::sandbox_serialize_wasi(void *&data, wasm_size_t &max_size) const {
@@ -182,8 +166,8 @@ void sandbox::set_movie(Movie *new_movie) {
 }
 
 struct sandbox_str_guard sandbox::getcwd() {
-    if (w2c_ruby_mkxp_sandbox_getcwd(ruby.get())) {
-        return bindings->str(ruby->w2c_mkxp_sandbox_cwd);
+    if (w2c_mkxp__sandbox_mkxp_sandbox_getcwd(sandbox_instance.get())) {
+        return bindings->str(sandbox_instance->w2c_mkxp_sandbox_cwd);
     } else {
         return "/Game";
     }

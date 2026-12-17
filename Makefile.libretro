@@ -12,8 +12,8 @@ else ifeq ($(platform),win32)
     MKXPZ_ENDIAN = little
 else ifeq ($(platform),unix)
     MKXPZ_SYSTEM = linux
-    MKXPZ_CPU_FAMILY = $(shell $(CC) -E -I libretro/build/libretro-stage1/boost_predef/include libretro/arch-test.h | tail -n 1)
-    MKXPZ_ENDIAN = $(shell $(CC) -E -I libretro/build/libretro-stage1/boost_predef/include libretro/endian-test.h | tail -n 1)
+    MKXPZ_CPU_FAMILY = $(shell $(CC) -E -I build-sandbox/boost_predef/include libretro/arch-test.h | tail -n 1)
+    MKXPZ_ENDIAN = $(shell $(CC) -E -I build-sandbox/boost_predef/include libretro/endian-test.h | tail -n 1)
     ifeq ($(MKXPZ_CPU_FAMILY),arm)
         MKXPZ_CPU = generic-armv7-a
     else ifeq ($(MKXPZ_CPU_FAMILY),aarch64)
@@ -221,7 +221,8 @@ else
 endif
 
 MKXPZ_BUILD_DIR = build
-MKXPZ_CROSS_FILE = cross.ini
+MKXPZ_NATIVE_FILE = native.toml
+MKXPZ_CROSS_FILE = cross.toml
 
 all default: $(MKXPZ_BUILD_OUTPUT_COPY)
 
@@ -235,8 +236,17 @@ else
 	cd $(MKXPZ_BUILD_DIR) && CFLAGS= CXXFLAGS= OBJCFLAGS= OBJCXXFLAGS= LDFLAGS= CC= CXX= OBJC= OBJCXX= LD= AR= AS= NM= OBJCOPY= OBJDUMP= RANLIB= STRIP= STRINGS= CLICOLOR_FORCE=1 ninja -v
 endif
 
-$(MKXPZ_BUILD_DIR)/build.ninja: $(MKXPZ_CROSS_FILE)
-	CFLAGS= CXXFLAGS= OBJCFLAGS= OBJCXXFLAGS= LDFLAGS= CC= CXX= OBJC= OBJCXX= LD= AR= AS= NM= OBJCOPY= OBJDUMP= RANLIB= STRIP= STRINGS= CLICOLOR_FORCE=1 meson setup $(MKXPZ_BUILD_DIR) --cross-file $(MKXPZ_CROSS_FILE) --buildtype release -Dlibretro=true -Dlibretro_save_states=true -Demscripten_threaded=false -Db_lto=$(MKXPZ_LTO) -Db_lto_mode=$(MKXPZ_LTO_MODE) -Darm_neon=$(MKXPZ_ARM_NEON)
+$(MKXPZ_BUILD_DIR)/build.ninja: $(MKXPZ_NATIVE_FILE) $(MKXPZ_CROSS_FILE)
+	CFLAGS= CXXFLAGS= OBJCFLAGS= OBJCXXFLAGS= LDFLAGS= CC= CXX= OBJC= OBJCXX= LD= AR= AS= NM= OBJCOPY= OBJDUMP= RANLIB= STRIP= STRINGS= CLICOLOR_FORCE=1 meson setup $(MKXPZ_BUILD_DIR) --native-file $(MKXPZ_NATIVE_FILE) --cross-file $(MKXPZ_CROSS_FILE) --buildtype release -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox -Demscripten_threaded=false -Db_lto=$(MKXPZ_LTO) -Db_lto_mode=$(MKXPZ_LTO_MODE) -Darm_neon=$(MKXPZ_ARM_NEON)
+
+$(MKXPZ_NATIVE_FILE):
+	echo "[binaries]" > $(MKXPZ_NATIVE_FILE)
+ifneq ($(NATIVE_CC),)
+	echo "c = '$(NATIVE_CC)'" >> $(MKXPZ_NATIVE_FILE)
+endif
+ifneq ($(NATIVE_CXX),)
+	echo "cpp = '$(NATIVE_CXX)'" >> $(MKXPZ_NATIVE_FILE)
+endif
 
 $(MKXPZ_CROSS_FILE):
 	echo "[binaries]" > $(MKXPZ_CROSS_FILE)

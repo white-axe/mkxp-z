@@ -91,16 +91,11 @@ extern "C" RETRO_API bool retro_serialize(void *data, size_t len) {
 #endif // MKXPZ_BIG_ENDIAN
     ADVANCE(4);
 
-    // Write 4-byte version: 1
-    if (!sandbox_serialize((uint32_t)1, data, max_size)) SER_FAIL;
+    // Write 4-byte version: 2
+    if (!sandbox_serialize((uint32_t)2, data, max_size)) SER_FAIL;
 
     // Write mkxp-z version
     if (!sandbox_serialize(MKXPZ_VERSION "/" MKXPZ_GIT_HASH, data, max_size)) SER_FAIL;
-
-    // Write 20-byte Ruby revision
-    RESERVE_SER_FAIL(sizeof ruby_revision);
-    std::memcpy(data, ruby_revision, sizeof ruby_revision);
-    ADVANCE(sizeof ruby_revision);
 
     // Write 32-byte hash of binding-sandbox source files
     RESERVE_SER_FAIL(sizeof MKXPZ_BINDING_SANDBOX_HASH - 1);
@@ -291,21 +286,12 @@ extern "C" RETRO_API bool retro_unserialize(const void *data, size_t len) {
     {
         uint32_t version;
         if (!sandbox_deserialize(version, data, max_size)) return false;
-        if (version != 1) return false;
+        if (version != 2) return false;
     }
 
     // Read mkxp-z version that the save state was created by
     std::string mkxpz_version;
     if (!sandbox_deserialize(mkxpz_version, data, max_size)) return false;
-
-    // Make sure the Ruby revision matches that of that version of mkxp-z, since save state compatibility breaks when the Ruby version changes
-    RESERVE(sizeof ruby_revision);
-    if (std::memcmp(data, ruby_revision, sizeof ruby_revision)) {
-        LOG_PRINTF(RETRO_LOG_ERROR, "Failed to load save state because it uses a different Ruby version than the current version of mkxp-z; try using mkxp-z version %s to load this save state instead\n", mkxpz_version.c_str());
-        display_message(RETRO_LOG_ERROR, (std::string("Incompatible save state; use mkxp-z version ") + mkxpz_version + " to load this save state instead").c_str());
-        return false;
-    }
-    ADVANCE(sizeof ruby_revision);
 
     // Make sure the hash of the binding-sandbox source files matches that of that version of mkxp-z, since save state compatibility breaks when the sandbox bindings are modified
     RESERVE(sizeof MKXPZ_BINDING_SANDBOX_HASH - 1);

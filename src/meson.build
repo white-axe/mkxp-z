@@ -50,33 +50,6 @@ endforeach
 
 meson.override_dependency('threads', declare_dependency(compile_args: ['-DPIXMAN_NO_TLS']), static: true)
 
-cmake_base_options = {
-    'CMAKE_POLICY_VERSION_MINIMUM': '3.10',
-    'CMAKE_ANDROID_API': android_api_level,
-    'CMAKE_ANDROID_NDK': android_ndk_root,
-    'CMAKE_OSX_SYSROOT': '/nonexistent',
-    'CMAKE_C_STANDARD': common.get_variable('c_std').replace('-std=c', '').replace('-std=gnu', ''),
-    'CMAKE_CXX_STANDARD': common.get_variable('cpp_std').replace('-std=c++', '').replace('-std=gnu++', ''),
-    'CMAKE_C_BYTE_ORDER': host_endian == 'big' ? 'BIG_ENDIAN' : 'LITTLE_ENDIAN',
-    'CMAKE_CXX_BYTE_ORDER': host_endian == 'big' ? 'BIG_ENDIAN' : 'LITTLE_ENDIAN',
-    'CMAKE_OBJC_BYTE_ORDER': host_endian == 'big' ? 'BIG_ENDIAN' : 'LITTLE_ENDIAN',
-    'CMAKE_OBJCXX_BYTE_ORDER': host_endian == 'big' ? 'BIG_ENDIAN' : 'LITTLE_ENDIAN',
-    'CMAKE_BUILD_TYPE': 'Custom',
-    'CMAKE_EXE_LINKER_FLAGS': run_command(quotetool, common.get_variable('c_linker_flags'), check: true).stdout().strip(),
-    'CMAKE_POSITION_INDEPENDENT_CODE': use_pic,
-}
-
-cmake_override_options = {
-    'b_coverage': 'false',
-    'b_staticpic': use_pic ? 'true' : 'false',
-}
-
-meson_base_options = cmake_override_options + {
-    'default_library': 'static',
-    'c_std': c_std,
-    'cpp_std': cpp_std,
-}
-
 git_hash_fallback = ''
 foreach line : import('fs').read('../git-hash').splitlines()
     line = line.strip()
@@ -153,18 +126,11 @@ endif
 
 zlib = dependency('zlib', allow_fallback: false, method: 'pkg-config', required: get_option('zlib_system').disable_auto_if(default_system_disabled).enable_auto_if(default_system_enabled))
 if not zlib.found()
-    zlib_options = cmake.subproject_options()
-    zlib_options.add_cmake_defines(cmake_base_options + {
-        'BUILD_SHARED_LIBS': false,
-        'ZLIB_BUILD_EXAMPLES': false,
-    })
-    foreach opt, val : cmake_override_options
-        zlib_options.set_override_option(opt, val)
-    endforeach
-    zlib = cmake.subproject('zlib', options: zlib_options).dependency('z')
-    zlib_includes = ['-I' + meson.project_source_root() / 'subprojects' / ('zlib-' + zlib.version()), '-I' + meson.project_build_root() / 'subprojects' / ('zlib-' + zlib.version()) / '__CMake_build']
-    zlib_libs = ['-L' + meson.project_build_root() / 'subprojects' / ('zlib-' + zlib.version())]
-    meson.override_dependency('zlib', zlib, static: true)
+    zlib_options = meson_base_options
+    zlib = subproject('zlib', default_options: zlib_options)
+    zlib_includes = ['-I' + zlib.get_variable('includedir')]
+    zlib_libs = ['-L' + zlib.get_variable('libdir')]
+    zlib = zlib.get_variable('zlib')
 else
     zlib_includes = ['-I' + zlib.get_variable(pkgconfig: 'includedir')]
     zlib_libs = ['-L' + zlib.get_variable(pkgconfig: 'libdir')]
@@ -1337,17 +1303,11 @@ if not is_libretro
 
         libyaml = dependency('yaml-0.1', allow_fallback: false, method: 'pkg-config', required: get_option('libyaml_system').disable_auto_if(default_system_disabled).enable_auto_if(default_system_enabled))
         if not libyaml.found()
-            libyaml_options = cmake.subproject_options()
-            libyaml_options.add_cmake_defines(cmake_base_options + {
-                'BUILD_SHARED_LIBS': false,
-            })
-            foreach opt, val : cmake_override_options
-                libyaml_options.set_override_option(opt, val)
-            endforeach
-            libyaml = cmake.subproject('libyaml', options: libyaml_options).dependency('yaml')
-            libyaml_includes = ['-I' + meson.project_source_root() / 'subprojects' / 'libyaml' / 'include', '-I' + meson.project_build_root() / 'subprojects' / 'libyaml' / '__CMake_build' / 'include']
-            libyaml_libs = ['-L' + meson.project_build_root() / 'subprojects' / 'libyaml']
-            meson.override_dependency('yaml-0.1', libyaml, static: true)
+            libyaml_options = meson_base_options
+            libyaml = subproject('libyaml', default_options: libyaml_options)
+            libyaml_includes = ['-I' + libyaml.get_variable('includedir')]
+            libyaml_libs = ['-L' + libyaml.get_variable('libdir')]
+            libyaml = libyaml.get_variable('libyaml')
         else
             libyaml_includes = ['-I' + libyaml.get_variable(pkgconfig: 'includedir')]
             libyaml_libs = ['-L' + libyaml.get_variable(pkgconfig: 'libdir')]

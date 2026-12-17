@@ -980,24 +980,6 @@ void sandbox_binding_init::operator()() {
     static VALUE system_module;
     static VALUE cfg_module;
 
-    struct register_ruby_revision : boost::asio::coroutine {
-        typedef decl_slots<wasm_ptr_t, VALUE, ID> slots;
-
-        void operator()() {
-            BOOST_ASIO_CORO_REENTER (this) {
-                SANDBOX_AWAIT_S(2, rb_intern, "RUBY_REVISION");
-                SANDBOX_AWAIT_S(1, rb_const_get, sb()->rb_cObject(), SANDBOX_SLOT(2));
-                SANDBOX_AWAIT_S(0, rb_string_value_cstr, &SANDBOX_SLOT(1));
-
-                struct sandbox_str_guard str = sb()->str(SANDBOX_SLOT(0));
-                MKXPZ_FORCED_ASSERT(std::strlen(str) == 2 * sizeof mkxp_retro::ruby_revision);
-                for (size_t i = 0; i < sizeof mkxp_retro::ruby_revision; ++i) {
-                    mkxp_retro::ruby_revision[i] = std::strtol(std::string(str + 2 * i, 2).c_str(), nullptr, 16);
-                }
-            }
-        }
-    };
-
     struct marshal_binding_init : boost::asio::coroutine {
         static VALUE string_force_utf8(VALUE yielded_arg, VALUE callback_arg, int32_t argc, wasm_ptr_t argv, VALUE blockarg) {
             struct coro : boost::asio::coroutine {
@@ -1071,7 +1053,6 @@ void sandbox_binding_init::operator()() {
     };
 
     BOOST_ASIO_CORO_REENTER (this) {
-        SANDBOX_AWAIT(register_ruby_revision);
         if (rgssVer == 1) {
             top_self = SANDBOX_NIL;
         } else {

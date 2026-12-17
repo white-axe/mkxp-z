@@ -1,5 +1,5 @@
 /*
-** ruby-bindings.h
+** subprojects/packagefiles/ruby-wasi-3.3/mkxp-sandbox.c
 **
 ** This file is part of mkxp.
 **
@@ -19,22 +19,41 @@
 ** along with mkxp.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* This file contains bindings that expose low-level functionality of the Ruby VM to the outside of the sandbox it's running in. They are used by sandbox-bindgen. */
-
-#ifndef SANDBOX_RUBY_BINDINGS_H
-#define SANDBOX_RUBY_BINDINGS_H
-
 #include <limits.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <sys/times.h>
 #include <unistd.h>
-#include "thread_none.h"
+
+#include "vm_core.h"
 #include "wasm/asyncify.h"
 #include "wasm/fiber.h"
 #include "wasm/machine.h"
 #include "wasm/setjmp.h"
+
+struct mkxp_mutex_node {
+    rb_thread_t *th;
+    struct mkxp_mutex_node *prev;
+    struct mkxp_mutex_node *next;
+};
+
+struct rb_nativethread_lock_t {
+    struct mkxp_mutex_node *wait_queue;
+    bool locked;
+};
+
+struct mkxp_cond_node {
+    rb_thread_t *th;
+    struct mkxp_cond_node *prev;
+    struct mkxp_cond_node *next;
+};
+
+struct rb_nativethread_cond_t {
+    struct mkxp_cond_node *wait_queue;
+};
+
+#include "thread_none.h"
 
 #define MKXP_SANDBOX_API __attribute__((__visibility__("default")))
 
@@ -45,29 +64,13 @@ MKXP_SANDBOX_API void *mkxp_sandbox_fiber_arg0 = NULL;
 MKXP_SANDBOX_API void *mkxp_sandbox_fiber_arg1 = NULL;
 MKXP_SANDBOX_API char mkxp_sandbox_cwd[PATH_MAX] = {0};
 
-/* This function should be called immediately after initializing the sandbox to perform initialization, before calling any other functions.
- * The arguments to this function are the Ruby GC parameters.
- * Each one can be set to 0 to leave the corresponding GC parameters at the default value, or to anything else to set the parameter to the given value. */
-MKXP_SANDBOX_API void mkxp_sandbox_init(size_t heap_free_slots, double growth_factor, size_t growth_max_slots, double heap_free_slots_min_ratio, double heap_free_slots_goal_ratio, double heap_free_slots_max_ratio, double oldobject_limit_factor, size_t malloc_limit_min, size_t malloc_limit_max, double malloc_limit_growth_factor, size_t oldmalloc_limit_min, size_t oldmalloc_limit_max, double oldmalloc_limit_growth_factor) {
+/* This function should be called immediately after initializing the sandbox to perform initialization, before calling any other functions. */
+MKXP_SANDBOX_API void mkxp_sandbox_init(void) {
     void __wasm_call_ctors(void); /* Defined by the LLVM linker */
     __wasm_call_ctors();
 
     void async_buf_init(struct __rb_wasm_asyncify_jmp_buf *); /* Defined in wasm/setjmp.c in Ruby source code */
     async_buf_init(&mkxp_sandbox_async_buf);
-
-    if (heap_free_slots != 0) gc_params.heap_free_slots = heap_free_slots;
-    if (growth_factor != 0) gc_params.growth_factor = growth_factor;
-    if (growth_max_slots != 0) gc_params.growth_max_slots = growth_max_slots;
-    if (heap_free_slots_min_ratio != 0) gc_params.heap_free_slots_min_ratio = heap_free_slots_min_ratio;
-    if (heap_free_slots_goal_ratio != 0) gc_params.heap_free_slots_goal_ratio = heap_free_slots_goal_ratio;
-    if (heap_free_slots_max_ratio != 0) gc_params.heap_free_slots_max_ratio = heap_free_slots_max_ratio;
-    if (oldobject_limit_factor != 0) gc_params.oldobject_limit_factor = oldobject_limit_factor;
-    if (malloc_limit_min != 0) gc_params.malloc_limit_min = malloc_limit_min;
-    if (malloc_limit_max != 0) gc_params.malloc_limit_max = malloc_limit_max;
-    if (malloc_limit_growth_factor != 0) gc_params.malloc_limit_growth_factor = malloc_limit_growth_factor;
-    if (oldmalloc_limit_min != 0) gc_params.oldmalloc_limit_min = oldmalloc_limit_min;
-    if (oldmalloc_limit_max != 0) gc_params.oldmalloc_limit_max = oldmalloc_limit_max;
-    if (oldmalloc_limit_growth_factor != 0) gc_params.oldmalloc_limit_growth_factor = oldmalloc_limit_growth_factor;
 }
 
 /* Exposes the `malloc()` function. */
@@ -124,15 +127,12 @@ MKXP_SANDBOX_API bool mkxp_sandbox_getcwd(void) {
 }
 
 static void mkxp_sandbox_update_fiber(void) {
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
     rb_thread_t *th = GET_THREAD();
     th->nt->fiber_entry_point = mkxp_sandbox_fiber_entry_point;
     th->nt->fiber_arg0 = mkxp_sandbox_fiber_arg0;
     th->nt->fiber_arg1 = mkxp_sandbox_fiber_arg1;
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
 }
 
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
 static rb_thread_t **mkxp_thread_priorityqueue = NULL;
 static size_t mkxp_thread_priorityqueue_size = 0;
 static size_t mkxp_thread_priorityqueue_capacity = 4;
@@ -526,17 +526,6 @@ void mkxp_thread_sleep(rb_thread_t *th, uint64_t duration) {
     }
 }
 
-struct mkxp_mutex_node {
-    rb_thread_t *th;
-    struct mkxp_mutex_node *prev;
-    struct mkxp_mutex_node *next;
-};
-
-struct rb_nativethread_lock_t {
-    struct mkxp_mutex_node *wait_queue;
-    bool locked;
-};
-
 /* Creates a new unlocked mutex. */
 rb_nativethread_lock_t mkxp_thread_mutex_initialize(void) {
     return ZALLOC(struct rb_nativethread_lock_t);
@@ -618,16 +607,6 @@ void mkxp_thread_mutex_unlock(rb_nativethread_lock_t mutex) {
     /* Yield to the unblocked thread */
     mkxp_thread_switch();
 }
-
-struct mkxp_cond_node {
-    rb_thread_t *th;
-    struct mkxp_cond_node *prev;
-    struct mkxp_cond_node *next;
-};
-
-struct rb_nativethread_cond_t {
-    struct mkxp_cond_node *wait_queue;
-};
 
 /* Creates a new condition variable. */
 rb_nativethread_cond_t mkxp_thread_cond_initialize(void) {
@@ -773,7 +752,6 @@ static void mkxp_thread_stop_waiting(rb_thread_t *th) {
         th->nt->cond_node = NULL;
     }
 }
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
 
 /* This function drives Ruby's asynchronous runtime. It's based on the `rb_wasm_rt_start()` function from wasm/runtime.c in the Ruby source code.
  * After calling `mkxp_sandbox_run_threads()` or any function that starts with `rb_` or `ruby_` other than `ruby_sysinit()`, you need to call `mkxp_sandbox_yield()`.
@@ -787,55 +765,32 @@ MKXP_SANDBOX_API __attribute__((noinline)) uint8_t mkxp_sandbox_yield(void) {
     static bool unwound;
     static bool new_fiber_started;
     static void *asyncify_buf;
-
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
     static rb_thread_t *next_thread;
     static bool all_threads_sleeping = false;
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
 
     extern void *rb_asyncify_unwind_buf; /* Defined in wasm/setjmp.c in Ruby source code */
 
     unwound = false;
 
     while (1) {
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
-        if (!all_threads_sleeping)
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
-        {
+        if (!all_threads_sleeping) {
             if (mkxp_sandbox_fiber_entry_point != NULL) {
                 mkxp_sandbox_fiber_entry_point(mkxp_sandbox_fiber_arg0, mkxp_sandbox_fiber_arg1);
-            }
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
-            else if (mkxp_sandbox_thread != NULL) {
+            } else if (mkxp_sandbox_thread != NULL) {
                 void mkxp_thread_entry_point(rb_thread_t *);
                 mkxp_thread_entry_point(mkxp_sandbox_thread);
-            }
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
-            else if (unwound) {
+            } else if (unwound) {
                 return 1;
             }
         }
 
         unwound = true;
 
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
         if (all_threads_sleeping) {
             all_threads_sleeping = false;
-        }
-        else
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
-        {
+        } else {
             if (rb_asyncify_unwind_buf == NULL) {
-                return (
-                    (
-                        mkxp_sandbox_fiber_entry_point != NULL
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
-                            || mkxp_sandbox_thread != NULL
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
-                    )
-                        ? 2
-                        : 0
-                );
+                return mkxp_sandbox_fiber_entry_point != NULL || mkxp_sandbox_thread != NULL ? 2 : 0;
             }
 
             asyncify_stop_unwind();
@@ -859,7 +814,6 @@ MKXP_SANDBOX_API __attribute__((noinline)) uint8_t mkxp_sandbox_yield(void) {
             }
         }
 
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
         if ((next_thread = mkxp_thread_priorityqueue_peek()) == NULL) {
             all_threads_sleeping = true;
             return 2;
@@ -877,19 +831,14 @@ MKXP_SANDBOX_API __attribute__((noinline)) uint8_t mkxp_sandbox_yield(void) {
             asyncify_start_rewind(&next_thread->nt->async_buf);
         }
         continue;
-#else
-        return 0;
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
     }
 }
 
 /* Call this function every once in a while to schedule the threads.
  * Note that this function requires `mkxp_sandbox_yield()` afterwards; see the comments for `mkxp_sandbox_yield()`. */
 MKXP_SANDBOX_API void mkxp_sandbox_pump_threads(void) {
-#ifdef MKXPZ_RUBY_HAVE_USER_THREADS
     mkxp_thread_schedule(GET_THREAD());
     mkxp_thread_switch();
-#endif /* MKXPZ_RUBY_HAVE_USER_THREADS */
 }
 
 /* WASK SDK versions later than 21 ship a broken version of mprotect() that causes Ruby to crash on startup.
@@ -897,5 +846,3 @@ MKXP_SANDBOX_API void mkxp_sandbox_pump_threads(void) {
 int mkxp_sandbox_mprotect(void *addr, size_t len, int prot) {
     return 0;
 }
-
-#endif /* SANDBOX_RUBY_BINDINGS_H */
