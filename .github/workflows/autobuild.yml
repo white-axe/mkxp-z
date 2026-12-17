@@ -1683,7 +1683,7 @@ jobs:
         name: Set up Android NDK
         uses: nttld/setup-ndk@v1
         with:
-          ndk-version: r27c
+          ndk-version: r29
           add-to-path: false
 
       - name: Checkout repository
