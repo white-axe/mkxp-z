@@ -2586,7 +2586,7 @@ jobs:
         run: |
           git clone https://github.com/libretro/RetroArch ~/retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
           mv build/artifact/mkxp-z_libretro_orbis.a ~/retroarch/libretro_orbis.a
-          make -f Makefile.orbis LIBRETRO=mkxp-z
+          make -C ~/retroarch -f Makefile.orbis LIBRETRO=mkxp-z
           mv ~/retroarch/retroarch_orbis.self build/artifact/mkxp-z_libretro_orbis.self
 
       - name: Upload artifact
@@ -2755,7 +2755,7 @@ jobs:
           fi
           if [ '${{ matrix.type }}' = 'bootstrap' ]
           then
-            patch_file="$(realpath libretro/switch-bootstrap.patch)"
+            patch_file="$(realpath libretro/switch-bootstrap/switch-bootstrap.patch)"
             pushd ~/retroarch
             git apply "$patch_file"
             popd
