@@ -31,6 +31,7 @@ is_devkitppc = core_is_static and host_cpu_family == 'ppc'
 is_devkita64 = core_is_static and host_cpu_family == 'aarch64'
 is_devkitpro = is_devkitarm or is_devkitppc or is_devkita64
 is_orbisdev = core_is_static and host_cpu_family == 'x86_64'
+is_psl1ght = core_is_static and host_cpu_family == 'ppc64'
 
 # Position-independent code is not supported on some platforms where we need to build a static library, e.g. https://github.com/vitasdk/vita-toolchain/issues/264.
 # On the other hand, devkitA64 requires position-independent code to be enabled.
@@ -895,8 +896,32 @@ if is_libretro
         global_dependencies_processed = global_dependencies
     endif
 
+    if false
+    elif host_system == 'android'
+        suffix = 'android'
+    elif is_devkitarm
+        suffix = 'ctr'
+    elif is_emscripten
+        suffix = 'emscripten'
+    elif host_system == 'darwin' and meson.get_compiler('cpp').compute_int('!!TARGET_OS_IOS', prefix: '#include <TargetConditionals.h>', low: 0, high: 1) == 1
+        suffix = 'ios'
+    elif is_devkita64
+        suffix = 'libnx'
+    elif is_orbisdev
+        suffix = 'orbis'
+    elif is_psl1ght
+        suffix = 'psl1ght'
+    elif host_system == 'darwin' and meson.get_compiler('cpp').compute_int('!!TARGET_OS_TV', prefix: '#include <TargetConditionals.h>', low: 0, high: 1) == 1
+        suffix = 'tvos'
+    elif is_vitasdk
+        suffix = 'vita'
+    elif is_devkitppc
+        suffix = 'wiiu'
+    else
+        suffix = ''
+    endif
     libretro = build_target(
-        meson.project_name() + '_libretro',
+        meson.project_name() + '_libretro' + (suffix == '' ? '' : '_' + suffix),
         name_prefix: '',
         sources: global_sources,
         dependencies: global_dependencies_processed,
@@ -910,7 +935,9 @@ if is_libretro
         target_type: core_is_static ? 'static_library' : 'shared_library',
         link_args: global_link_args,
         gnu_symbol_visibility: 'hidden',
-        install: true, # Prevents Meson from creating thin archives; see https://github.com/mesonbuild/meson/issues/9479
+        install: true,
+        install_dir: '.',
+        install_tag: meson.project_name(),
     )
 else
     rpath = meson.get_compiler('cpp').get_linker_id().split('.')[0] == 'ld64' ? '@loader_path' : '$ORIGIN'
@@ -1003,41 +1030,6 @@ else
         install_tag: meson.project_name(),
     )
 
-    global_install_tags = [meson.project_name()]
-    if host_system == 'darwin'
-        global_install_tags += meson.project_name() + '-bundle'
-    endif
-
-    foreach install_tag : global_install_tags
-        install_data(
-            gplv3_features.length() != 0 ? 'assets/LICENSE.mkxp-z-with-https.txt' : 'COPYING',
-            rename: 'LICENSE.txt',
-            install_dir: '.',
-            install_tag: install_tag,
-        )
-
-        install_data(
-            'mkxp.json',
-            install_dir: '.',
-            install_tag: install_tag,
-        )
-
-        install_subdir(
-            'scripts',
-            install_dir: '.',
-            install_tag: install_tag,
-        )
-
-        if ruby.type_name() == 'internal'
-            meson.add_install_script(
-                common.get_variable('install_directory'),
-                ruby_build_dir / 'dist' / 'lib' / 'ruby' / (get_option('mri_version') + '.0'),
-                'stdlib',
-                install_tag: install_tag,
-            )
-        endif
-    endforeach
-
     if host_system == 'darwin'
         if get_option('steamworks_path') != ''
             executable(
@@ -1103,6 +1095,41 @@ else
         )
     endif
 endif
+
+global_install_tags = [meson.project_name()]
+if not is_libretro and host_system == 'darwin'
+    global_install_tags += meson.project_name() + '-bundle'
+endif
+
+foreach install_tag : global_install_tags
+    install_data(
+        gplv3_features.length() != 0 ? 'assets/LICENSE.mkxp-z-with-https.txt' : 'COPYING',
+        rename: 'LICENSE.txt',
+        install_dir: '.',
+        install_tag: install_tag,
+    )
+
+    install_data(
+        'mkxp.json',
+        install_dir: '.',
+        install_tag: install_tag,
+    )
+
+    install_subdir(
+        'scripts',
+        install_dir: '.',
+        install_tag: install_tag,
+    )
+
+    if not is_libretro and ruby.type_name() == 'internal'
+        meson.add_install_script(
+            common.get_variable('install_directory'),
+            ruby_build_dir / 'dist' / 'lib' / 'ruby' / (get_option('mri_version') + '.0'),
+            'stdlib',
+            install_tag: install_tag,
+        )
+    endif
+endforeach
 
 if using_vendored_openal
     summary('ALSA', have_alsa, bool_yn: true)

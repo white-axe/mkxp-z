@@ -20,8 +20,8 @@ extra_flags = [
     '-DWASM_SCAN_STACK_BUFFER_SIZE=24576',
     '-Dmprotect=mkxp_sandbox_mprotect',
 ]
-cflags = subproject('common').get_variable('wasi_cflags') + '-std=gnu99' + extra_flags
-cppflags = subproject('common').get_variable('wasi_cppflags') + '-std=gnu++11' + extra_flags
+cflags = subproject('common').get_variable('wasi_cflags') + subproject('common').get_variable('wasi_logging_flags') + '-std=gnu99' + extra_flags
+cppflags = subproject('common').get_variable('wasi_cppflags') + subproject('common').get_variable('wasi_logging_flags') + '-std=gnu++11' + extra_flags
 
 ldflags = [
     subproject('common').get_variable('wasi_ldflags'),

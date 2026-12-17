@@ -23,6 +23,7 @@ import itertools
 import re
 import sys
 import textwrap
+import typing
 
 module_name = sys.argv[1]
 input_path = sys.argv[2]
@@ -47,7 +48,7 @@ ignored_functions = {
 
 # Extra lines that will be appended to the input file
 extra_functions = [
-    'mkxp_sandbox_pump_threads	sandbox-tags.c	/^void mkxp_sandbox_pump_threads(void);$/;"	p	signature:(void)',
+    'mkxp_sandbox_pump_threads	libretro/sandbox-tags.c	/^void mkxp_sandbox_pump_threads(void);$/;"	p	signature:(void)',
 ]
 
 arg_handlers = {
@@ -199,6 +200,9 @@ def call_type_hash(call_type: [str, list[str]]) -> str:
         hasher.update(arg_type.encode())
     return base64.b32encode(hasher.digest()).decode().rstrip('=').translate(str.maketrans('ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', 'ybndrfg8ejkmcpqxot1uwisza345h769')) # z-base-32
 
+def join_args(args: typing.Iterable[str]) -> str:
+    return ', '.join(args)
+
 def push_funcref(call_type: [str, list[str]]) -> str:
     get_func_type_args = [str(len(call_type[1])), '0' if call_type[0] == 'void' else '1']
     get_func_type_args += [func_type_table[arg] for arg in call_type[1]]
@@ -206,7 +210,7 @@ def push_funcref(call_type: [str, list[str]]) -> str:
         get_func_type_args += [func_type_table[call_type[0]]]
     return textwrap.dedent(f'''\
         _SBINDGEN_SLOT({num_slots}) = wasm_rt_push_funcref(&bind.instance().w2c_T0, wasm_rt_funcref_t {{
-            wasm2c_{module_name}_get_func_type({', '.join(get_func_type_args)}),
+            wasm2c_{module_name}_get_func_type({join_args(get_func_type_args)}),
             (wasm_rt_function_ptr_t)_sbindgen_call_{call_type_hash(call_type)},
             {{nullptr}},
             (void *)a{i},
@@ -357,13 +361,14 @@ consts = []
 for call_type in call_types:
     call_return_type = var_type_table[call_type[0]]
     call_arg_types = [var_type_table[arg_type] for arg_type in call_type[1]]
-    sbindgen_call_args = [f'{call_return_type} (*func)({', '.join(call_arg_types)})']
+    sbindgen_call_args = [f'{call_return_type} (*func)({join_args(call_arg_types)})']
     sbindgen_call_args += [f'{convert_type_to_unsigned(call_arg_type)} a{i}' for i, call_arg_type in enumerate(call_arg_types)]
-    sbindgen_call_declaration = f'static {convert_type_to_unsigned(call_return_type)} _sbindgen_call_{call_type_hash(call_type)}({', '.join(sbindgen_call_args)})'
+    sbindgen_call_declaration = f'static {convert_type_to_unsigned(call_return_type)} _sbindgen_call_{call_type_hash(call_type)}({join_args(sbindgen_call_args)})'
     sbindgen_call_body = ''
     if call_type[0] != 'void':
         sbindgen_call_body += f'return ({convert_type_to_unsigned(call_return_type)})'
-    sbindgen_call_body += f'func({', '.join(f'({call_arg_type})a{i}' for i, call_arg_type in enumerate(call_arg_types))});'
+    func_args = join_args(f'({call_arg_type})a{i}' for i, call_arg_type in enumerate(call_arg_types))
+    sbindgen_call_body += f'func({func_args});'
     call_bindings.append(textwrap.dedent(f'''\
         {sbindgen_call_declaration} {{
             {sbindgen_call_body}
@@ -506,7 +511,8 @@ with open(input_path) as file:
                 num_slots += 1
             elif 'buf_size' in handler: # Buffer argument
                 coroutine_initializer += f'{{\n'
-                coroutine_initializer += f'    wasm_ptr_t p = bind.sandbox_malloc({handler['buf_size'].replace('PREV_ARG', f'a{i - 1}').replace('ARG', f'a{i}')});\n'
+                buf_size = handler['buf_size'].replace('PREV_ARG', f'a{i - 1}').replace('ARG', f'a{i}')
+                coroutine_initializer += f'    wasm_ptr_t p = bind.sandbox_malloc({buf_size});\n'
                 coroutine_initializer += f'    if (p == 0) MKXPZ_THROW(std::bad_alloc());\n'
                 coroutine_initializer += f'    _SBINDGEN_SLOT({num_slots}) = p;\n'
                 coroutine_initializer += f'}}\n'
@@ -585,7 +591,7 @@ with open(input_path) as file:
         coroutine_args = [
             '...' if arg == '...'
                 else get_arg_handler(arg)['formatter'](f'a{i}') if 'formatter' in get_arg_handler(arg)
-                else f'{var_type_table[get_arg_handler(arg)['primitive']]} a{i}' if 'keep' not in get_arg_handler(arg) or not get_arg_handler(arg)['keep']
+                else var_type_table[get_arg_handler(arg)['primitive']] + f' a{i}' if 'keep' not in get_arg_handler(arg) or not get_arg_handler(arg)['keep']
                 else f'{arg} a{i}'
             for i, arg in enumerate(args)
         ]
@@ -609,14 +615,14 @@ with open(input_path) as file:
             else:
                 coroutine_inner_args.append(f'a{i}')
         coroutine_inner = textwrap.dedent(f'''\
-            {'' if ret_handler['primitive'] == 'void' else 'r = '}w2c_{module_name}_{func_name}({', '.join(coroutine_inner_args)});
+            {'' if ret_handler['primitive'] == 'void' else 'r = '}w2c_{module_name}_{func_name}({join_args(coroutine_inner_args)});
             if (w2c_{module_name}_asyncify_get_state(&bind.instance()) != 1) break;
             BOOST_ASIO_CORO_YIELD;
         ''')
         coroutine_inner = coroutine_initializer + coroutine_inner
 
         coroutine_definition = f'{func_name}::{func_name}(struct binding_base &b) : bind(b) {{}}\n'
-        coroutine_definition += f'{coroutine_ret} {func_name}::operator()({', '.join(coroutine_args)}) {{\n'
+        coroutine_definition += f'{coroutine_ret} {func_name}::operator()({join_args(coroutine_args)}) {{\n'
         if ret_handler['primitive'] != 'void':
             coroutine_definition += f'    {coroutine_ret} r = 0;\n'
         coroutine_definition += f'    BOOST_ASIO_CORO_REENTER (this) {{\n'
@@ -643,8 +649,8 @@ with open(input_path) as file:
 
         coroutine_declaration = textwrap.dedent(f'''\
             struct {func_name} : boost::asio::coroutine {{
-                typedef decl_slots<{', '.join(['wasm_ptr_t'] * num_slots)}> slots;
-                {coroutine_ret} operator()({', '.join(declaration_args)});
+                typedef decl_slots<{join_args(['wasm_ptr_t'] * num_slots)}> slots;
+                {coroutine_ret} operator()({join_args(declaration_args)});
                 {func_name}(struct binding_base &b);
                 void end() noexcept;
                 private:
