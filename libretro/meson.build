@@ -133,6 +133,7 @@ sandbox_hash = custom_target(
                 python,
                 files('generate-sandbox-args-hash.py'),
                 '@OUTPUT@',
+                wasi_sdk_version,
                 common.get_variable('wasi_target_flags'),
                 common.get_variable('wasi_cflags'),
                 common.get_variable('wasi_cppflags'),
