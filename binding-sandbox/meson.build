@@ -55,6 +55,7 @@ global_sources += custom_target(
             'sandbox-serial-window.h',
             'sandbox-serial-windowvx.h',
         ),
+        sandbox_bindgen_source,
         sandbox_hash,
     ],
 )
