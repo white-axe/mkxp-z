@@ -32,7 +32,6 @@ global_sources += custom_target(
         python,
         files('hasher.py'),
         '@OUTPUT@',
-        sandbox_hash,
         binding_sandbox_sources,
         files(
             'sandbox-serial-audio.h',
@@ -56,5 +55,6 @@ global_sources += custom_target(
             'sandbox-serial-window.h',
             'sandbox-serial-windowvx.h',
         ),
+        sandbox_hash,
     ],
 )
