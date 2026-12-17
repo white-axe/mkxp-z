@@ -237,7 +237,7 @@ else
 endif
 
 $(MKXPZ_BUILD_DIR)/build.ninja: $(MKXPZ_NATIVE_FILE) $(MKXPZ_CROSS_FILE)
-	CFLAGS= CXXFLAGS= OBJCFLAGS= OBJCXXFLAGS= LDFLAGS= CC= CXX= OBJC= OBJCXX= LD= AR= AS= NM= OBJCOPY= OBJDUMP= RANLIB= STRIP= STRINGS= CLICOLOR_FORCE=1 meson setup $(MKXPZ_BUILD_DIR) --native-file $(MKXPZ_NATIVE_FILE) --cross-file $(MKXPZ_CROSS_FILE) --buildtype release -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox -Demscripten_threaded=false -Db_lto=$(MKXPZ_LTO) -Db_lto_mode=$(MKXPZ_LTO_MODE) -Darm_neon=$(MKXPZ_ARM_NEON)
+	CFLAGS= CXXFLAGS= OBJCFLAGS= OBJCXXFLAGS= LDFLAGS= CC= CXX= OBJC= OBJCXX= LD= AR= AS= NM= OBJCOPY= OBJDUMP= RANLIB= STRIP= STRINGS= meson setup $(MKXPZ_BUILD_DIR) --native-file $(MKXPZ_NATIVE_FILE) --cross-file $(MKXPZ_CROSS_FILE) --buildtype release -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox -Demscripten_threaded=false -Db_lto=$(MKXPZ_LTO) -Db_lto_mode=$(MKXPZ_LTO_MODE) -Darm_neon=$(MKXPZ_ARM_NEON)
 
 $(MKXPZ_NATIVE_FILE):
 	echo "[binaries]" > $(MKXPZ_NATIVE_FILE)
