@@ -138,7 +138,6 @@ sandbox_hash = custom_target(
                 common.get_variable('wasi_cflags'),
                 common.get_variable('wasi_cppflags'),
                 common.get_variable('wasi_ldflags'),
-                common.get_variable('wasm_opt_flags'),
             ],
         ),
     ],
