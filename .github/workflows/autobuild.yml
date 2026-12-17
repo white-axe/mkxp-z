@@ -2185,7 +2185,7 @@ jobs:
       - name: Build frontend
         run: |
           git clone https://github.com/libretro/RetroArch ~/retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
-          mv build/artifact/mkxp-z_libretro_psl1ght.a retroarch/libretro_psl1ght.a
+          mv build/artifact/mkxp-z_libretro_psl1ght.a ~/retroarch/libretro_psl1ght.a
           make -C ~/retroarch -f Makefile.psl1ght LIBRETRO=mkxp-z
           mv ~/retroarch/retroarch_psl1ght.self build/artifact/mkxp-z_libretro_psl1ght.self
 
@@ -2280,7 +2280,7 @@ jobs:
       - name: Build frontend
         run: |
           git clone https://github.com/libretro/RetroArch ~/retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
-          mv build/artifact/mkxp-z_libretro_ctr.a retroarch/libretro_ctr.a
+          mv build/artifact/mkxp-z_libretro_ctr.a ~/retroarch/libretro_ctr.a
           make -C ~/retroarch -f Makefile.ctr LIBRETRO=mkxp-z USE_CTRULIB_2=1
           mv ~/retroarch/retroarch_3ds.cia build/artifact/mkxp-z_libretro.cia
           mv ~/retroarch/retroarch_3ds.3dsx build/artifact/mkxp-z_libretro.3dsx
@@ -2376,7 +2376,7 @@ jobs:
       - name: Build frontend
         run: |
           git clone https://github.com/libretro/RetroArch ~/retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
-          mv build/artifact/mkxp-z_libretro_vita.a retroarch/libretro_vita.a
+          mv build/artifact/mkxp-z_libretro_vita.a ~/retroarch/libretro_vita.a
           CLICOLOR_FORCE=1 -C ~/retroarch make -f Makefile.vita LIBRETRO=mkxp-z
           mv ~/retroarch/retroarch_vita.self build/artifact/mkxp-z_libretro_vita.self
 
@@ -2498,7 +2498,7 @@ jobs:
       - name: Build frontend
         run: |
           git clone https://github.com/libretro/RetroArch ~/retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
-          mv build/artifact/mkxp-z_libretro_wiiu.a retroarch/libretro_wiiu.a
+          mv build/artifact/mkxp-z_libretro_wiiu.a ~/retroarch/libretro_wiiu.a
           make -C ~/retroarch -f Makefile.wiiu LIBRETRO=mkxp-z
           mv ~/retroarch/retroarch_wiiu.rpx build/artifact/mkxp-z_libretro.rpx
 
@@ -2585,7 +2585,7 @@ jobs:
       - name: Build frontend
         run: |
           git clone https://github.com/libretro/RetroArch ~/retroarch --depth 1 -b $(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
-          mv build/artifact/mkxp-z_libretro_orbis.a retroarch/libretro_orbis.a
+          mv build/artifact/mkxp-z_libretro_orbis.a ~/retroarch/libretro_orbis.a
           make -f Makefile.orbis LIBRETRO=mkxp-z
           mv ~/retroarch/retroarch_orbis.self build/artifact/mkxp-z_libretro_orbis.self
 
