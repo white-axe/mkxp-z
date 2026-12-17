@@ -2741,6 +2741,7 @@ jobs:
           '
 
       - name: Build frontend
+        shell: bash
         run: |
           tag_name=$(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
           git clone https://github.com/libretro/RetroArch ~/retroarch --depth 1 -b $tag_name
