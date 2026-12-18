@@ -30,6 +30,8 @@ is_devkitarm = core_is_static and host_cpu_family == 'arm' and not is_vitasdk
 is_devkitppc = core_is_static and host_cpu_family == 'ppc'
 is_devkita64 = core_is_static and host_cpu_family == 'aarch64'
 is_devkitpro = is_devkitarm or is_devkitppc or is_devkita64
+is_libounce = is_devkita64 and compilers['c'].has_symbol('__SWITCH2__')
+is_libnx = is_devkita64 and not is_libounce
 is_orbisdev = core_is_static and host_cpu_family == 'x86_64'
 is_psl1ght = core_is_static and host_cpu_family == 'ppc64'
 
@@ -906,8 +908,10 @@ if is_libretro
         suffix = 'emscripten'
     elif host_system == 'darwin' and meson.get_compiler('cpp').compute_int('!!TARGET_OS_IOS', prefix: '#include <TargetConditionals.h>', low: 0, high: 1) == 1
         suffix = 'ios'
-    elif is_devkita64
+    elif is_libnx
         suffix = 'libnx'
+    elif is_libounce
+        suffix = 'libounce'
     elif is_orbisdev
         suffix = 'orbis'
     elif is_psl1ght

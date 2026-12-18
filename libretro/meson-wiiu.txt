@@ -1,6 +1,6 @@
 [binaries]
-c = ['ccache', '/opt/devkitpro/devkitPPC/bin/powerpc-eabi-gcc']
-cpp = ['ccache', '/opt/devkitpro/devkitPPC/bin/powerpc-eabi-g++']
+c = ['ccache', '/opt/devkitpro/devkitPPC/bin/powerpc-eabi-gcc', '-DESPRESSO', '-D__WIIU__', '-D__WUT__']
+cpp = ['ccache', '/opt/devkitpro/devkitPPC/bin/powerpc-eabi-g++', '-DESPRESSO', '-D__WIIU__', '-D__WUT__']
 ar = '/opt/devkitpro/devkitPPC/bin/powerpc-eabi-ar'
 cmake = 'cmake'
 

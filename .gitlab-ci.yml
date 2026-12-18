@@ -150,6 +150,10 @@ include:
   - project: 'libretro-infrastructure/ci-templates'
     file: '/libnx-static.yml'
 
+  # Nintendo Switch 2
+  - project: 'libretro-infrastructure/ci-templates'
+    file: '/libounce-make.yml'
+
   # tvOS (AppleTV)
   - project: 'libretro-infrastructure/ci-templates'
     file: '/tvos-arm64.yml'
@@ -500,6 +504,20 @@ libretro-build-libnx-aarch64:
     - !reference [.needs-static, needs]
   before_script:
     - !reference [.libretro-libnx-static-retroarch-master, before_script]
+    - !reference [.deps-linux, before_script]
+
+# Nintendo Switch 2
+libretro-build-libounce-aarch64:
+  extends:
+    - .deps-linux
+    - .libretro-libounce-make-aarch64
+    - .needs-static
+    - .core-defs
+  needs:
+    - !reference [.libretro-libounce-make-aarch64, needs]
+    - !reference [.needs-static, needs]
+  before_script:
+    - !reference [.libretro-libounce-make-aarch64, before_script]
     - !reference [.deps-linux, before_script]
 
 # OpenDingux
