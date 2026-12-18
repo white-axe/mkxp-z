@@ -171,8 +171,8 @@ else ifeq ($(platform),libounce)
     MKXPZ_CPU_FAMILY = aarch64
     MKXPZ_CPU = aarch64
     MKXPZ_ENDIAN = little
-    MKXPZ_CC = ['/opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc', '-D__SWITCH__', '-D__SWITCH2__']
-    MKXPZ_CXX = ['/opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++', '-D__SWITCH__', '-D__SWITCH2__']
+    MKXPZ_CC = ['/opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc', '-specs=/opt/devkitpro/libounce/switch_shared.specs', '-D__SWITCH__', '-D__SWITCH2__']
+    MKXPZ_CXX = ['/opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++', '-specs=/opt/devkitpro/libounce/switch_shared.specs', '-D__SWITCH__', '-D__SWITCH2__']
     MKXPZ_AR = /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar
     # The build times out with LTO enabled
     MKXPZ_LTO = false
@@ -224,6 +224,8 @@ else ifeq ($(MKXPZ_SYSTEM),android)
     MKXPZ_EXTENSION = so
 else ifeq ($(MKXPZ_SYSTEM),darwin)
     MKXPZ_EXTENSION = dylib
+else ifeq ($(MKXPZ_SYSTEM),libounce)
+    MKXPZ_EXTENSION = nro
 else
     MKXPZ_EXTENSION = a
 endif

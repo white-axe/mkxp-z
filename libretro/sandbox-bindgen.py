@@ -659,7 +659,7 @@ with open(input_path) as file:
         coroutines.append(coroutine_definition)
         declarations.append(coroutine_declaration)
 
-with open(output_h_path, 'w') as file:
+with open(output_h_path, 'w', newline='\n') as file:
     file.write(header_start)
     for global_name in global_variables:
         file.write(f'        inline VALUE {global_name}() const noexcept {{ return ref<VALUE>(instance().w2c_{global_name}); }}\n')
@@ -671,7 +671,7 @@ with open(output_h_path, 'w') as file:
         file.write(f'#define SANDBOX_{const[0]} ((VALUE){const[1]}U)\n')
     file.write(header_end)
 
-with open(output_cpp_path, 'w') as file:
+with open(output_cpp_path, 'w', newline='\n') as file:
     file.write(prelude)
     for call_binding in call_bindings:
         file.write('\n\n')

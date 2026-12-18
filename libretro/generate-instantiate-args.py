@@ -7,7 +7,7 @@ output_path = sys.argv[3]
 
 pattern = re.compile(r'^ *void * wasm2c_' + module_name.replace('_', '__') + r'_instantiate *\((.*)\);')
 
-with open(input_path, 'r') as input_file, open(output_path, 'w') as output_file:
+with open(input_path, 'r') as input_file, open(output_path, 'w', newline='\n') as output_file:
     for line in input_file:
         match = pattern.search(line)
         if match is None:

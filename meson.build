@@ -35,6 +35,10 @@ is_libnx = is_devkita64 and not is_libounce
 is_orbisdev = core_is_static and host_cpu_family == 'x86_64'
 is_psl1ght = core_is_static and host_cpu_family == 'ppc64'
 
+if is_libounce and not get_option('libounce_static')
+    core_is_static = false
+endif
+
 # Position-independent code is not supported on some platforms where we need to build a static library, e.g. https://github.com/vitasdk/vita-toolchain/issues/264.
 # On the other hand, devkitA64 requires position-independent code to be enabled.
 # So for libretro builds, enable position-independent code for dynamic libretro cores (since position-independent code is required for shared libraries) and for devkitA64, otherwise disable it.
@@ -103,7 +107,7 @@ if is_devkita64
         '-march=armv8-a',
         '-mtune=cortex-a57',
         '-mtp=soft',
-        '-ftls-model=local-exec',
+        core_is_static ? '-ftls-model=local-exec' : '-ftls-model=initial-exec',
     ]
     foreach extra_arg : extra_args
         add_global_arguments(extra_arg, language: 'c')
@@ -925,8 +929,10 @@ if is_libretro
     else
         suffix = ''
     endif
+    libretro_name = meson.project_name() + '_libretro' + (suffix == '' ? '' : '_' + suffix)
+    need_elf2nro = is_devkita64 and not core_is_static
     libretro = build_target(
-        meson.project_name() + '_libretro' + (suffix == '' ? '' : '_' + suffix),
+        libretro_name,
         name_prefix: '',
         sources: global_sources,
         dependencies: global_dependencies_processed,
@@ -940,10 +946,24 @@ if is_libretro
         target_type: core_is_static ? 'static_library' : 'shared_library',
         link_args: global_link_args,
         gnu_symbol_visibility: 'hidden',
-        install: true,
+        install: not need_elf2nro,
         install_dir: '.',
         install_tag: meson.project_name(),
     )
+    if need_elf2nro
+        libretro = custom_target(
+            libretro_name + '.nro',
+            output: libretro_name + '.nro',
+            command: [
+                find_program('elf2nro'),
+                libretro,
+                '@OUTPUT@',
+            ],
+            install: true,
+            install_dir: '.',
+            install_tag: meson.project_name(),
+        )
+    endif
 else
     rpath = meson.get_compiler('cpp').get_linker_id().split('.')[0] == 'ld64' ? '@loader_path' : '$ORIGIN'
 
