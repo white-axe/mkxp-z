@@ -26,6 +26,7 @@ option('sandbox_only', type: 'boolean', value: false, description: 'In libretro 
 option('sandbox_path', type: 'string', value: '', description: 'In libretro builds, if you already built the platform-agnostic part of the build process by using the sandbox_only option, this is the path to the directory that contains the file sandbox.wasm. If this is unset, it will be built from scratch instead.')
 
 option('emscripten_threaded', type: 'boolean', value: true, description: 'Enable multithreading support in libretro Emscripten builds')
+option('libounce_static', type: 'boolean', value: false, description: 'When building a libretro core for Nintendo Switch 2, build a static libretro core instead of a dynamic libretro core')
 
 option('dist_subprojects', type: 'combo', value: 'all', choices: ['all', 'needed', 'none'], description: 'Determines which subprojects should be included in the source tarball created by \'meson dist\'. \'all\' means include the source code from all subprojects, even ones that are not used in the current build configuration. \'needed\' means include only the source code for subprojects needed for the current build configuration (i.e. this will exclude subprojects corresponding to disabled dependencies as well as dependencies that are pulled from the system rather then vendored). \'none\' means do not include any subproject code.')
 

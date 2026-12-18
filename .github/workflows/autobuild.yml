@@ -2783,13 +2783,17 @@ jobs:
 
   build-libretro-switch2:
     needs: build-libretro-sandbox
-    name: LR Nintendo Switch 2 core
+    name: LR Nintendo Switch 2 ${{ matrix.type }}
     runs-on: ubuntu-latest
     container:
       image: reallibretroretroarch/libretro-build-libounce-devkitpro:latest
       options: -u root
-    outputs:
-      artifact-id: ${{ steps.upload-artifact.outputs.artifact-id }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - type: standard
+          - type: bootstrap
     steps:
       - name: Expose Actions environment
         uses: white-axe/expose-actions-environment@v1
@@ -2835,7 +2839,7 @@ jobs:
             cpp = ['ccache', '$HOME/miniforge3/bin/g++']
           EOF
           git config --global --add safe.directory "$(pwd)"
-          meson setup --prefix "$(pwd)/build/artifact" --native-file ~/native.toml --cross-file libretro/meson-switch2.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
+          meson setup --prefix "$(pwd)/build/artifact" --native-file ~/native.toml --cross-file libretro/meson-switch2.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox -Dlibounce_static=${{ matrix.type == 'bootstrap' }} build
 
       - name: Build core
         id: build
@@ -2857,68 +2861,8 @@ jobs:
         run: |
           meson install -C build --no-rebuild --tags mkxp-z
 
-      - id: upload-artifact
-        name: Upload artifact
-        run: |
-          node --input-type=module -e '
-            import {DefaultArtifactClient} from "@actions/artifact";
-            import fg from "fast-glob";
-            process.chdir("build/artifact");
-            const artifact = new DefaultArtifactClient();
-            const {id, size} = await artifact.uploadArtifact(
-              "libretro_libounce.a.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
-              fg.globSync("**"),
-              ".",
-            );
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, `artifact-id=${id}`);
-          '
-
-  build-libretro-switch2-frontend:
-    needs:
-      - build-libretro-sandbox
-      - build-libretro-switch2
-    name: LR Nintendo Switch 2 frontend ${{ matrix.type }}
-    runs-on: ubuntu-latest
-    container:
-      image: reallibretroretroarch/libretro-build-libounce-devkitpro:latest
-      options: -u root
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - type: standard
-          - type: bootstrap
-    steps:
-      - name: Expose Actions environment
-        uses: white-axe/expose-actions-environment@v1
-
-      - name: Install dependencies
-        shell: bash
-        run: |
-          curl --retry 5 -Lo ~/Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
-          bash ~/Miniforge3.sh -b -p ~/miniforge3
-          source ~/miniforge3/etc/profile.d/conda.sh
-          conda install -y ccache cmake git meson
-          conda install -y gcc gxx
-          conda install -y jq
-          conda install -y nodejs=22
-          PATH="$HOME/miniforge3/bin:$PATH" npm install @actions/artifact@4 fast-glob@3
-          echo "$HOME/miniforge3/bin" >> "$GITHUB_PATH"
-
-      - name: Checkout repository
-        uses: taiki-e/checkout-action@v1
-
-      - name: Download core
-        run: |
-          node --input-type=module -e '
-            import {DefaultArtifactClient} from "@actions/artifact";
-            const artifact = new DefaultArtifactClient();
-            await artifact.downloadArtifact(${{ needs.build-libretro-switch2.outputs.artifact-id }}, {
-              path: "build/artifact",
-            });
-          '
-
       - name: Build frontend
+        if: ${{ matrix.type == 'bootstrap' }}
         shell: bash
         run: |
           tag_name=$(curl --retry 5 -Ls https://api.github.com/repos/libretro/RetroArch/releases/latest -H 'Authorization: Bearer ${{ github.token }}' -H 'X-GitHub-Api-Version: 2022-11-28' | jq -r '.tag_name')
@@ -2928,30 +2872,26 @@ jobs:
           fi
           git clone https://github.com/libretro/RetroArch ~/retroarch --depth 1 -b $tag_name
           mv build/artifact/mkxp-z_libretro_libounce.a ~/retroarch/libretro_libounce.a
-          if [ '${{ matrix.type }}' = 'bootstrap' ]
-          then
-            patch_file="$(realpath libretro/switch-bootstrap/switch-bootstrap.patch)"
-            pushd ~/retroarch
-            git apply "$patch_file"
-            popd
-            make -C ~/retroarch -f Makefile.libounce LIBRETRO=mkxp-z
-            mv ~/retroarch/retroarch.elf build/artifact/mkxp-z_libretro_libounce.elf
-            /opt/devkitpro/devkitA64/bin/aarch64-none-elf-strip build/artifact/mkxp-z_libretro_libounce.elf
-          else
-            make -C ~/retroarch -f Makefile.libounce LIBRETRO=mkxp-z
-            mv ~/retroarch/retroarch.nro build/artifact/mkxp-z_libretro_libounce.nro
-          fi
+          patch_file="$(realpath libretro/switch-bootstrap/switch-bootstrap.patch)"
+          pushd ~/retroarch
+          git apply "$patch_file"
+          popd
+          make -C ~/retroarch -f Makefile.libounce LIBRETRO=mkxp-z HAVE_DYNAMIC=0
+          mv ~/retroarch/retroarch.elf build/artifact/mkxp-z_libretro_libounce.elf
+          /opt/devkitpro/devkitA64/bin/aarch64-none-elf-strip build/artifact/mkxp-z_libretro_libounce.elf
 
-      - name: Upload artifact
+      - id: upload-artifact
+        name: Upload artifact
         run: |
           node --input-type=module -e '
             import {DefaultArtifactClient} from "@actions/artifact";
             import fg from "fast-glob";
             process.chdir("build/artifact");
             const artifact = new DefaultArtifactClient();
-            await artifact.uploadArtifact(
-              "mkxp-z_libretro.switch2.${{ matrix.type }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
+            const {id, size} = await artifact.uploadArtifact(
+              "mkxp-z_libretro.switch2.standard.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
               fg.globSync("**"),
               ".",
             );
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `artifact-id=${id}`);
           '
