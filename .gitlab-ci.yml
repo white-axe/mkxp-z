@@ -514,7 +514,6 @@ libretro-build-libounce-aarch64:
     - .needs-static
     - .core-defs
   needs:
-    - !reference [.libretro-libounce-make-aarch64, needs]
     - !reference [.needs-static, needs]
   before_script:
     - !reference [.libretro-libounce-make-aarch64, before_script]

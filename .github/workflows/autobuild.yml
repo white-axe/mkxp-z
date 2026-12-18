@@ -2877,7 +2877,7 @@ jobs:
     needs:
       - build-libretro-sandbox
       - build-libretro-switch2
-    name: LR Nintendo Switch frontend ${{ matrix.type }}
+    name: LR Nintendo Switch 2 frontend ${{ matrix.type }}
     runs-on: ubuntu-latest
     container:
       image: reallibretroretroarch/libretro-build-libounce-devkitpro:latest
