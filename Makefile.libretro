@@ -165,6 +165,17 @@ else ifeq ($(platform),libnx)
     MKXPZ_AR = /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar
     # The build times out with LTO enabled
     MKXPZ_LTO = false
+else ifeq ($(platform),libounce)
+    MKXPZ_SYSTEM = none
+    MKXPZ_SUFFIX = libounce
+    MKXPZ_CPU_FAMILY = aarch64
+    MKXPZ_CPU = aarch64
+    MKXPZ_ENDIAN = little
+    MKXPZ_CC = ['/opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc', '-D__SWITCH__', '-D__SWITCH2__']
+    MKXPZ_CXX = ['/opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++', '-D__SWITCH__', '-D__SWITCH2__']
+    MKXPZ_AR = /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar
+    # The build times out with LTO enabled
+    MKXPZ_LTO = false
 else ifeq ($(platform),gcw0)
     MKXPZ_SYSTEM = linux
     MKXPZ_CPU_FAMILY = mips
