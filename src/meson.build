@@ -1054,7 +1054,7 @@ if not pixman.found()
         endif
     endif
     vmx = 'disabled'
-    if host_machine.cpu_family() in ['ppc', 'ppc64'] and not core_is_static
+    if host_machine.cpu_family() in ['ppc', 'ppc64'] and not is_game_console
         if get_option('ppc_altivec').disabled()
             vmx = 'disabled'
         elif get_option('ppc_altivec').enabled()

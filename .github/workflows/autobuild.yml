@@ -2839,7 +2839,7 @@ jobs:
             cpp = ['ccache', '$HOME/miniforge3/bin/g++']
           EOF
           git config --global --add safe.directory "$(pwd)"
-          meson setup --prefix "$(pwd)/build/artifact" --native-file ~/native.toml --cross-file libretro/meson-switch2.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dsandbox_path=build-sandbox -Dlibounce_static=${{ matrix.type == 'bootstrap' }} build
+          meson setup --prefix "$(pwd)/build/artifact" --native-file ~/native.toml --cross-file libretro/meson-switch2.txt --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_static=${{ matrix.type == 'bootstrap' }} -Dlibretro_save_states=true -Dsandbox_path=build-sandbox build
 
       - name: Build core
         id: build
@@ -2889,7 +2889,7 @@ jobs:
             process.chdir("build/artifact");
             const artifact = new DefaultArtifactClient();
             const {id, size} = await artifact.uploadArtifact(
-              "mkxp-z_libretro.switch2.standard.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
+              "mkxp-z_libretro.switch2.${{ matrix.type }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
               fg.globSync("**"),
               ".",
             );

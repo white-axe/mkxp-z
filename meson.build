@@ -24,25 +24,35 @@ is_clang = ['armclang', 'clang', 'emscripten', 'llvm'].contains(compilers['cpp']
 
 is_libretro = get_option('libretro')
 is_emscripten = host_system == 'emscripten'
-core_is_static = is_libretro and (is_emscripten or host_system == 'none' or host_system == 'bare')
-is_vitasdk = core_is_static and host_cpu_family == 'arm' and compilers['c'].has_header_symbol('sys/config.h', '__vita__')
-is_devkitarm = core_is_static and host_cpu_family == 'arm' and not is_vitasdk
-is_devkitppc = core_is_static and host_cpu_family == 'ppc'
-is_devkita64 = core_is_static and host_cpu_family == 'aarch64'
+is_game_console = host_system in [
+    'bare', # devkitPro uses this as the Meson system name for consoles other than Nintendo 3DS and Nintendo Switch
+    'horizon', # devkitPro uses this as the Meson system name for Nintendo 3DS and Nintendo Switch
+    'none',
+]
+is_vitasdk = is_game_console and host_cpu_family == 'arm' and compilers['c'].has_header_symbol('sys/config.h', '__vita__')
+is_devkitarm = is_game_console and host_cpu_family == 'arm' and not is_vitasdk
+is_devkitppc = is_game_console and host_cpu_family == 'ppc'
+is_devkita64 = is_game_console and host_cpu_family == 'aarch64'
 is_devkitpro = is_devkitarm or is_devkitppc or is_devkita64
 is_libounce = is_devkita64 and compilers['c'].has_header_symbol('sys/config.h', '__SWITCH2__')
 is_libnx = is_devkita64 and not is_libounce
-is_orbisdev = core_is_static and host_cpu_family == 'x86_64'
-is_psl1ght = core_is_static and host_cpu_family == 'ppc64'
+is_orbisdev = is_game_console and host_cpu_family == 'x86_64'
+is_psl1ght = is_game_console and host_cpu_family == 'ppc64'
 
-if is_libounce and not get_option('libounce_static')
-    core_is_static = false
+if get_option('libretro_static')
+    libretro_core_is_static = true
+elif is_emscripten
+    libretro_core_is_static = true
+elif is_libounce
+    libretro_core_is_static = false
+else
+    libretro_core_is_static = is_game_console
 endif
 
 # Position-independent code is not supported on some platforms where we need to build a static library, e.g. https://github.com/vitasdk/vita-toolchain/issues/264.
 # On the other hand, devkitA64 requires position-independent code to be enabled.
 # So for libretro builds, enable position-independent code for dynamic libretro cores (since position-independent code is required for shared libraries) and for devkitA64, otherwise disable it.
-use_pic = is_devkita64 or not core_is_static
+use_pic = is_devkita64 or not libretro_core_is_static
 
 android_api_level = host_system == 'android' ? compilers['c'].get_define('__ANDROID_API__').to_int() : 0
 android_ndk_root = host_system == 'android' ? run_command(compilers['c'], '-print-file-name=sysroot', check: true).stdout().strip() / '..' / '..' / '..' / '..' / '..'  : ''
@@ -107,7 +117,7 @@ if is_devkita64
         '-march=armv8-a',
         '-mtune=cortex-a57',
         '-mtp=soft',
-        core_is_static ? '-ftls-model=local-exec' : '-ftls-model=initial-exec',
+        libretro_core_is_static ? '-ftls-model=local-exec' : '-ftls-model=initial-exec',
     ]
     foreach extra_arg : extra_args
         add_global_arguments(extra_arg, language: 'c')
@@ -162,12 +172,12 @@ if is_libretro
             add_global_arguments(meson.get_compiler('objcpp').first_supported_argument('-fdata-sections'), language: 'objcpp')
         endif
     endif
-    if not core_is_static and meson.get_compiler('cpp').has_link_argument('-Wl,--gc-sections')
+    if not libretro_core_is_static and meson.get_compiler('cpp').has_link_argument('-Wl,--gc-sections')
         global_link_args += '-Wl,--gc-sections'
     endif
 
     # If possible, stop the linker from reexporting the symbols from the static libraries we use (e.g. zlib)
-    if not core_is_static and meson.get_compiler('cpp').has_link_argument('-Wl,--version-script,' + meson.project_source_root() / 'libretro/link.T') # Only works with GNU linker and LLVM linker
+    if not libretro_core_is_static and meson.get_compiler('cpp').has_link_argument('-Wl,--version-script,' + meson.project_source_root() / 'libretro/link.T') # Only works with GNU linker and LLVM linker
         global_link_args += '-Wl,--version-script,' + meson.project_source_root() / 'libretro/link.T'
     endif
 endif
@@ -893,7 +903,7 @@ global_dependencies += declare_dependency(
 )
 
 if is_libretro
-    if core_is_static
+    if libretro_core_is_static
         # We need to do this to force Meson to actually put all of our dependencies' object files into the static libretro core
         global_dependencies_processed = []
         foreach dep : global_dependencies
@@ -930,7 +940,7 @@ if is_libretro
         suffix = ''
     endif
     libretro_name = meson.project_name() + '_libretro' + (suffix == '' ? '' : '_' + suffix)
-    need_elf2nro = is_devkita64 and not core_is_static
+    need_elf2nro = is_devkita64 and not libretro_core_is_static
     libretro = build_target(
         libretro_name,
         name_prefix: '',
@@ -943,7 +953,7 @@ if is_libretro
         objcpp_args: global_args + global_objc_args + global_cpp_args + global_objcpp_args,
         override_options: {'c_std': c_std, 'cpp_std': cpp_std},
         pic: use_pic,
-        target_type: core_is_static ? 'static_library' : 'shared_library',
+        target_type: libretro_core_is_static ? 'static_library' : 'shared_library',
         link_args: global_link_args,
         gnu_symbol_visibility: 'hidden',
         install: not need_elf2nro,
