@@ -2889,7 +2889,7 @@ jobs:
             process.chdir("build/artifact");
             const artifact = new DefaultArtifactClient();
             const {id, size} = await artifact.uploadArtifact(
-              "mkxp-z_libretro.switch2.standard.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
+              "mkxp-z_libretro.switch2.${{ matrix.type }}.${{ github.event_name == 'pull_request' && format('PR{0}', github.event.number) || github.ref_name }}-${{ needs.build-libretro-sandbox.outputs.sha }}",
               fg.globSync("**"),
               ".",
             );
