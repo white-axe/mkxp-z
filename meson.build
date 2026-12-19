@@ -736,7 +736,11 @@ if is_libretro
         sandbox_hash = files(get_option('sandbox_path') / 'sandbox-hash')
         sandbox_tags = files(get_option('sandbox_path') / 'sandbox-tags')
     endif
+endif
 
+if not get_option('sandbox_only')
+
+if is_libretro
     wabt = subproject('wabt').get_variable('wabt')
     wasm2c = subproject('wabt').get_variable('wasm2c')
 
@@ -870,8 +874,6 @@ if is_libretro
         ]
     )
 endif
-
-if not get_option('sandbox_only')
 
 subdir('src')
 subdir(is_libretro ? 'binding-sandbox' : 'binding')
