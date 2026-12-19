@@ -224,7 +224,7 @@ else ifeq ($(MKXPZ_SYSTEM),android)
     MKXPZ_EXTENSION = so
 else ifeq ($(MKXPZ_SYSTEM),darwin)
     MKXPZ_EXTENSION = dylib
-else ifeq ($(MKXPZ_SYSTEM),libounce)
+else ifeq ($(platform),libounce)
     MKXPZ_EXTENSION = nro
 else
     MKXPZ_EXTENSION = a
