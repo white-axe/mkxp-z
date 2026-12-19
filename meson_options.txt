@@ -14,7 +14,6 @@ option('steamshim_debug', type: 'boolean', value: false, description: 'Whether t
 option('gfx_backend', type: 'combo', value: 'auto', choices: ['auto', 'gl', 'gles'], description: 'Graphics rendering API to use by default; it can still be changed at run time by explicitly setting the environment variable SDL_OPENGL_ES_DRIVER to 0 (for OpenGL) or 1 (for OpenGL ES)')
 
 option('libretro', type: 'boolean', value: false, description: 'Build a libretro core instead of an executable')
-option('libretro_stage1_path', type: 'string', value: 'libretro/build/libretro-stage1', description: 'Path to libretro-stage1 for libretro builds')
 option('libretro_save_states', type: 'boolean', value: true, description: 'Enable support for save states in libretro builds')
 option('wasi_sdk_path', type: 'string', value: '', description: 'Path to WASI SDK, required to be specified when building the sandbox in libretro builds')
 option('wasi_target', type: 'combo', description: 'WASI target to build the sandbox against in libretro builds', choices: [
