@@ -4,7 +4,7 @@ endif
 
 # Feel free to bump the WASI SDK version if you need to, just note that this will make save states from before the version bump incompatible with save states from after the version bump.
 # This is why we check the WASI SDK version here: to maintain save state compatibility.
-expected_wasi_sdk_version = '30.0'
+expected_wasi_sdk_version = '35.0+m'
 wasi_sdk_version = import('fs').read(get_option('wasi_sdk_path') / 'VERSION').splitlines()[0].strip()
 if expected_wasi_sdk_version != wasi_sdk_version
     error('WASI SDK version mismatch; expected version \'' + expected_wasi_sdk_version + '\' but got version \'' + wasi_sdk_version + '\'.')

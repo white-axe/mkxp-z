@@ -482,7 +482,7 @@ private:
 #define WASIP1_INTERFACE w2c_wasi__snapshot__preview1
 struct w2c_wasi__snapshot__preview1 : wasi_instance {};
 
-#define WASIP2_VERSION_PATCH 0
+#define WASIP2_VERSION_PATCH 12
 
 #define WASIP2_INTERFACESTRING_CLI_ENVIRONMENT "wasi:cli/environment@0.2." BOOST_STRINGIZE(WASIP2_VERSION_PATCH)
 #define WASIP2_INTERFACE_CLI_ENVIRONMENT BOOST_PP_CAT(w2c_wasi0x3Acli0x2Fenvironment0x4000x2E20x2E, WASIP2_VERSION_PATCH)

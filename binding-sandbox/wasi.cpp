@@ -349,8 +349,21 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, args_sizes_get)(struct WASIP
     return WASIP1_ESUCCESS;
 }
 
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_CLI_ENVIRONMENT, initial0x2Dcwd)(struct WASIP2_INTERFACE_CLI_ENVIRONMENT *wasi, wasm_ptr_t result) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLI_ENVIRONMENT "::initial-cwd()\n");
+
+    wasi->check_bounds(result, 3 * sizeof(wasm_ptr_t));
+
+    wasi->ref<uint8_t>(result) = false;
+}
+
 extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_CLI_EXIT, exit)(struct WASIP2_INTERFACE_CLI_EXIT *wasi, uint32_t rval) {
     LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLI_EXIT "::exit(%d)\n", (int)rval);
+    MKXPZ_FORCED_ASSERT_WITH_MESSAGE(false, "Ruby VM terminated unexpectedly");
+}
+
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_CLI_EXIT, exit0x2Dwith0x2Dcode)(struct WASIP2_INTERFACE_CLI_EXIT *wasi, uint32_t status_code) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLI_EXIT "::exit-with-code(%hhu)\n", (unsigned char)status_code);
     MKXPZ_FORCED_ASSERT_WITH_MESSAGE(false, "Ruby VM terminated unexpectedly");
 }
 
@@ -3259,6 +3272,15 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_prestat_get)(struct WASIP
     }
 
     return WASIP1_EBADF;
+}
+
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, filesystem0x2Derror0x2Dcode)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t err, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::filesystem-error-code(%u)\n", (unsigned int)err);
+
+    wasi->check_bounds(result, 2);
+
+    wasi->ref<uint8_t>(result) = true;
+    wasi->ref<uint8_t>(result + 1) = err;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
