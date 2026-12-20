@@ -40,7 +40,6 @@
 #include <boost/asio/coroutine.hpp>
 #include <mkxp-sandbox.h>
 #include "wasm-types.h"
-#include "mkxp-polyfill.h"
 #include "forced-assert.h"
 
 // LLVM uses a stack alignment of 16 on WebAssembly targets

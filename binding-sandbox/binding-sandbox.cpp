@@ -20,7 +20,6 @@
 */
 
 #include "binding-sandbox.h"
-#include "mkxp-polyfill.h" // std::strtol, std::to_string
 #include <string>
 #include <libretro.h>
 #include <zlib.h>

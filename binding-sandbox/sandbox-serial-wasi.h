@@ -36,6 +36,15 @@ bool wasi_instance::sandbox_serialize(void *&data, mkxp_sandbox::wasm_size_t &ma
     max_size -= 4;
     if (!::sandbox_serialize((uint8_t)prng_buffer_size, data, max_size)) return false;
 
+#if MKXPZ_WASI_VERSION_MAJOR > 0 || MKXPZ_WASI_VERSION_MINOR >= 3
+    if (!::sandbox_serialize(llvm_stack_pointer, data, max_size)) return false;
+    if (!::sandbox_serialize(llvm_tls_base, data, max_size)) return false;
+
+    for (size_t i = 0; i < 2; ++i) {
+        if (!::sandbox_serialize(cabi_thread_local_storage_array[i], data, max_size)) return false;
+    }
+#endif
+
     if (!::sandbox_serialize((uint32_t)fdtable.size(), data, max_size)) return false;
 
     uint32_t num_free_handles = 0;
@@ -104,6 +113,22 @@ bool wasi_instance::sandbox_serialize(void *&data, mkxp_sandbox::wasm_size_t &ma
                     }
                 }
             }
+        } else if (entry.type == wasi_fd_type::CABISTREAM) {
+            if (num_free_handles > 0) {
+                if (!::sandbox_serialize((uint8_t)0, data, max_size)) return false;
+                if (!::sandbox_serialize(num_free_handles, data, max_size)) return false;
+                num_free_handles = 0;
+            }
+            if (!::sandbox_serialize((uint8_t)6, data, max_size)) return false;
+            if (!::sandbox_serialize(entry.cabi_stream()->other, data, max_size)) return false;
+        } else if (entry.type == wasi_fd_type::CABIFUTUREERROR) {
+            if (num_free_handles > 0) {
+                if (!::sandbox_serialize((uint8_t)0, data, max_size)) return false;
+                if (!::sandbox_serialize(num_free_handles, data, max_size)) return false;
+                num_free_handles = 0;
+            }
+            if (!::sandbox_serialize((uint8_t)7, data, max_size)) return false;
+            if (!::sandbox_serialize(entry.cabi_future_error()->status, data, max_size)) return false;
         } else {
             ++num_free_handles;
         }
@@ -133,6 +158,15 @@ bool wasi_instance::sandbox_deserialize(const void *&data, mkxp_sandbox::wasm_si
         prng_buffer_size = size % 5;
     }
 
+#if MKXPZ_WASI_VERSION_MAJOR > 0 || MKXPZ_WASI_VERSION_MINOR >= 3
+    if (!::sandbox_deserialize(llvm_stack_pointer, data, max_size)) return false;
+    if (!::sandbox_deserialize(llvm_tls_base, data, max_size)) return false;
+
+    for (size_t i = 0; i < 2; ++i) {
+        if (!::sandbox_deserialize(cabi_thread_local_storage_array[i], data, max_size)) return false;
+    }
+#endif
+
     uint32_t size;
     if (!::sandbox_deserialize(size, data, max_size)) return false;
 
@@ -147,6 +181,8 @@ bool wasi_instance::sandbox_deserialize(const void *&data, mkxp_sandbox::wasm_si
             case wasi_fd_type::FSFILESTREAM:
                 fdtable[i].file_stream()->root = 0;
                 break;
+            case wasi_fd_type::CABISTREAM:
+                fdtable[i].cabi_stream()->other = 0;
             default:
                 break;
         }
@@ -294,6 +330,22 @@ bool wasi_instance::sandbox_deserialize(const void *&data, mkxp_sandbox::wasm_si
                 }
                 deallocate_file_descriptor(i, false);
                 fdtable[i] = {new ai_stream {deque}, wasi_fd_type::AISTREAM};
+            } else if (type == 6) { // CABISTREAM
+                uint32_t other;
+                if (!::sandbox_deserialize(other, data, max_size)) return false;
+                if (fdtable[i].type == wasi_fd_type::FS || fdtable[i].type == wasi_fd_type::STDIN || fdtable[i].type == wasi_fd_type::STDOUT || fdtable[i].type == wasi_fd_type::STDERR) {
+                    return false;
+                }
+                deallocate_file_descriptor(i, false);
+                fdtable[i] = {new cabi_stream {other}, wasi_fd_type::CABISTREAM};
+            } else if (type == 7) { // CABIFUTUREERROR
+                uint32_t status;
+                if (!::sandbox_deserialize(status, data, max_size)) return false;
+                if (fdtable[i].type == wasi_fd_type::FS || fdtable[i].type == wasi_fd_type::STDIN || fdtable[i].type == wasi_fd_type::STDOUT || fdtable[i].type == wasi_fd_type::STDERR) {
+                    return false;
+                }
+                deallocate_file_descriptor(i, false);
+                fdtable[i] = {new cabi_stream {status}, wasi_fd_type::CABIFUTUREERROR};
             } else {
                 return false;
             }

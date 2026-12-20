@@ -29,6 +29,7 @@
 #include <boost/preprocessor.hpp>
 #include <priority_deque.hpp>
 #include <unordered_set>
+#include <mkxp-sandbox-wasi-target.h>
 #include "filesystem.h"
 #include "wasm-types.h"
 #include "binding-base.h"
@@ -368,6 +369,14 @@ struct ai_stream {
     std::deque<struct ai_stream_entry> entries; // List of remaining addresses.
 };
 
+struct cabi_stream {
+    uint32_t other; // The other end of this stream (i.e. the writable end for the readable end of a stream or vice-versa).
+};
+
+struct cabi_future_error {
+    uint32_t status; // -1 if the future hasn't resolved yet, -2 if the future resolved successfully, or the error code if the future resolved with an error.
+};
+
 enum wasi_fd_type {
     STDIN, // This file descriptor is standard input. The `handle` field is null.
     STDOUT, // This file descriptor is standard output. The `handle` field is null.
@@ -378,6 +387,8 @@ enum wasi_fd_type {
     FSFILE, // This file descriptor is a file handled by PhysFS. The `handle` field is a `struct fs_file *`.
     FSFILESTREAM, // This file descriptor is a file stream backed by a FSFILE. The `handle` field is a `struct fs_file_stream *`.
     AISTREAM, // This file descriptor is an address info stream. The `handle` field is a `struct ai_stream *`.
+    CABISTREAM, // This file descriptor is an unspecialized Canonical ABI readable stream or writable stream. The `handle` field is a `struct cabi_stream *`.
+    CABIFUTUREERROR, // This file descriptor is a future representing an optional error code. The `handle` field is a `struct cabi_future_error *`.
     VACANT, // Indicates this is a vacant file descriptor that doesn't correspond to a file. The `handle` field is null.
 };
 
@@ -392,6 +403,8 @@ struct wasi_file_entry {
     struct fs_file *file_handle() const noexcept;
     struct fs_file_stream *file_stream() const noexcept;
     struct ai_stream *ai_stream() const noexcept;
+    struct cabi_stream *cabi_stream() const noexcept;
+    struct cabi_future_error *cabi_future_error() const noexcept;
 };
 
 struct wasi_instance {
@@ -409,6 +422,13 @@ struct wasi_instance {
     uint64_t prng_state;
     uint8_t prng_buffer[4];
     mkxp_sandbox::wasm_size_t prng_buffer_size;
+
+#if MKXPZ_WASI_VERSION_MAJOR > 0 || MKXPZ_WASI_VERSION_MINOR >= 3
+    mkxp_sandbox::wasm_ptr_t llvm_stack_pointer;
+    mkxp_sandbox::wasm_ptr_t llvm_tls_base;
+
+    mkxp_sandbox::wasm_ptr_t cabi_thread_local_storage_array[2];
+#endif
 
     wasi_instance(std::shared_ptr<struct w2c_mkxp__sandbox> sandbox_instance);
     ~wasi_instance();
@@ -477,6 +497,14 @@ private:
 };
 
 #define WASI_FUNCTION(interface_name, function_name) BOOST_PP_CAT(BOOST_PP_CAT(interface_name, _), function_name)
+
+#define WASM_CABI_INTERFACESTRING "$root"
+#define WASM_CABI_INTERFACE w2c_0x24root
+struct WASM_CABI_INTERFACE : wasi_instance {};
+
+#define WASM_ENV_INTERFACESTRING "env"
+#define WASM_ENV_INTERFACE w2c_env
+struct WASM_ENV_INTERFACE : wasi_instance {};
 
 #define WASIP1_INTERFACESTRING "wasi_snapshot_preview1"
 #define WASIP1_INTERFACE w2c_wasi__snapshot__preview1
@@ -603,5 +631,103 @@ struct WASIP2_INTERFACE_SOCKETS_UDP_CREATE_SOCKET : wasi_instance {};
 #define WASIP2_INTERFACESTRING_SOCKETS_UDP "wasi:sockets/udp@0.2." BOOST_STRINGIZE(WASIP2_VERSION_PATCH)
 #define WASIP2_INTERFACE_SOCKETS_UDP BOOST_PP_CAT(w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E, WASIP2_VERSION_PATCH)
 struct WASIP2_INTERFACE_SOCKETS_UDP : wasi_instance {};
+
+#define WASIP3_VERSION_PATCH 2
+
+#define WASIP3_INTERFACESTRING_CLI_ENVIRONMENT "wasi:cli/environment@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_CLI_ENVIRONMENT BOOST_PP_CAT(w2c_wasi0x3Acli0x2Fenvironment0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_CLI_ENVIRONMENT : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_CLI_EXIT "wasi:cli/exit@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_CLI_EXIT BOOST_PP_CAT(w2c_wasi0x3Acli0x2Fexit0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_CLI_EXIT : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_CLI_STDERR "wasi:cli/stderr@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_CLI_STDERR BOOST_PP_CAT(w2c_wasi0x3Acli0x2Fstderr0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_CLI_STDERR : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_CLI_STDIN "wasi:cli/stdin@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_CLI_STDIN BOOST_PP_CAT(w2c_wasi0x3Acli0x2Fstdin0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_CLI_STDIN : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_CLI_STDOUT "wasi:cli/stdout@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_CLI_STDOUT BOOST_PP_CAT(w2c_wasi0x3Acli0x2Fstdout0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_CLI_STDOUT : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_CLI_TERMINAL_INPUT "wasi:cli/terminal-input@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_CLI_TERMINAL_INPUT BOOST_PP_CAT(w2c_wasi0x3Acli0x2Fterminal0x2Dinput0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_CLI_TERMINAL_INPUT : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_CLI_TERMINAL_OUTPUT "wasi:cli/terminal-output@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_CLI_TERMINAL_OUTPUT BOOST_PP_CAT(w2c_wasi0x3Acli0x2Fterminal0x2Doutput0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_CLI_TERMINAL_OUTPUT : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_CLI_TERMINAL_STDERR "wasi:cli/terminal-stderr@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_CLI_TERMINAL_STDERR BOOST_PP_CAT(w2c_wasi0x3Acli0x2Fterminal0x2Dstderr0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_CLI_TERMINAL_STDERR : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_CLI_TERMINAL_STDIN "wasi:cli/terminal-stdin@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_CLI_TERMINAL_STDIN BOOST_PP_CAT(w2c_wasi0x3Acli0x2Fterminal0x2Dstdin0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_CLI_TERMINAL_STDIN : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_CLI_TERMINAL_STDOUT "wasi:cli/terminal-stdout@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_CLI_TERMINAL_STDOUT BOOST_PP_CAT(w2c_wasi0x3Acli0x2Fterminal0x2Dstdout0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_CLI_TERMINAL_STDOUT : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_CLOCKS_MONOTONIC_CLOCK "wasi:clocks/monotonic-clock@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_CLOCKS_MONOTONIC_CLOCK BOOST_PP_CAT(w2c_wasi0x3Aclocks0x2Fmonotonic0x2Dclock0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_CLOCKS_MONOTONIC_CLOCK : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_CLOCKS_SYSTEM_CLOCK "wasi:clocks/system-clock@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_CLOCKS_SYSTEM_CLOCK BOOST_PP_CAT(w2c_wasi0x3Aclocks0x2Fsystem0x2Dclock0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_CLOCKS_SYSTEM_CLOCK : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_CLOCKS_TIMEZONE "wasi:clocks/timezone@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_CLOCKS_TIMEZONE BOOST_PP_CAT(w2c_wasi0x3Aclocks0x2Ftimezone0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_CLOCKS_TIMEZONE : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_FILESYSTEM_PREOPENS "wasi:filesystem/preopens@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_FILESYSTEM_PREOPENS BOOST_PP_CAT(w2c_wasi0x3Afilesystem0x2Fpreopens0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_FILESYSTEM_PREOPENS : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_FILESYSTEM_TYPES "wasi:filesystem/types@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_FILESYSTEM_TYPES BOOST_PP_CAT(w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_FILESYSTEM_TYPES : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_HTTP_CLIENT "wasi:http/client@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_HTTP_CLIENT BOOST_PP_CAT(w2c_wasi0x3Ahttp0x2Fclient0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_HTTP_CLIENT : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_HTTP_FILTER_HANDLER "wasi:http/filter-handler@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_HTTP_FILTER_HANDLER BOOST_PP_CAT(w2c_wasi0x3Ahttp0x2Ffilter0x2Dhandler0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_HTTP_FILTER_HANDLER : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_HTTP_HANDLER "wasi:http/handler@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_HTTP_HANDLER BOOST_PP_CAT(w2c_wasi0x3Ahttp0x2Fhandler0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_HTTP_HANDLER : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_HTTP_TYPES "wasi:http/types@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_HTTP_TYPES BOOST_PP_CAT(w2c_wasi0x3Ahttp0x2Ftypes0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_HTTP_TYPES : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_RANDOM_INSECURE_SEED "wasi:random/insecure-seed@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_RANDOM_INSECURE_SEED BOOST_PP_CAT(w2c_wasi0x3Arandom0x2Finsecure0x2Dseed0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_RANDOM_INSECURE_SEED : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_RANDOM_INSECURE "wasi:random/insecure@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_RANDOM_INSECURE BOOST_PP_CAT(w2c_wasi0x3Arandom0x2Finsecure0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_RANDOM_INSECURE : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_RANDOM_RANDOM "wasi:random/random@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_RANDOM_RANDOM BOOST_PP_CAT(w2c_wasi0x3Arandom0x2Frandom0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_RANDOM_RANDOM : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_SOCKETS_IP_NAME_LOOKUP "wasi:sockets/ip-name-lookup@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_SOCKETS_IP_NAME_LOOKUP BOOST_PP_CAT(w2c_wasi0x3Asockets0x2Fip0x2Dname0x2Dlookup0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_SOCKETS_IP_NAME_LOOKUP : wasi_instance {};
+
+#define WASIP3_INTERFACESTRING_SOCKETS_TYPES "wasi:sockets/types@0.3." BOOST_STRINGIZE(WASIP3_VERSION_PATCH)
+#define WASIP3_INTERFACE_SOCKETS_TYPES BOOST_PP_CAT(w2c_wasi0x3Asockets0x2Ftypes0x4000x2E30x2E, WASIP3_VERSION_PATCH)
+struct WASIP3_INTERFACE_SOCKETS_TYPES : wasi_instance {};
 
 #endif /* MKXPZ_SANDBOX_WASI_H */
