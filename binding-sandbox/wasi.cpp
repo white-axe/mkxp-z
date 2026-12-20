@@ -29,7 +29,6 @@
 #include <random>
 #include <utility>
 #include <mkxp-sandbox.h>
-#include <mkxp-sandbox-wasi-target.h>
 #include "filesystem.h"
 #include "core.h"
 #include "wasi.h"
@@ -97,6 +96,14 @@ struct fs_file_stream *wasi_file_entry::file_stream() const noexcept {
 
 struct ai_stream *wasi_file_entry::ai_stream() const noexcept {
     return (struct ai_stream *)handle;
+}
+
+struct cabi_stream *wasi_file_entry::cabi_stream() const noexcept {
+    return (struct cabi_stream *)handle;
+}
+
+struct cabi_future_error *wasi_file_entry::cabi_future_error() const noexcept {
+    return (struct cabi_future_error *)handle;
 }
 
 wasi_instance::wasi_instance(std::shared_ptr<struct w2c_mkxp__sandbox> sandbox_instance) : sandbox_instance(sandbox_instance), prng_buffer_size(0) {
@@ -197,6 +204,16 @@ void wasi_instance::deallocate_file_descriptor(uint32_t fd, bool add_to_vacant_f
             case wasi_fd_type::AISTREAM:
                 delete fdtable[fd].ai_stream();
                 break;
+            case wasi_fd_type::CABISTREAM:
+                // Disconnect the other stream that this one is connected to, if any
+                if (fdtable[fd].cabi_stream()->other < fdtable.size() && fdtable[fdtable[fd].cabi_stream()->other].type == wasi_fd_type::CABISTREAM) {
+                    fdtable[fdtable[fd].cabi_stream()->other].cabi_stream()->other = 0;
+                }
+                delete fdtable[fd].cabi_stream();
+                break;
+            case wasi_fd_type::CABIFUTUREERROR:
+                delete fdtable[fd].cabi_future_error();
+                break;
             default:
                 break;
         }
@@ -247,6 +264,118 @@ wasm_ptr_t wasi_instance::cabi_alloc_impl(wasm_size_t alignment, wasm_size_t siz
     check_bounds(ptr, size);
     return ptr;
 }
+
+////////////////////////////////////////////////////////////////////////////////
+// LLVM builtins
+////////////////////////////////////////////////////////////////////////////////
+
+#if MKXPZ_WASI_VERSION_MAJOR > 0 || MKXPZ_WASI_VERSION_MINOR >= 3
+
+extern "C" wasm_ptr_t WASI_FUNCTION(WASM_ENV_INTERFACE, 0x5F_wasm_get_stack_pointer)(struct WASM_ENV_INTERFACE *wasi) {
+    //LOG_PRINT(RETRO_LOG_DEBUG, WASM_ENV_INTERFACESTRING "::__wasm_get_stack_pointer()\n");
+    return wasi->llvm_stack_pointer;
+}
+
+extern "C" void WASI_FUNCTION(WASM_ENV_INTERFACE, 0x5F_wasm_set_stack_pointer)(struct WASM_ENV_INTERFACE *wasi, wasm_ptr_t stack_pointer) {
+    //LOG_PRINTF(RETRO_LOG_DEBUG, WASM_ENV_INTERFACESTRING "::__wasm_set_stack_pointer(0x%08llx)\n", (unsigned long long)stack_pointer);
+    wasi->llvm_stack_pointer = stack_pointer;
+}
+
+extern "C" wasm_ptr_t WASI_FUNCTION(WASM_ENV_INTERFACE, 0x5F_wasm_get_tls_base)(struct WASM_ENV_INTERFACE *wasi) {
+    //LOG_PRINT(RETRO_LOG_DEBUG, WASM_ENV_INTERFACESTRING "::__wasm_get_tls_base()\n");
+    return wasi->llvm_tls_base;
+}
+
+extern "C" void WASI_FUNCTION(WASM_ENV_INTERFACE, 0x5F_wasm_set_tls_base)(struct WASM_ENV_INTERFACE *wasi, wasm_ptr_t tls_base) {
+    //LOG_PRINTF(RETRO_LOG_DEBUG, WASM_ENV_INTERFACESTRING "::__wasm_set_tls_base(0x%08llx)\n", (unsigned long long)tls_base);
+    wasi->llvm_tls_base = tls_base;
+}
+
+#endif // MKXPZ_WASI_VERSION_MAJOR > 0 || MKXPZ_WASI_VERSION_MINOR >= 3
+
+////////////////////////////////////////////////////////////////////////////////
+// Canonical ABI
+////////////////////////////////////////////////////////////////////////////////
+
+#if MKXPZ_WASI_VERSION_MAJOR > 0 || MKXPZ_WASI_VERSION_MINOR >= 3
+
+extern "C" wasm_ptr_t WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bcontext0x2Dget0x2D00x5D)(struct WASM_CABI_INTERFACE *wasi) {
+    //LOG_PRINT(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[context-get-0]()\n");
+    return wasi->cabi_thread_local_storage_array[0];
+}
+
+extern "C" wasm_ptr_t WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bcontext0x2Dget0x2D10x5D)(struct WASM_CABI_INTERFACE *wasi) {
+    //LOG_PRINT(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[context-get-1]()\n");
+    return wasi->cabi_thread_local_storage_array[1];
+}
+
+extern "C" void WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bcontext0x2Dset0x2D00x5D)(struct WASM_CABI_INTERFACE *wasi, wasm_ptr_t value) {
+    //LOG_PRINTF(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[context-set-0](%u)\n", (unsigned int)value);
+    wasi->cabi_thread_local_storage_array[0] = value;
+}
+
+extern "C" void WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bcontext0x2Dset0x2D10x5D)(struct WASM_CABI_INTERFACE *wasi, wasm_ptr_t value) {
+    //LOG_PRINTF(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[context-set-1](%u)\n", (unsigned int)value);
+    wasi->cabi_thread_local_storage_array[1] = value;
+}
+
+extern "C" wasm_resource_t WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bthread0x2Dindex0x5D)(struct WASM_CABI_INTERFACE *wasi) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[thread-index]()\n");
+    return 0;
+}
+
+extern "C" void WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bthread0x2Dresume0x2Dlater0x5D)(struct WASM_CABI_INTERFACE *wasi, wasm_resource_t t) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[thread-resume-later](%u)\n", (unsigned int)t);
+}
+
+extern "C" uint32_t WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bthread0x2Dsuspend0x5D)(struct WASM_CABI_INTERFACE *wasi) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[thread-suspend]()\n");
+    return 0;
+}
+
+extern "C" uint32_t WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bthread0x2Dyield0x5D)(struct WASM_CABI_INTERFACE *wasi) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[thread-yield]()\n");
+    return 0;
+}
+
+extern "C" uint32_t WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bthread0x2Dyield0x2Dthen0x2Dresume0x5D)(struct WASM_CABI_INTERFACE *wasi, wasm_resource_t t) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[thread-yield-then-resume](%u)\n", (unsigned int)t);
+    return 0;
+}
+
+extern "C" wasm_resource_t WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bwaitable0x2Dset0x2Dnew0x5D)(struct WASM_CABI_INTERFACE *wasi) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[waitable-set-new]()\n");
+    return 0;
+}
+
+extern "C" wasm_resource_t WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bwaitable0x2Dset0x2Dwait0x5D)(struct WASM_CABI_INTERFACE *wasi, wasm_resource_t s, uint32_t payload_addr) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[waitable-set-wait](%u, %u)\n", (unsigned int)s, (unsigned int)payload_addr);
+    return 0;
+}
+
+extern "C" wasm_resource_t WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bwaitable0x2Dset0x2Dpoll0x5D)(struct WASM_CABI_INTERFACE *wasi, wasm_resource_t s, uint32_t payload_addr) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[waitable-set-poll](%u, %u)\n", (unsigned int)s, (unsigned int)payload_addr);
+    return 0;
+}
+
+extern "C" void WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bwaitable0x2Dset0x2Ddrop0x5D)(struct WASM_CABI_INTERFACE *wasi, wasm_resource_t s) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[waitable-set-drop](%u)\n", (unsigned int)s);
+}
+
+extern "C" void WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bwaitable0x2Djoin0x5D)(struct WASM_CABI_INTERFACE *wasi, wasm_resource_t w, wasm_resource_t maybe_set) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[waitable-join](%u, %u)\n", (unsigned int)w, (unsigned int)maybe_set);
+}
+
+extern "C" uint32_t WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bsubtask0x2Dcancel0x5D)(struct WASM_CABI_INTERFACE *wasi, wasm_resource_t subtask) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[subtask-cancel](%u)\n", (unsigned int)subtask);
+    return 0;
+}
+
+extern "C" void WASI_FUNCTION(WASM_CABI_INTERFACE, 0x5Bsubtask0x2Ddrop0x5D)(struct WASM_CABI_INTERFACE *wasi, wasm_resource_t subtask) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASM_CABI_INTERFACESTRING "::[subtask-drop](%u)\n", (unsigned int)subtask);
+}
+
+#endif // MKXPZ_WASI_VERSION_MAJOR > 0 || MKXPZ_WASI_VERSION_MINOR >= 3
 
 ////////////////////////////////////////////////////////////////////////////////
 // wasi:cli
@@ -580,6 +709,8 @@ template <bool is_write_stream, bool seek_to_end> static void open_stream_impl(s
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 4) = WASI_FILESYSTEM_ERROR_INVALID;
             return;
@@ -663,6 +794,8 @@ static void flush_impl(const struct wasi_instance *wasi, uint32_t fd, wasm_ptr_t
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_INVALID;
             return;
@@ -702,6 +835,8 @@ static uint32_t flush_impl1(const struct wasi_instance *wasi, uint32_t fd) noexc
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_EINVAL;
 
         case wasi_fd_type::STDIN:
@@ -750,6 +885,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_INVALID;
             return;
@@ -786,6 +923,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_fdstat_get)(struct WASIP1
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_EINVAL;
 
         case wasi_fd_type::STDIN:
@@ -830,6 +969,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_fdstat_set_flags)(struct 
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_ESUCCESS;
     }
 
@@ -860,6 +1001,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_INVALID;
             return;
@@ -897,6 +1040,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_filestat_set_size)(struct
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_ENOTSUP;
     }
 
@@ -930,6 +1075,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + sizeof(wasm_ptr_t)) = WASI_FILESYSTEM_ERROR_INVALID;
             return;
@@ -993,6 +1140,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_pread)(struct WASIP1_INTE
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_EINVAL;
 
         case wasi_fd_type::FSFILE:
@@ -1058,6 +1207,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 8) = WASI_FILESYSTEM_ERROR_INVALID;
             return;
@@ -1167,6 +1318,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_pwrite)(struct WASIP1_INT
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_EINVAL;
 
         case wasi_fd_type::FSFILE:
@@ -1231,6 +1384,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 4) = WASI_FILESYSTEM_ERROR_INVALID;
             return;
@@ -1305,6 +1460,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_readdir)(struct WASIP1_IN
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_EINVAL;
 
         case wasi_fd_type::FS:
@@ -1418,6 +1575,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_NOT_DIRECTORY;
             return;
@@ -1471,6 +1630,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_create_directory)(struc
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_ENOTDIR;
 
         case wasi_fd_type::FS:
@@ -1515,6 +1676,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 8) = WASI_FILESYSTEM_ERROR_INVALID;
             return;
@@ -1617,6 +1780,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_filestat_get)(struct WASI
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_EINVAL;
 
         case wasi_fd_type::STDIN:
@@ -1702,6 +1867,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 8) = WASI_FILESYSTEM_ERROR_NOT_DIRECTORY;
             return;
@@ -1768,6 +1935,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_filestat_get)(struct WA
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_ENOTDIR;
 
         case wasi_fd_type::FS:
@@ -1824,6 +1993,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_NOT_DIRECTORY;
             return;
@@ -1858,6 +2029,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_filestat_set_times)(str
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_ENOTDIR;
 
         case wasi_fd_type::FS:
@@ -1900,6 +2073,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_NOT_DIRECTORY;
             return;
@@ -2008,6 +2183,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 4) = WASI_FILESYSTEM_ERROR_NOT_DIRECTORY;
             return;
@@ -2113,6 +2290,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_open)(struct WASIP1_INT
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_ENOTDIR;
 
         case wasi_fd_type::FS:
@@ -2203,6 +2382,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + sizeof(wasm_ptr_t)) = WASI_FILESYSTEM_ERROR_NOT_DIRECTORY;
             return;
@@ -2247,6 +2428,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_readlink)(struct WASIP1
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_ENOTDIR;
 
         case wasi_fd_type::FS:
@@ -2288,6 +2471,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_NOT_DIRECTORY;
             return;
@@ -2378,6 +2563,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_remove_directory)(struc
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_ENOTDIR;
 
         case wasi_fd_type::FS:
@@ -2453,6 +2640,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_NOT_DIRECTORY;
             return;
@@ -2566,6 +2755,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_rename)(struct WASIP1_I
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_ENOTDIR;
 
         case wasi_fd_type::FS:
@@ -2664,6 +2855,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_NOT_DIRECTORY;
             return;
@@ -2699,6 +2892,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_symlink)(struct WASIP1_
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_ENOTDIR;
 
         case wasi_fd_type::FS:
@@ -2734,6 +2929,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_NOT_DIRECTORY;
             return;
@@ -2818,6 +3015,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_unlink_file)(struct WAS
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_ENOTDIR;
 
         case wasi_fd_type::FS:
@@ -2895,6 +3094,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 8) = WASI_FILESYSTEM_ERROR_INVALID;
             return;
@@ -2946,6 +3147,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 8) = WASI_FILESYSTEM_ERROR_NOT_DIRECTORY;
             return;
@@ -2984,6 +3187,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bresource0x2
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return;
 
         case wasi_fd_type::FSDIR:
@@ -3011,6 +3216,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_close)(struct WASIP1_INTE
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_EINVAL;
 
         case wasi_fd_type::FSDIR:
@@ -3040,6 +3247,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_renumber)(struct WASIP1_I
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_EINVAL;
 
         case wasi_fd_type::FSDIR:
@@ -3066,6 +3275,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_renumber)(struct WASIP1_I
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_EINVAL;
 
         case wasi_fd_type::FSDIR:
@@ -3120,6 +3331,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Dd
         case wasi_fd_type::FSDIR:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + sizeof(wasm_ptr_t)) = WASI_FILESYSTEM_ERROR_INVALID;
             return;
@@ -3162,6 +3375,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bresource0x2
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return;
 
         case wasi_fd_type::FSDIRSTREAM:
@@ -3236,6 +3451,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_prestat_dir_name)(struct 
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_EINVAL;
     }
 
@@ -3268,6 +3485,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_prestat_get)(struct WASIP
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_EINVAL;
     }
 
@@ -3310,6 +3529,8 @@ static void stream_read_impl(struct wasi_instance *wasi, uint32_t fd, uint64_t l
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + sizeof(wasm_ptr_t)) = WASI_STREAMS_ERROR_CLOSED;
             return;
@@ -3407,6 +3628,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_read)(struct WASIP1_INTER
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_EINVAL;
 
         case wasi_fd_type::FSFILE:
@@ -3465,6 +3688,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_seek)(struct WASIP1_INTER
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_EINVAL;
 
         case wasi_fd_type::STDIN:
@@ -3518,6 +3743,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_tell)(struct WASIP1_INTER
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_EINVAL;
 
         case wasi_fd_type::STDIN:
@@ -3555,6 +3782,8 @@ static void close_stream_impl(struct wasi_instance *wasi, uint32_t fd) {
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return;
 
         case wasi_fd_type::FSFILESTREAM:
@@ -3587,6 +3816,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_IO_STREAMS, 0x5Bmethod0x5Doutput0
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 8) = WASI_STREAMS_ERROR_CLOSED;
             return;
@@ -3642,6 +3873,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_IO_STREAMS, 0x5Bmethod0x5Doutput0
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 4) = WASI_STREAMS_ERROR_CLOSED;
             return;
@@ -3804,6 +4037,8 @@ extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_write)(struct WASIP1_INTE
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return WASIP1_EINVAL;
 
         case wasi_fd_type::FSFILE:
@@ -3864,6 +4099,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_IO_STREAMS, 0x5Bmethod0x5Doutput0
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::AISTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 4) = WASI_STREAMS_ERROR_CLOSED;
             return;
@@ -4052,6 +4289,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_IP_NAME_LOOKUP, 0x5Bmetho
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             wasi->ref<uint8_t>(result) = true;
             wasi->ref<uint8_t>(result + 2) = WASI_NETWORK_ERROR_INVALID_ARGUMENT;
             return;
@@ -4104,6 +4343,8 @@ extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_IP_NAME_LOOKUP, 0x5Bresou
         case wasi_fd_type::FSFILE:
         case wasi_fd_type::FSDIRSTREAM:
         case wasi_fd_type::FSFILESTREAM:
+        case wasi_fd_type::CABISTREAM:
+        case wasi_fd_type::CABIFUTUREERROR:
             return;
 
         case wasi_fd_type::AISTREAM:
