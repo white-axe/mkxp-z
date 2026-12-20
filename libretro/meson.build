@@ -30,6 +30,9 @@ if wasi_target.endswith('-wasip1') or wasi_target.endswith('-wasip1-threads')
 elif wasi_target.endswith('-wasip2')
     wasi_version_major = 0
     wasi_version_minor = 2
+elif wasi_target.endswith('-wasip3')
+    wasi_version_major = 0
+    wasi_version_minor = 3
 else
     error('Unsupported WASI target "' + wasi_target + '".')
 endif
