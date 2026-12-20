@@ -252,8 +252,8 @@ wasm_ptr_t wasi_instance::cabi_alloc_impl(wasm_size_t alignment, wasm_size_t siz
 // wasi:cli
 ////////////////////////////////////////////////////////////////////////////////
 
-extern "C" void w2c_wasi0x3Acli0x2Fenvironment0x4000x2E20x2E0_get0x2Denvironment(struct w2c_wasi0x3Acli0x2Fenvironment0x4000x2E20x2E0 *wasi, wasm_ptr_t result) {
-    LOG_PRINT(RETRO_LOG_DEBUG, "wasi:cli/environment@0.2.0::get-environment()\n");
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_CLI_ENVIRONMENT, get0x2Denvironment)(struct WASIP2_INTERFACE_CLI_ENVIRONMENT *wasi, wasm_ptr_t result) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLI_ENVIRONMENT "::get-environment()\n");
 
     wasi->check_bounds(result, 2 * sizeof(wasm_ptr_t));
 
@@ -281,8 +281,8 @@ extern "C" void w2c_wasi0x3Acli0x2Fenvironment0x4000x2E20x2E0_get0x2Denvironment
     }
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_environ_get(struct w2c_wasi__snapshot__preview1 *wasi, wasm_ptr_t env, wasm_ptr_t env_buf) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::environ_get(0x%08llx, 0x%08llx)\n", (unsigned long long)env, (unsigned long long)env_buf);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, environ_get)(struct WASIP1_INTERFACE *wasi, wasm_ptr_t env, wasm_ptr_t env_buf) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::environ_get(0x%08llx, 0x%08llx)\n", (unsigned long long)env, (unsigned long long)env_buf);
 
     wasi->check_bounds(env, wasi_env_size * sizeof(wasm_ptr_t));
 
@@ -308,8 +308,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_environ_get(struct w2c_wasi__sn
     return WASIP1_ESUCCESS;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_environ_sizes_get(struct w2c_wasi__snapshot__preview1 *wasi, wasm_ptr_t env_size, wasm_ptr_t env_buf_size) {
-    LOG_PRINT(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::environ_sizes_get()\n");
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, environ_sizes_get)(struct WASIP1_INTERFACE *wasi, wasm_ptr_t env_size, wasm_ptr_t env_buf_size) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::environ_sizes_get()\n");
 
     wasi->check_bounds(env_size, 4);
     wasi->check_bounds(env_buf_size, 4);
@@ -324,8 +324,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_environ_sizes_get(struct w2c_wa
     return WASIP1_ESUCCESS;
 }
 
-extern "C" void w2c_wasi0x3Acli0x2Fenvironment0x4000x2E20x2E0_get0x2Darguments(struct w2c_wasi0x3Acli0x2Fenvironment0x4000x2E20x2E0 *wasi, wasm_ptr_t result) {
-    LOG_PRINT(RETRO_LOG_DEBUG, "wasi:cli/environment@0.2.0::get-arguments()\n");
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_CLI_ENVIRONMENT, get0x2Darguments)(struct WASIP2_INTERFACE_CLI_ENVIRONMENT *wasi, wasm_ptr_t result) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLI_ENVIRONMENT "::get-arguments()\n");
 
     wasi->check_bounds(result, 2 * sizeof(wasm_ptr_t));
 
@@ -333,13 +333,13 @@ extern "C" void w2c_wasi0x3Acli0x2Fenvironment0x4000x2E20x2E0_get0x2Darguments(s
     wasi->ref<wasm_size_t>(result + sizeof(wasm_ptr_t)) = 0;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_args_get(struct w2c_wasi__snapshot__preview1 *wasi, wasm_ptr_t argv, wasm_ptr_t argv_buf) {
-    LOG_PRINT(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::args_get()\n");
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, args_get)(struct WASIP1_INTERFACE *wasi, wasm_ptr_t argv, wasm_ptr_t argv_buf) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::args_get()\n");
     return WASIP1_ESUCCESS;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_args_sizes_get(struct w2c_wasi__snapshot__preview1 *wasi, wasm_ptr_t argc, wasm_ptr_t argv_buf_size) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::args_sizes_get(0x%08llx, 0x%08llx)\n", (unsigned long long)argc, (unsigned long long)argv_buf_size);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, args_sizes_get)(struct WASIP1_INTERFACE *wasi, wasm_ptr_t argc, wasm_ptr_t argv_buf_size) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::args_sizes_get(0x%08llx, 0x%08llx)\n", (unsigned long long)argc, (unsigned long long)argv_buf_size);
 
     wasi->check_bounds(argc, 4);
     wasi->check_bounds(argv_buf_size, 4);
@@ -349,44 +349,44 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_args_sizes_get(struct w2c_wasi_
     return WASIP1_ESUCCESS;
 }
 
-extern "C" void w2c_wasi0x3Acli0x2Fexit0x4000x2E20x2E0_exit(struct w2c_wasi0x3Acli0x2Fexit0x4000x2E20x2E0 *wasi, uint32_t rval) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:cli/exit@0.2.0::exit(%d)\n", (int)rval);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_CLI_EXIT, exit)(struct WASIP2_INTERFACE_CLI_EXIT *wasi, uint32_t rval) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLI_EXIT "::exit(%d)\n", (int)rval);
     MKXPZ_FORCED_ASSERT_WITH_MESSAGE(false, "Ruby VM terminated unexpectedly");
 }
 
-extern "C" void w2c_wasi__snapshot__preview1_proc_exit(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t rval) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::proc_exit(%d)\n", (int)rval);
+extern "C" void WASI_FUNCTION(WASIP1_INTERFACE, proc_exit)(struct WASIP1_INTERFACE *wasi, uint32_t rval) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::proc_exit(%d)\n", (int)rval);
     MKXPZ_FORCED_ASSERT_WITH_MESSAGE(false, "Ruby VM terminated unexpectedly");
 }
 
-extern "C" wasm_resource_t w2c_wasi0x3Acli0x2Fstdin0x4000x2E20x2E0_get0x2Dstdin(struct w2c_wasi0x3Acli0x2Fstdin0x4000x2E20x2E0 *wasi) {
-    LOG_PRINT(RETRO_LOG_DEBUG, "wasi:cli/stdin@0.2.0::get-stdin()\n");
+extern "C" wasm_resource_t WASI_FUNCTION(WASIP2_INTERFACE_CLI_STDIN, get0x2Dstdin)(struct WASIP2_INTERFACE_CLI_STDIN *wasi) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLI_STDIN "::get-stdin()\n");
     LOG_PRINT(RETRO_LOG_DEBUG, "WASI resource created: output-stream(1) -> standard input stream\n");
     return 1;
 }
 
-extern "C" wasm_resource_t w2c_wasi0x3Acli0x2Fstdout0x4000x2E20x2E0_get0x2Dstdout(struct w2c_wasi0x3Acli0x2Fstdout0x4000x2E20x2E0 *wasi) {
-    LOG_PRINT(RETRO_LOG_DEBUG, "wasi:cli/stdout@0.2.0::get-stdout()\n");
+extern "C" wasm_resource_t WASI_FUNCTION(WASIP2_INTERFACE_CLI_STDOUT, get0x2Dstdout)(struct WASIP2_INTERFACE_CLI_STDOUT *wasi) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLI_STDOUT "::get-stdout()\n");
     LOG_PRINT(RETRO_LOG_DEBUG, "WASI resource created: output-stream(2) -> standard output stream\n");
     return 2;
 }
 
-extern "C" wasm_resource_t w2c_wasi0x3Acli0x2Fstderr0x4000x2E20x2E0_get0x2Dstderr(struct w2c_wasi0x3Acli0x2Fstderr0x4000x2E20x2E0 *wasi) {
-    LOG_PRINT(RETRO_LOG_DEBUG, "wasi:cli/stderr@0.2.0::get-stderr()\n");
+extern "C" wasm_resource_t WASI_FUNCTION(WASIP2_INTERFACE_CLI_STDERR, get0x2Dstderr)(struct WASIP2_INTERFACE_CLI_STDERR *wasi) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLI_STDERR "::get-stderr()\n");
     LOG_PRINT(RETRO_LOG_DEBUG, "WASI resource created: output-stream(3) -> standard error stream\n");
     return 3;
 }
 
-extern "C" void w2c_wasi0x3Acli0x2Fterminal0x2Dstdin0x4000x2E20x2E0_get0x2Dterminal0x2Dstdin(struct w2c_wasi0x3Acli0x2Fterminal0x2Dstdin0x4000x2E20x2E0 *wasi, wasm_ptr_t result) {
-    LOG_PRINT(RETRO_LOG_DEBUG, "wasi:cli/terminal-stdin@0.2.0::get-terminal-stdin()\n");
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_CLI_TERMINAL_STDIN, get0x2Dterminal0x2Dstdin)(struct WASIP2_INTERFACE_CLI_TERMINAL_STDIN *wasi, wasm_ptr_t result) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLI_TERMINAL_STDIN "::get-terminal-stdin()\n");
 
     wasi->check_bounds(result, 8);
 
     wasi->ref<uint8_t>(result) = false;
 }
 
-extern "C" void w2c_wasi0x3Acli0x2Fterminal0x2Dstdout0x4000x2E20x2E0_get0x2Dterminal0x2Dstdout(struct w2c_wasi0x3Acli0x2Fterminal0x2Dstdout0x4000x2E20x2E0 *wasi, wasm_ptr_t result) {
-    LOG_PRINT(RETRO_LOG_DEBUG, "wasi:cli/terminal-stdout@0.2.0::get-terminal-stdout()\n");
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_CLI_TERMINAL_STDOUT, get0x2Dterminal0x2Dstdout)(struct WASIP2_INTERFACE_CLI_TERMINAL_STDOUT *wasi, wasm_ptr_t result) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLI_TERMINAL_STDOUT "::get-terminal-stdout()\n");
 
     wasi->check_bounds(result, 8);
 
@@ -395,8 +395,8 @@ extern "C" void w2c_wasi0x3Acli0x2Fterminal0x2Dstdout0x4000x2E20x2E0_get0x2Dterm
     wasi->ref<wasm_resource_t>(result + 4) = 2;
 }
 
-extern "C" void w2c_wasi0x3Acli0x2Fterminal0x2Dstderr0x4000x2E20x2E0_get0x2Dterminal0x2Dstderr(struct w2c_wasi0x3Acli0x2Fterminal0x2Dstderr0x4000x2E20x2E0 *wasi, wasm_ptr_t result) {
-    LOG_PRINT(RETRO_LOG_DEBUG, "wasi:cli/terminal-stderr@0.2.0::get-terminal-stderr()\n");
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_CLI_TERMINAL_STDERR, get0x2Dterminal0x2Dstderr)(struct WASIP2_INTERFACE_CLI_TERMINAL_STDERR *wasi, wasm_ptr_t result) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLI_TERMINAL_STDERR "::get-terminal-stderr()\n");
 
     wasi->check_bounds(result, 8);
 
@@ -405,20 +405,20 @@ extern "C" void w2c_wasi0x3Acli0x2Fterminal0x2Dstderr0x4000x2E20x2E0_get0x2Dterm
     wasi->ref<wasm_resource_t>(result + 4) = 3;
 }
 
-extern "C" void w2c_wasi0x3Acli0x2Fterminal0x2Dinput0x4000x2E20x2E0_0x5Bresource0x2Ddrop0x5Dterminal0x2Dinput(struct w2c_wasi0x3Acli0x2Fterminal0x2Dinput0x4000x2E20x2E0 *wasi, wasm_resource_t self) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:cli/terminal-input@0.2.0::[resource-drop]terminal-input(%u)\n", (unsigned int)self);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_CLI_TERMINAL_INPUT, 0x5Bresource0x2Ddrop0x5Dterminal0x2Dinput)(struct WASIP2_INTERFACE_CLI_TERMINAL_INPUT *wasi, wasm_resource_t self) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLI_TERMINAL_INPUT "::[resource-drop]terminal-input(%u)\n", (unsigned int)self);
 }
 
-extern "C" void w2c_wasi0x3Acli0x2Fterminal0x2Doutput0x4000x2E20x2E0_0x5Bresource0x2Ddrop0x5Dterminal0x2Doutput(struct w2c_wasi0x3Acli0x2Fterminal0x2Doutput0x4000x2E20x2E0 *wasi, wasm_resource_t self) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:cli/terminal-output@0.2.0::[resource-drop]terminal-output(%u)\n", (unsigned int)self);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_CLI_TERMINAL_OUTPUT, 0x5Bresource0x2Ddrop0x5Dterminal0x2Doutput)(struct WASIP2_INTERFACE_CLI_TERMINAL_OUTPUT *wasi, wasm_resource_t self) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLI_TERMINAL_OUTPUT "::[resource-drop]terminal-output(%u)\n", (unsigned int)self);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 // wasi:clocks
 ////////////////////////////////////////////////////////////////////////////////
 
-extern "C" uint64_t w2c_wasi0x3Aclocks0x2Fmonotonic0x2Dclock0x4000x2E20x2E0_now(struct w2c_wasi0x3Aclocks0x2Fmonotonic0x2Dclock0x4000x2E20x2E0 *wasi) {
-    //LOG_PRINT(RETRO_LOG_DEBUG, "wasi:clocks/monotonic-clock@0.2.0::now()\n");
+extern "C" uint64_t WASI_FUNCTION(WASIP2_INTERFACE_CLOCKS_MONOTONIC_CLOCK, now)(struct WASIP2_INTERFACE_CLOCKS_MONOTONIC_CLOCK *wasi) {
+    //LOG_PRINT(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLOCKS_MONOTONIC_CLOCK "::now()\n");
     return mkxp_retro::get_ticks_us() * (uint64_t)1000;
 }
 
@@ -464,8 +464,8 @@ static std::pair<uint64_t, uint32_t> wall_clock_now_impl() {
     return now;
 }
 
-extern "C" void w2c_wasi0x3Aclocks0x2Fwall0x2Dclock0x4000x2E20x2E0_now(struct w2c_wasi0x3Aclocks0x2Fwall0x2Dclock0x4000x2E20x2E0 *wasi, wasm_ptr_t result) {
-    LOG_PRINT(RETRO_LOG_DEBUG, "wasi:clocks/wall-clock@0.2.0::now()\n");
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_CLOCKS_WALL_CLOCK, now)(struct WASIP2_INTERFACE_CLOCKS_WALL_CLOCK *wasi, wasm_ptr_t result) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLOCKS_WALL_CLOCK "::now()\n");
 
     wasi->check_bounds(result, 16);
 
@@ -474,9 +474,9 @@ extern "C" void w2c_wasi0x3Aclocks0x2Fwall0x2Dclock0x4000x2E20x2E0_now(struct w2
     wasi->ref<uint32_t>(result + 8) = now.second;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_clock_time_get(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t id, uint64_t precision, wasm_ptr_t result) {
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, clock_time_get)(struct WASIP1_INTERFACE *wasi, uint32_t id, uint64_t precision, wasm_ptr_t result) {
     if (id == 0) {
-        LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::clock_time_get(%u, %llu)\n", (unsigned int)id, (unsigned long long)precision);
+        LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::clock_time_get(%u, %llu)\n", (unsigned int)id, (unsigned long long)precision);
     }
 
     wasi->check_bounds(result, 8);
@@ -490,8 +490,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_clock_time_get(struct w2c_wasi_
     return WASIP1_ESUCCESS;
 }
 
-extern "C" uint64_t w2c_wasi0x3Aclocks0x2Fmonotonic0x2Dclock0x4000x2E20x2E0_resolution(struct w2c_wasi0x3Aclocks0x2Fmonotonic0x2Dclock0x4000x2E20x2E0 *wasi) {
-    LOG_PRINT(RETRO_LOG_DEBUG, "wasi:clocks/monotonic-clock@0.2.0::resolution()\n");
+extern "C" uint64_t WASI_FUNCTION(WASIP2_INTERFACE_CLOCKS_MONOTONIC_CLOCK, resolution)(struct WASIP2_INTERFACE_CLOCKS_MONOTONIC_CLOCK *wasi) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLOCKS_MONOTONIC_CLOCK "::resolution()\n");
     return 1000;
 }
 
@@ -508,8 +508,8 @@ static std::pair<uint64_t, uint32_t> wall_clock_resolution_impl() {
 #endif
 }
 
-extern "C" void w2c_wasi0x3Aclocks0x2Fwall0x2Dclock0x4000x2E20x2E0_resolution(struct w2c_wasi0x3Aclocks0x2Fwall0x2Dclock0x4000x2E20x2E0 *wasi, wasm_ptr_t result) {
-    LOG_PRINT(RETRO_LOG_DEBUG, "wasi:clocks/wall-clock@0.2.0::resolution()\n");
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_CLOCKS_WALL_CLOCK, resolution)(struct WASIP2_INTERFACE_CLOCKS_WALL_CLOCK *wasi, wasm_ptr_t result) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLOCKS_WALL_CLOCK "::resolution()\n");
 
     wasi->check_bounds(result, 16);
 
@@ -518,8 +518,8 @@ extern "C" void w2c_wasi0x3Aclocks0x2Fwall0x2Dclock0x4000x2E20x2E0_resolution(st
     wasi->ref<uint32_t>(result + 8) = resolution.second;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_clock_res_get(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t id, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::clock_res_get(%u)\n", (unsigned int)id);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, clock_res_get)(struct WASIP1_INTERFACE *wasi, uint32_t id, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::clock_res_get(%u)\n", (unsigned int)id);
 
     wasi->check_bounds(result, 8);
 
@@ -528,14 +528,14 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_clock_res_get(struct w2c_wasi__
     return WASIP1_ESUCCESS;
 }
 
-extern "C" wasm_resource_t w2c_wasi0x3Aclocks0x2Fmonotonic0x2Dclock0x4000x2E20x2E0_subscribe0x2Dduration(struct w2c_wasi0x3Aclocks0x2Fmonotonic0x2Dclock0x4000x2E20x2E0 *wasi, uint64_t when) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:clocks/monotonic-clock@0.2.0::subscribe-duration(%llu)\n", (unsigned long long)when);
+extern "C" wasm_resource_t WASI_FUNCTION(WASIP2_INTERFACE_CLOCKS_MONOTONIC_CLOCK, subscribe0x2Dduration)(struct WASIP2_INTERFACE_CLOCKS_MONOTONIC_CLOCK *wasi, uint64_t when) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLOCKS_MONOTONIC_CLOCK "::subscribe-duration(%llu)\n", (unsigned long long)when);
     LOG_PRINTF(RETRO_LOG_DEBUG, "WASI resource created: pollable(%u) -> monotonic clock\n", (unsigned int)-1);
     return -1;
 }
 
-extern "C" wasm_resource_t w2c_wasi0x3Aclocks0x2Fmonotonic0x2Dclock0x4000x2E20x2E0_subscribe0x2Dinstant(struct w2c_wasi0x3Aclocks0x2Fmonotonic0x2Dclock0x4000x2E20x2E0 *wasi, uint64_t when) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:clocks/monotonic-clock@0.2.0::subscribe-instant(%llu)\n", (unsigned long long)when);
+extern "C" wasm_resource_t WASI_FUNCTION(WASIP2_INTERFACE_CLOCKS_MONOTONIC_CLOCK, subscribe0x2Dinstant)(struct WASIP2_INTERFACE_CLOCKS_MONOTONIC_CLOCK *wasi, uint64_t when) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_CLOCKS_MONOTONIC_CLOCK "::subscribe-instant(%llu)\n", (unsigned long long)when);
     LOG_PRINTF(RETRO_LOG_DEBUG, "WASI resource created: pollable(%u) -> monotonic clock\n", (unsigned int)-1);
     return -1;
 }
@@ -601,29 +601,29 @@ template <bool is_write_stream, bool seek_to_end> static void open_stream_impl(s
     wasi->ref<uint8_t>(result + 4) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Eread0x2Dvia0x2Dstream(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint64_t offset, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.read-via-stream(%u, %llu)\n", (unsigned int)fd, (unsigned long long)offset);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Eread0x2Dvia0x2Dstream)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, uint64_t offset, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.read-via-stream(%u, %llu)\n", (unsigned int)fd, (unsigned long long)offset);
     open_stream_impl<false, false>(wasi, fd, offset, result);
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Ewrite0x2Dvia0x2Dstream(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint64_t offset, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.write-via-stream(%u, %llu)\n", (unsigned int)fd, (unsigned long long)offset);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Ewrite0x2Dvia0x2Dstream)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, uint64_t offset, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.write-via-stream(%u, %llu)\n", (unsigned int)fd, (unsigned long long)offset);
     open_stream_impl<true, false>(wasi, fd, offset, result);
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Eappend0x2Dvia0x2Dstream(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.append-via-stream(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Eappend0x2Dvia0x2Dstream)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.append-via-stream(%u)\n", (unsigned int)fd);
     open_stream_impl<true, true>(wasi, fd, 0, result);
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Eadvise(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint64_t offset, uint64_t length, uint32_t advice, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.advise(%u, %llu, %llu, %u)\n", (unsigned int)fd, (unsigned long long)offset, (unsigned long long)length, (unsigned int)advice);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Eadvise)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, uint64_t offset, uint64_t length, uint32_t advice, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.advise(%u, %llu, %llu, %u)\n", (unsigned int)fd, (unsigned long long)offset, (unsigned long long)length, (unsigned int)advice);
 
     wasi->ref<uint8_t>(result) = false;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_advise(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, uint64_t offset, uint64_t len, uint32_t advice) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_advise(%u, %llu, %llu, %u)\n", (unsigned int)fd, (unsigned long long)offset, (unsigned long long)len, (unsigned int)advice);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_advise)(struct WASIP1_INTERFACE *wasi, uint32_t fd, uint64_t offset, uint64_t len, uint32_t advice) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_advise(%u, %llu, %llu, %u)\n", (unsigned int)fd, (unsigned long long)offset, (unsigned long long)len, (unsigned int)advice);
     return WASIP1_ESUCCESS;
 }
 
@@ -670,8 +670,8 @@ static void flush_impl(const struct wasi_instance *wasi, uint32_t fd, wasm_ptr_t
     wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Esync0x2Ddata(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.sync-data(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Esync0x2Ddata)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.sync-data(%u)\n", (unsigned int)fd);
     flush_impl(wasi, fd, result);
 }
 
@@ -709,13 +709,13 @@ static uint32_t flush_impl1(const struct wasi_instance *wasi, uint32_t fd) noexc
     return WASIP1_EBADF;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_datasync(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_datasync(%u)\n", (unsigned int)fd);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_datasync)(struct WASIP1_INTERFACE *wasi, uint32_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_datasync(%u)\n", (unsigned int)fd);
     return flush_impl1(wasi, fd);
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Eget0x2Dflags(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.get-flags(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Eget0x2Dflags)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.get-flags(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 2);
 
@@ -757,8 +757,8 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_fdstat_get(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_fdstat_get(%u)\n", (unsigned int)fd);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_fdstat_get)(struct WASIP1_INTERFACE *wasi, uint32_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_fdstat_get(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 24);
 
@@ -797,8 +797,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_fdstat_get(struct w2c_wasi__
     return WASIP1_EBADF;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_fdstat_set_flags(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, uint32_t flags) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_fdstat_set_flags(%u, %u)\n", (unsigned int)fd, (unsigned int)flags);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_fdstat_set_flags)(struct WASIP1_INTERFACE *wasi, uint32_t fd, uint32_t flags) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_fdstat_set_flags(%u, %u)\n", (unsigned int)fd, (unsigned int)flags);
 
     if (fd >= wasi->fdtable.size()) {
         return WASIP1_EBADF;
@@ -823,8 +823,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_fdstat_set_flags(struct w2c_
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Eset0x2Dsize(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint64_t size, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.set-size(%u, %llu)\n", (unsigned int)fd, (unsigned long long)size);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Eset0x2Dsize)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, uint64_t size, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.set-size(%u, %llu)\n", (unsigned int)fd, (unsigned long long)size);
 
     wasi->check_bounds(result, 2);
 
@@ -862,8 +862,8 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_filestat_set_size(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, uint64_t size) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_filestat_set_size(%u, %llu)\n", (unsigned int)fd, (unsigned long long)size);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_filestat_set_size)(struct WASIP1_INTERFACE *wasi, uint32_t fd, uint64_t size) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_filestat_set_size(%u, %llu)\n", (unsigned int)fd, (unsigned long long)size);
 
     if (fd >= wasi->fdtable.size()) {
         return WASIP1_EBADF;
@@ -890,8 +890,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_filestat_set_size(struct w2c
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Eread(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint64_t length, uint64_t offset, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.read(%u, %llu, %llu)\n", (unsigned int)fd, (unsigned long long)length, (unsigned long long)offset);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Eread)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, uint64_t length, uint64_t offset, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.read(%u, %llu, %llu)\n", (unsigned int)fd, (unsigned long long)length, (unsigned long long)offset);
 
     wasi->check_bounds(result, 4 * sizeof(wasm_ptr_t));
 
@@ -954,8 +954,8 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + sizeof(wasm_ptr_t)) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_pread(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, wasm_ptr_t iovs, uint32_t iovs_len, uint64_t offset, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_pread(%u, 0x%08llx (%u), %llu)\n", (unsigned int)fd, (unsigned long long)iovs, (unsigned int)iovs_len, (unsigned long long)offset);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_pread)(struct WASIP1_INTERFACE *wasi, uint32_t fd, wasm_ptr_t iovs, uint32_t iovs_len, uint64_t offset, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_pread(%u, 0x%08llx (%u), %llu)\n", (unsigned int)fd, (unsigned long long)iovs, (unsigned int)iovs_len, (unsigned long long)offset);
 
     MKXPZ_FORCED_ASSERT(8 * (wasm_size_t)iovs_len >= (wasm_size_t)iovs_len);
     wasi->check_bounds(iovs, 8 * (wasm_size_t)iovs_len);
@@ -1019,8 +1019,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_pread(struct w2c_wasi__snaps
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Ewrite(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t buffer, wasm_size_t buffer_len, uint64_t offset, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.write(%u, 0x%08llx (%llu), %llu)\n", (unsigned int)fd, (unsigned long long)buffer, (unsigned long long)buffer_len, (unsigned long long)offset);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Ewrite)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, wasm_ptr_t buffer, wasm_size_t buffer_len, uint64_t offset, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.write(%u, 0x%08llx (%llu), %llu)\n", (unsigned int)fd, (unsigned long long)buffer, (unsigned long long)buffer_len, (unsigned long long)offset);
 
     wasi->check_bounds(buffer, buffer_len);
     wasi->check_bounds(result, 16);
@@ -1086,8 +1086,8 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + 8) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_pwrite(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, wasm_ptr_t iovs, uint32_t iovs_len, uint64_t offset, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_pwrite(%u, 0x%08llx (%u), %llu)\n", (unsigned int)fd, (unsigned long long)iovs, (unsigned int)iovs_len, (unsigned long long)offset);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_pwrite)(struct WASIP1_INTERFACE *wasi, uint32_t fd, wasm_ptr_t iovs, uint32_t iovs_len, uint64_t offset, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_pwrite(%u, 0x%08llx (%u), %llu)\n", (unsigned int)fd, (unsigned long long)iovs, (unsigned int)iovs_len, (unsigned long long)offset);
 
     MKXPZ_FORCED_ASSERT(8 * (wasm_size_t)iovs_len >= (wasm_size_t)iovs_len);
     wasi->check_bounds(iovs, 8 * (wasm_size_t)iovs_len);
@@ -1193,8 +1193,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_pwrite(struct w2c_wasi__snap
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Eread0x2Ddirectory(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.read-directory(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Eread0x2Ddirectory)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.read-directory(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 8);
 
@@ -1271,8 +1271,8 @@ struct fs_enumerate_data_wasip1 {
     wasm_ptr_t result;
 };
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_readdir(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, wasm_ptr_t buf, uint32_t buf_len, uint64_t cookie, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_readdir(%u, 0x%08llx (%u), %llu)\n", (unsigned int)fd, (unsigned long long)buf, (unsigned int)buf_len, (unsigned long long)cookie);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_readdir)(struct WASIP1_INTERFACE *wasi, uint32_t fd, wasm_ptr_t buf, uint32_t buf_len, uint64_t cookie, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_readdir(%u, 0x%08llx (%u), %llu)\n", (unsigned int)fd, (unsigned long long)buf, (unsigned int)buf_len, (unsigned long long)cookie);
 
     wasi->check_bounds(buf, buf_len);
     wasi->check_bounds(result, 4);
@@ -1370,19 +1370,19 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_readdir(struct w2c_wasi__sna
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Esync(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.sync(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Esync)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.sync(%u)\n", (unsigned int)fd);
     flush_impl(wasi, fd, result);
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_sync(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_sync(%u)\n", (unsigned int)fd);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_sync)(struct WASIP1_INTERFACE *wasi, uint32_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_sync(%u)\n", (unsigned int)fd);
     return flush_impl1(wasi, fd);
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Ecreate0x2Ddirectory0x2Dat(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t path, wasm_size_t path_len, wasm_ptr_t result) {
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Ecreate0x2Ddirectory0x2Dat)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, wasm_ptr_t path, wasm_size_t path_len, wasm_ptr_t result) {
     wasi->check_bounds(path, path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.create-directory-at(%u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.create-directory-at(%u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len));
 
     wasi->check_bounds(result, 2);
 
@@ -1439,9 +1439,9 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_path_create_directory(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, wasm_ptr_t path, uint32_t path_len) {
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_create_directory)(struct WASIP1_INTERFACE *wasi, uint32_t fd, wasm_ptr_t path, uint32_t path_len) {
     wasi->check_bounds(path, path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::path_create_directory(%u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(path_len, (uint32_t)INT_MAX), (const char *)wasi->str(path, path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::path_create_directory(%u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(path_len, (uint32_t)INT_MAX), (const char *)wasi->str(path, path_len));
 
     if (fd >= wasi->fdtable.size()) {
         return WASIP1_EBADF;
@@ -1482,8 +1482,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_path_create_directory(struct w2
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Estat(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.stat(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Estat)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.stat(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 104);
 
@@ -1588,8 +1588,8 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + 8) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_filestat_get(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_filestat_get(%u)\n", (unsigned int)fd);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_filestat_get)(struct WASIP1_INTERFACE *wasi, uint32_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_filestat_get(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 64);
 
@@ -1664,9 +1664,9 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_filestat_get(struct w2c_wasi
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Estat0x2Dat(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint32_t path_flags, wasm_ptr_t path, wasm_size_t path_len, wasm_ptr_t result) {
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Estat0x2Dat)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, uint32_t path_flags, wasm_ptr_t path, wasm_size_t path_len, wasm_ptr_t result) {
     wasi->check_bounds(path, path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.stat-at(%u, %u, \"%.*s\")\n", (unsigned int)fd, (unsigned int)path_flags, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.stat-at(%u, %u, \"%.*s\")\n", (unsigned int)fd, (unsigned int)path_flags, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len));
 
     wasi->check_bounds(result, 104);
 
@@ -1734,9 +1734,9 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + 8) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_path_filestat_get(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, uint32_t flags, wasm_ptr_t path, uint32_t path_len, wasm_ptr_t result) {
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_filestat_get)(struct WASIP1_INTERFACE *wasi, uint32_t fd, uint32_t flags, wasm_ptr_t path, uint32_t path_len, wasm_ptr_t result) {
     wasi->check_bounds(path, path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::path_filestat_get(%u, %u, \"%.*s\")\n", (unsigned int)fd, (unsigned int)flags, (int)std::min(path_len, (uint32_t)INT_MAX), (const char *)wasi->str(path, path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::path_filestat_get(%u, %u, \"%.*s\")\n", (unsigned int)fd, (unsigned int)flags, (int)std::min(path_len, (uint32_t)INT_MAX), (const char *)wasi->str(path, path_len));
 
     wasi->check_bounds(result, 64);
 
@@ -1788,9 +1788,9 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_path_filestat_get(struct w2c_wa
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Eset0x2Dtimes0x2Dat(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint32_t path_flags, wasm_ptr_t path, wasm_size_t path_len, uint32_t data_access_timestamp, uint64_t data_access_timestamp_seconds, uint32_t data_access_timestamp_nanoseconds, uint32_t data_modification_timestamp, uint64_t data_modification_timestamp_seconds, uint32_t data_modification_timestamp_nanoseconds, uint32_t result) {
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Eset0x2Dtimes0x2Dat)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, uint32_t path_flags, wasm_ptr_t path, wasm_size_t path_len, uint32_t data_access_timestamp, uint64_t data_access_timestamp_seconds, uint32_t data_access_timestamp_nanoseconds, uint32_t data_modification_timestamp, uint64_t data_modification_timestamp_seconds, uint32_t data_modification_timestamp_nanoseconds, uint32_t result) {
     wasi->check_bounds(path, path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.set-times-at(%u, %u, \"%.*s\", (%u, %llu, %u), (%u, %llu, %u))\n", (unsigned int)fd, (unsigned int)path_flags, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len), (unsigned int)data_access_timestamp, (unsigned long long)data_access_timestamp_seconds, (unsigned int)data_access_timestamp_nanoseconds, (unsigned int)data_modification_timestamp, (unsigned long long)data_modification_timestamp_seconds, (unsigned int)data_modification_timestamp_nanoseconds);
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.set-times-at(%u, %u, \"%.*s\", (%u, %llu, %u), (%u, %llu, %u))\n", (unsigned int)fd, (unsigned int)path_flags, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len), (unsigned int)data_access_timestamp, (unsigned long long)data_access_timestamp_seconds, (unsigned int)data_access_timestamp_nanoseconds, (unsigned int)data_modification_timestamp, (unsigned long long)data_modification_timestamp_seconds, (unsigned int)data_modification_timestamp_nanoseconds);
 
     if (fd >= wasi->fdtable.size()) {
         wasi->ref<uint8_t>(result) = true;
@@ -1826,9 +1826,9 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_path_filestat_set_times(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, uint32_t flags, wasm_ptr_t path, uint32_t path_len, uint64_t atim, uint64_t ntim, uint32_t fst_flags) {
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_filestat_set_times)(struct WASIP1_INTERFACE *wasi, uint32_t fd, uint32_t flags, wasm_ptr_t path, uint32_t path_len, uint64_t atim, uint64_t ntim, uint32_t fst_flags) {
     wasi->check_bounds(path, path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::path_filestat_set_times(%u, %u, \"%.*s\", %llu, %llu, %u)\n", (unsigned int)fd, (unsigned int)flags, (int)std::min(path_len, (uint32_t)INT_MAX), (const char *)wasi->str(path, path_len), (unsigned long long)atim, (unsigned long long)ntim, (unsigned int)fst_flags);
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::path_filestat_set_times(%u, %u, \"%.*s\", %llu, %llu, %u)\n", (unsigned int)fd, (unsigned int)flags, (int)std::min(path_len, (uint32_t)INT_MAX), (const char *)wasi->str(path, path_len), (unsigned long long)atim, (unsigned long long)ntim, (unsigned int)fst_flags);
 
     if (fd >= wasi->fdtable.size()) {
         return WASIP1_EBADF;
@@ -1861,10 +1861,10 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_path_filestat_set_times(struct 
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Elink0x2Dat(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint32_t old_path_flags, wasm_ptr_t old_path, wasm_size_t old_path_len, wasm_resource_t new_descriptor, wasm_ptr_t new_path, wasm_size_t new_path_len, wasm_ptr_t result) {
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Elink0x2Dat)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, uint32_t old_path_flags, wasm_ptr_t old_path, wasm_size_t old_path_len, wasm_resource_t new_descriptor, wasm_ptr_t new_path, wasm_size_t new_path_len, wasm_ptr_t result) {
     wasi->check_bounds(old_path, old_path_len);
     wasi->check_bounds(new_path, new_path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.link-at(%u, %u, \"%.*s\", %u, \"%.*s\")\n", (unsigned int)fd, (unsigned int)old_path_flags, (int)std::min(old_path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(old_path, old_path_len), (unsigned int)new_descriptor, (int)std::min(new_path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(new_path, new_path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.link-at(%u, %u, \"%.*s\", %u, \"%.*s\")\n", (unsigned int)fd, (unsigned int)old_path_flags, (int)std::min(old_path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(old_path, old_path_len), (unsigned int)new_descriptor, (int)std::min(new_path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(new_path, new_path_len));
 
     wasi->check_bounds(result, 2);
 
@@ -1902,10 +1902,10 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_path_link(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t old_fd, uint32_t old_flags, wasm_ptr_t old_path, uint32_t old_path_len, uint32_t new_fd, wasm_ptr_t new_path, uint32_t new_path_len) {
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_link)(struct WASIP1_INTERFACE *wasi, uint32_t old_fd, uint32_t old_flags, wasm_ptr_t old_path, uint32_t old_path_len, uint32_t new_fd, wasm_ptr_t new_path, uint32_t new_path_len) {
     wasi->check_bounds(old_path, old_path_len);
     wasi->check_bounds(new_path, new_path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::path_link(%u, %u, \"%.*s\", %u, \"%.*s\")\n", (unsigned int)old_fd, (unsigned int)old_flags, (int)std::min(old_path_len, (uint32_t)INT_MAX), (const char *)wasi->str(old_path, old_path_len), (unsigned int)new_fd, (int)std::min(new_path_len, (uint32_t)INT_MAX), (const char *)wasi->str(new_path, new_path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::path_link(%u, %u, \"%.*s\", %u, \"%.*s\")\n", (unsigned int)old_fd, (unsigned int)old_flags, (int)std::min(old_path_len, (uint32_t)INT_MAX), (const char *)wasi->str(old_path, old_path_len), (unsigned int)new_fd, (int)std::min(new_path_len, (uint32_t)INT_MAX), (const char *)wasi->str(new_path, new_path_len));
     return WASIP1_ENOTSUP;
 }
 
@@ -1970,9 +1970,9 @@ static std::pair<uint32_t, enum PHYSFS_ErrorCode> open_impl(struct wasi_instance
     return {wasi->allocate_file_descriptor(wasi_fd_type::FSFILE, handle), PHYSFS_ERR_OK};
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Eopen0x2Dat(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint32_t path_flags, wasm_ptr_t path, wasm_size_t path_len, uint32_t open_flags, uint32_t flags, wasm_ptr_t result) {
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Eopen0x2Dat)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, uint32_t path_flags, wasm_ptr_t path, wasm_size_t path_len, uint32_t open_flags, uint32_t flags, wasm_ptr_t result) {
     wasi->check_bounds(path, path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.open-at(%u, %u, \"%.*s\", %u, %u)\n", (unsigned int)fd, (unsigned int)path_flags, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len), (unsigned int)open_flags, (unsigned int)flags);
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.open-at(%u, %u, \"%.*s\", %u, %u)\n", (unsigned int)fd, (unsigned int)path_flags, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len), (unsigned int)open_flags, (unsigned int)flags);
 
     wasi->check_bounds(result, 8);
 
@@ -2079,9 +2079,9 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + 4) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_path_open(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, uint32_t dirflags, wasm_ptr_t path, uint32_t path_len, uint32_t oflags, uint64_t fs_base_rights, uint64_t fs_rights_inheriting, uint32_t fdflags, wasm_ptr_t result) {
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_open)(struct WASIP1_INTERFACE *wasi, uint32_t fd, uint32_t dirflags, wasm_ptr_t path, uint32_t path_len, uint32_t oflags, uint64_t fs_base_rights, uint64_t fs_rights_inheriting, uint32_t fdflags, wasm_ptr_t result) {
     wasi->check_bounds(path, path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::path_open(%u, %u, \"%.*s\", %u, %llu, %llu, %u)\n", (unsigned int)fd, (unsigned int)dirflags, (int)std::min(path_len, (uint32_t)INT_MAX), (const char *)wasi->str(path, path_len), (unsigned int)oflags, (unsigned long long)fs_base_rights, (unsigned long long)fs_rights_inheriting, (unsigned int)fdflags);
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::path_open(%u, %u, \"%.*s\", %u, %llu, %llu, %u)\n", (unsigned int)fd, (unsigned int)dirflags, (int)std::min(path_len, (uint32_t)INT_MAX), (const char *)wasi->str(path, path_len), (unsigned int)oflags, (unsigned long long)fs_base_rights, (unsigned long long)fs_rights_inheriting, (unsigned int)fdflags);
 
     wasi->check_bounds(result, 4);
 
@@ -2164,9 +2164,9 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_path_open(struct w2c_wasi__snap
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Ereadlink0x2Dat(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t path, wasm_size_t path_len, wasm_ptr_t result) {
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Ereadlink0x2Dat)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, wasm_ptr_t path, wasm_size_t path_len, wasm_ptr_t result) {
     wasi->check_bounds(path, path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.readlink-at(%u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.readlink-at(%u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len));
 
     wasi->check_bounds(result, 3 * sizeof(wasm_ptr_t));
 
@@ -2212,9 +2212,9 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + sizeof(wasm_ptr_t)) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_path_readlink(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, wasm_ptr_t path, uint32_t path_len, wasm_ptr_t buf, uint32_t buf_len, wasm_ptr_t result) {
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_readlink)(struct WASIP1_INTERFACE *wasi, uint32_t fd, wasm_ptr_t path, uint32_t path_len, wasm_ptr_t buf, uint32_t buf_len, wasm_ptr_t result) {
     wasi->check_bounds(path, path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::path_readlink(%u, \"%.*s\", 0x%08llx (%u))\n", (unsigned int)fd, (int)std::min(path_len, (uint32_t)INT_MAX), (const char *)wasi->str(path, path_len), (unsigned long long)buf, (unsigned int)buf_len);
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::path_readlink(%u, \"%.*s\", 0x%08llx (%u))\n", (unsigned int)fd, (int)std::min(path_len, (uint32_t)INT_MAX), (const char *)wasi->str(path, path_len), (unsigned long long)buf, (unsigned int)buf_len);
 
     wasi->check_bounds(buf, buf_len);
     wasi->check_bounds(result, 4);
@@ -2250,9 +2250,9 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_path_readlink(struct w2c_wasi__
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Eremove0x2Ddirectory0x2Dat(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t path, wasm_size_t path_len, wasm_ptr_t result) {
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Eremove0x2Ddirectory0x2Dat)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, wasm_ptr_t path, wasm_size_t path_len, wasm_ptr_t result) {
     wasi->check_bounds(path, path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.remove-directory-at(%u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.remove-directory-at(%u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len));
 
     wasi->check_bounds(result, 2);
 
@@ -2346,9 +2346,9 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_path_remove_directory(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, wasm_ptr_t path, uint32_t path_len) {
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_remove_directory)(struct WASIP1_INTERFACE *wasi, uint32_t fd, wasm_ptr_t path, uint32_t path_len) {
     wasi->check_bounds(path, path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::path_remove_directory(%u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(path_len, (uint32_t)INT_MAX), (const char *)wasi->str(path, path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::path_remove_directory(%u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(path_len, (uint32_t)INT_MAX), (const char *)wasi->str(path, path_len));
 
     if (fd >= wasi->fdtable.size()) {
         return WASIP1_EBADF;
@@ -2414,10 +2414,10 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_path_remove_directory(struct w2
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Erename0x2Dat(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t old_path, wasm_size_t old_path_len, wasm_resource_t new_descriptor, wasm_ptr_t new_path, wasm_size_t new_path_len, wasm_ptr_t result) {
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Erename0x2Dat)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, wasm_ptr_t old_path, wasm_size_t old_path_len, wasm_resource_t new_descriptor, wasm_ptr_t new_path, wasm_size_t new_path_len, wasm_ptr_t result) {
     wasi->check_bounds(old_path, old_path_len);
     wasi->check_bounds(new_path, new_path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.rename-at(%u, \"%.*s\", %u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(old_path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(old_path, old_path_len), (unsigned int)new_descriptor, (int)std::min(new_path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(new_path, new_path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.rename-at(%u, \"%.*s\", %u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(old_path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(old_path, old_path_len), (unsigned int)new_descriptor, (int)std::min(new_path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(new_path, new_path_len));
 
     wasi->check_bounds(result, 2);
 
@@ -2533,10 +2533,10 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_path_rename(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, wasm_ptr_t old_path, uint32_t old_path_len, uint32_t new_fd, wasm_ptr_t new_path, uint32_t new_path_len) {
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_rename)(struct WASIP1_INTERFACE *wasi, uint32_t fd, wasm_ptr_t old_path, uint32_t old_path_len, uint32_t new_fd, wasm_ptr_t new_path, uint32_t new_path_len) {
     wasi->check_bounds(old_path, old_path_len);
     wasi->check_bounds(new_path, new_path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::path_rename(%u, \"%.*s\", %u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(old_path_len, (uint32_t)INT_MAX), (const char *)wasi->str(old_path, old_path_len), (unsigned int)new_fd, (int)std::min(new_path_len, (uint32_t)INT_MAX), (const char *)wasi->str(new_path, new_path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::path_rename(%u, \"%.*s\", %u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(old_path_len, (uint32_t)INT_MAX), (const char *)wasi->str(old_path, old_path_len), (unsigned int)new_fd, (int)std::min(new_path_len, (uint32_t)INT_MAX), (const char *)wasi->str(new_path, new_path_len));
 
     if (fd >= wasi->fdtable.size()) {
         return WASIP1_EBADF;
@@ -2625,10 +2625,10 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_path_rename(struct w2c_wasi__sn
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Esymlink0x2Dat(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t old_path, wasm_size_t old_path_len, wasm_ptr_t new_path, wasm_size_t new_path_len, wasm_ptr_t result) {
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Esymlink0x2Dat)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, wasm_ptr_t old_path, wasm_size_t old_path_len, wasm_ptr_t new_path, wasm_size_t new_path_len, wasm_ptr_t result) {
     wasi->check_bounds(old_path, old_path_len);
     wasi->check_bounds(new_path, new_path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.symlink-at(%u, \"%.*s\", \"%.*s\")\n", (unsigned int)fd, (int)std::min(old_path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(old_path, old_path_len), (int)std::min(new_path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(new_path, new_path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.symlink-at(%u, \"%.*s\", \"%.*s\")\n", (unsigned int)fd, (int)std::min(old_path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(old_path, old_path_len), (int)std::min(new_path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(new_path, new_path_len));
 
     wasi->check_bounds(result, 2);
 
@@ -2666,10 +2666,10 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_path_symlink(struct w2c_wasi__snapshot__preview1 *wasi, wasm_ptr_t old_path, uint32_t old_path_len, uint32_t fd, wasm_ptr_t new_path, uint32_t new_path_len) {
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_symlink)(struct WASIP1_INTERFACE *wasi, wasm_ptr_t old_path, uint32_t old_path_len, uint32_t fd, wasm_ptr_t new_path, uint32_t new_path_len) {
     wasi->check_bounds(old_path, old_path_len);
     wasi->check_bounds(new_path, new_path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::path_symlink(\"%.*s\", %u, \"%.*s\")\n", (int)std::min(old_path_len, (uint32_t)INT_MAX), (const char *)wasi->str(old_path, old_path_len), (unsigned int)fd, (int)std::min(new_path_len, (uint32_t)INT_MAX), (const char *)wasi->str(new_path, new_path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::path_symlink(\"%.*s\", %u, \"%.*s\")\n", (int)std::min(old_path_len, (uint32_t)INT_MAX), (const char *)wasi->str(old_path, old_path_len), (unsigned int)fd, (int)std::min(new_path_len, (uint32_t)INT_MAX), (const char *)wasi->str(new_path, new_path_len));
 
     if (fd >= wasi->fdtable.size()) {
         return WASIP1_EBADF;
@@ -2696,9 +2696,9 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_path_symlink(struct w2c_wasi__s
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Eunlink0x2Dfile0x2Dat(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t path, wasm_size_t path_len, wasm_ptr_t result) {
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Eunlink0x2Dfile0x2Dat)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, wasm_ptr_t path, wasm_size_t path_len, wasm_ptr_t result) {
     wasi->check_bounds(path, path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.unlink-file-at(%u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.unlink-file-at(%u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len));
 
     wasi->check_bounds(result, 2);
 
@@ -2786,9 +2786,9 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + 1) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_path_unlink_file(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, wasm_ptr_t path, uint32_t path_len) {
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, path_unlink_file)(struct WASIP1_INTERFACE *wasi, uint32_t fd, wasm_ptr_t path, uint32_t path_len) {
     wasi->check_bounds(path, path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::path_unlink_file(%u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(path_len, (uint32_t)INT_MAX), (const char *)wasi->str(path, path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::path_unlink_file(%u, \"%.*s\")\n", (unsigned int)fd, (int)std::min(path_len, (uint32_t)INT_MAX), (const char *)wasi->str(path, path_len));
 
     if (fd >= wasi->fdtable.size()) {
         return WASIP1_EBADF;
@@ -2862,8 +2862,8 @@ static void metadata_hash_impl(const struct wasi_instance *wasi, const char *pat
     }
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Emetadata0x2Dhash(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.metadata-hash(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Emetadata0x2Dhash)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.metadata-hash(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 24);
 
@@ -2908,9 +2908,9 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + 8) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddescriptor0x2Emetadata0x2Dhash0x2Dat(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint32_t path_flags, wasm_ptr_t path, wasm_size_t path_len, wasm_ptr_t result) {
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddescriptor0x2Emetadata0x2Dhash0x2Dat)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, uint32_t path_flags, wasm_ptr_t path, wasm_size_t path_len, wasm_ptr_t result) {
     wasi->check_bounds(path, path_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]descriptor.metadata-hash-at(%u, %u, \"%.*s\")\n", (unsigned int)fd, (unsigned int)path_flags, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]descriptor.metadata-hash-at(%u, %u, \"%.*s\")\n", (unsigned int)fd, (unsigned int)path_flags, (int)std::min(path_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(path, path_len));
 
     wasi->check_bounds(result, 24);
 
@@ -2955,8 +2955,8 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddes
     wasi->ref<uint8_t>(result + 8) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bresource0x2Ddrop0x5Ddescriptor(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[resource-drop]descriptor(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bresource0x2Ddrop0x5Ddescriptor)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[resource-drop]descriptor(%u)\n", (unsigned int)fd);
 
     if (fd >= wasi->fdtable.size()) {
         return;
@@ -2980,8 +2980,8 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bresource0x2Dd
     }
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_close(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_close(%u)\n", (unsigned int)fd);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_close)(struct WASIP1_INTERFACE *wasi, uint32_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_close(%u)\n", (unsigned int)fd);
 
     if (fd >= wasi->fdtable.size()) {
         return WASIP1_EBADF;
@@ -3009,8 +3009,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_close(struct w2c_wasi__snaps
     return WASIP1_EBADF;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_renumber(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, uint32_t to) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_renumber(%u, %u)\n", (unsigned int)fd, (unsigned int)to);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_renumber)(struct WASIP1_INTERFACE *wasi, uint32_t fd, uint32_t to) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_renumber(%u, %u)\n", (unsigned int)fd, (unsigned int)to);
 
     if (fd >= wasi->fdtable.size()) {
         return WASIP1_EBADF;
@@ -3082,8 +3082,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_renumber(struct w2c_wasi__sn
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddirectory0x2Dentry0x2Dstream0x2Eread0x2Ddirectory0x2Dentry(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[method]directory-entry-stream.read-directory-entry(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bmethod0x5Ddirectory0x2Dentry0x2Dstream0x2Eread0x2Ddirectory0x2Dentry)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[method]directory-entry-stream.read-directory-entry(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 5 * sizeof(wasm_ptr_t));
 
@@ -3132,8 +3132,8 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bmethod0x5Ddir
     wasi->ref<uint8_t>(result + sizeof(wasm_ptr_t)) = WASI_FILESYSTEM_ERROR_BAD_DESCRIPTOR;
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bresource0x2Ddrop0x5Ddirectory0x2Dentry0x2Dstream(struct w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:filesystem/types@0.2.0::[resource-drop]directory-entry-stream(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_TYPES, 0x5Bresource0x2Ddrop0x5Ddirectory0x2Dentry0x2Dstream)(struct WASIP2_INTERFACE_FILESYSTEM_TYPES *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_TYPES "::[resource-drop]directory-entry-stream(%u)\n", (unsigned int)fd);
 
     if (fd >= wasi->fdtable.size()) {
         return;
@@ -3157,8 +3157,8 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Ftypes0x4000x2E20x2E0_0x5Bresource0x2Dd
     }
 }
 
-extern "C" void w2c_wasi0x3Afilesystem0x2Fpreopens0x4000x2E20x2E0_get0x2Ddirectories(struct w2c_wasi0x3Afilesystem0x2Fpreopens0x4000x2E20x2E0 *wasi, wasm_ptr_t result) {
-    LOG_PRINT(RETRO_LOG_DEBUG, "wasi:filesystem/preopens@0.2.0::get-directories()\n");
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_FILESYSTEM_PREOPENS, get0x2Ddirectories)(struct WASIP2_INTERFACE_FILESYSTEM_PREOPENS *wasi, wasm_ptr_t result) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_FILESYSTEM_PREOPENS "::get-directories()\n");
 
     wasi->check_bounds(result, 2 * sizeof(wasm_ptr_t));
 
@@ -3198,10 +3198,10 @@ extern "C" void w2c_wasi0x3Afilesystem0x2Fpreopens0x4000x2E20x2E0_get0x2Ddirecto
     }
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_prestat_dir_name(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, wasm_ptr_t path, uint32_t path_len) {
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_prestat_dir_name)(struct WASIP1_INTERFACE *wasi, uint32_t fd, wasm_ptr_t path, uint32_t path_len) {
     MKXPZ_FORCED_ASSERT(path_len + (wasm_size_t)1 > path_len);
     wasi->check_bounds(path, path_len + 1);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_prestat_dir_name(%u, 0x%08llx (%u))\n", (unsigned int)fd, (unsigned long long)path, (unsigned int)path_len);
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_prestat_dir_name(%u, 0x%08llx (%u))\n", (unsigned int)fd, (unsigned long long)path, (unsigned int)path_len);
 
     if (fd >= wasi->fdtable.size()) {
         return WASIP1_EBADF;
@@ -3229,8 +3229,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_prestat_dir_name(struct w2c_
     return WASIP1_EBADF;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_prestat_get(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_prestat_get(%u)\n", (unsigned int)fd);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_prestat_get)(struct WASIP1_INTERFACE *wasi, uint32_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_prestat_get(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 8);
 
@@ -3265,8 +3265,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_prestat_get(struct w2c_wasi_
 // wasi:io
 ////////////////////////////////////////////////////////////////////////////////
 
-extern "C" void w2c_wasi0x3Aio0x2Ferror0x4000x2E20x2E0_0x5Bresource0x2Ddrop0x5Derror(struct w2c_wasi0x3Aio0x2Ferror0x4000x2E20x2E0 *wasi, wasm_resource_t self) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:io/error@0.2.0::[resource-drop]error(%u)\n", (unsigned int)self);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_IO_ERROR, 0x5Bresource0x2Ddrop0x5Derror)(struct WASIP2_INTERFACE_IO_ERROR *wasi, wasm_resource_t self) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_IO_ERROR "::[resource-drop]error(%u)\n", (unsigned int)self);
 }
 
 static void stream_read_impl(struct wasi_instance *wasi, uint32_t fd, uint64_t len, wasm_ptr_t result) {
@@ -3349,18 +3349,18 @@ static void stream_read_impl(struct wasi_instance *wasi, uint32_t fd, uint64_t l
     wasi->ref<uint8_t>(result + sizeof(wasm_ptr_t)) = WASI_STREAMS_ERROR_CLOSED;
 }
 
-extern "C" void w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0_0x5Bmethod0x5Dinput0x2Dstream0x2Eread(struct w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint64_t len, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:io/streams@0.2.0::[method]input-stream.read(%u, %llu)\n", (unsigned int)fd, (unsigned long long)len);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_IO_STREAMS, 0x5Bmethod0x5Dinput0x2Dstream0x2Eread)(struct WASIP2_INTERFACE_IO_STREAMS *wasi, wasm_resource_t fd, uint64_t len, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_IO_STREAMS "::[method]input-stream.read(%u, %llu)\n", (unsigned int)fd, (unsigned long long)len);
     stream_read_impl(wasi, fd, len, result);
 }
 
-extern "C" void w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0_0x5Bmethod0x5Dinput0x2Dstream0x2Eblocking0x2Dread(struct w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint64_t len, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:io/streams@0.2.0::[method]input-stream.blocking-read(%u, %llu)\n", (unsigned int)fd, (unsigned long long)len);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_IO_STREAMS, 0x5Bmethod0x5Dinput0x2Dstream0x2Eblocking0x2Dread)(struct WASIP2_INTERFACE_IO_STREAMS *wasi, wasm_resource_t fd, uint64_t len, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_IO_STREAMS "::[method]input-stream.blocking-read(%u, %llu)\n", (unsigned int)fd, (unsigned long long)len);
     stream_read_impl(wasi, fd, len, result);
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_read(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, wasm_ptr_t iovs, uint32_t iovs_len, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_read(%u, 0x%08llx (%u))\n", (unsigned int)fd, (unsigned long long)iovs, (unsigned int)iovs_len);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_read)(struct WASIP1_INTERFACE *wasi, uint32_t fd, wasm_ptr_t iovs, uint32_t iovs_len, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_read(%u, 0x%08llx (%u))\n", (unsigned int)fd, (unsigned long long)iovs, (unsigned int)iovs_len);
 
     MKXPZ_FORCED_ASSERT(8 * (wasm_size_t)iovs_len >= (wasm_size_t)iovs_len);
     wasi->check_bounds(iovs, 8 * (wasm_size_t)iovs_len);
@@ -3425,8 +3425,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_read(struct w2c_wasi__snapsh
     return WASIP1_EBADF;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_seek(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, uint64_t offset, uint32_t whence, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_seek(%u, %llu, %u)\n", (unsigned int)fd, (unsigned long long)offset, (unsigned int)whence);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_seek)(struct WASIP1_INTERFACE *wasi, uint32_t fd, uint64_t offset, uint32_t whence, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_seek(%u, %llu, %u)\n", (unsigned int)fd, (unsigned long long)offset, (unsigned int)whence);
 
     wasi->check_bounds(result, 8);
 
@@ -3478,8 +3478,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_seek(struct w2c_wasi__snapsh
     return WASIP1_EBADF;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_tell(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_tell(%u)\n", (unsigned int)fd);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_tell)(struct WASIP1_INTERFACE *wasi, uint32_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_tell(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 8);
 
@@ -3512,8 +3512,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_tell(struct w2c_wasi__snapsh
     return WASIP1_EBADF;
 }
 
-extern "C" wasm_resource_t w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0_0x5Bmethod0x5Dinput0x2Dstream0x2Esubscribe(struct w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:io/streams@0.2.0::[method]input-stream.subscribe(%u)\n", (unsigned int)fd);
+extern "C" wasm_resource_t WASI_FUNCTION(WASIP2_INTERFACE_IO_STREAMS, 0x5Bmethod0x5Dinput0x2Dstream0x2Esubscribe)(struct WASIP2_INTERFACE_IO_STREAMS *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_IO_STREAMS "::[method]input-stream.subscribe(%u)\n", (unsigned int)fd);
     LOG_PRINTF(RETRO_LOG_DEBUG, "WASI resource created: pollable(%u) -> input stream %u\n", (unsigned int)fd, (unsigned int)fd);
     return fd;
 }
@@ -3541,13 +3541,13 @@ static void close_stream_impl(struct wasi_instance *wasi, uint32_t fd) {
     }
 }
 
-extern "C" void w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0_0x5Bresource0x2Ddrop0x5Dinput0x2Dstream(struct w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:io/streams@0.2.0::[resource-drop]input-stream(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_IO_STREAMS, 0x5Bresource0x2Ddrop0x5Dinput0x2Dstream)(struct WASIP2_INTERFACE_IO_STREAMS *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_IO_STREAMS "::[resource-drop]input-stream(%u)\n", (unsigned int)fd);
     close_stream_impl(wasi, fd);
 }
 
-extern "C" void w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0_0x5Bmethod0x5Doutput0x2Dstream0x2Echeck0x2Dwrite(struct w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:io/streams@0.2.0::[method]output-stream.check-write(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_IO_STREAMS, 0x5Bmethod0x5Doutput0x2Dstream0x2Echeck0x2Dwrite)(struct WASIP2_INTERFACE_IO_STREAMS *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_IO_STREAMS "::[method]output-stream.check-write(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 16);
 
@@ -3600,8 +3600,8 @@ extern "C" void w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0_0x5Bmethod0x5Doutput0x2
     wasi->ref<uint8_t>(result + 8) = WASI_STREAMS_ERROR_CLOSED;
 }
 
-extern "C" void w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0_0x5Bmethod0x5Doutput0x2Dstream0x2Ewrite(struct w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t contents, wasm_size_t contents_len, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:io/streams@0.2.0::[method]output-stream.write(%u, 0x%08llx (%llu))\n", (unsigned int)fd, (unsigned long long)contents, (unsigned long long)contents_len);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_IO_STREAMS, 0x5Bmethod0x5Doutput0x2Dstream0x2Ewrite)(struct WASIP2_INTERFACE_IO_STREAMS *wasi, wasm_resource_t fd, wasm_ptr_t contents, wasm_size_t contents_len, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_IO_STREAMS "::[method]output-stream.write(%u, 0x%08llx (%llu))\n", (unsigned int)fd, (unsigned long long)contents, (unsigned long long)contents_len);
 
     wasi->check_bounds(contents, contents_len);
     wasi->check_bounds(result, 12);
@@ -3714,8 +3714,8 @@ extern "C" void w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0_0x5Bmethod0x5Doutput0x2
     wasi->ref<uint8_t>(result + 4) = WASI_STREAMS_ERROR_CLOSED;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_write(struct w2c_wasi__snapshot__preview1 *wasi, uint32_t fd, wasm_ptr_t iovs, uint32_t iovs_len, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::fd_write(%u, 0x%08llx (%u))\n", (unsigned int)fd, (unsigned long long)iovs, (unsigned int)iovs_len);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, fd_write)(struct WASIP1_INTERFACE *wasi, uint32_t fd, wasm_ptr_t iovs, uint32_t iovs_len, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::fd_write(%u, 0x%08llx (%u))\n", (unsigned int)fd, (unsigned long long)iovs, (unsigned int)iovs_len);
 
     MKXPZ_FORCED_ASSERT(8 * (wasm_size_t)iovs_len >= (wasm_size_t)iovs_len);
     wasi->check_bounds(iovs, 8 * (wasm_size_t)iovs_len);
@@ -3823,8 +3823,8 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_fd_write(struct w2c_wasi__snaps
     return WASIP1_EBADF;
 }
 
-extern "C" void w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0_0x5Bmethod0x5Doutput0x2Dstream0x2Eblocking0x2Dflush(struct w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:io/streams@0.2.0::[method]output-stream.blocking-flush(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_IO_STREAMS, 0x5Bmethod0x5Doutput0x2Dstream0x2Eblocking0x2Dflush)(struct WASIP2_INTERFACE_IO_STREAMS *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_IO_STREAMS "::[method]output-stream.blocking-flush(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 12);
 
@@ -3877,23 +3877,23 @@ extern "C" void w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0_0x5Bmethod0x5Doutput0x2
     wasi->ref<uint8_t>(result + 4) = WASI_STREAMS_ERROR_CLOSED;
 }
 
-extern "C" wasm_resource_t w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0_0x5Bmethod0x5Doutput0x2Dstream0x2Esubscribe(struct w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:io/streams@0.2.0::[method]output-stream.subscribe(%u)\n", (unsigned int)fd);
+extern "C" wasm_resource_t WASI_FUNCTION(WASIP2_INTERFACE_IO_STREAMS, 0x5Bmethod0x5Doutput0x2Dstream0x2Esubscribe)(struct WASIP2_INTERFACE_IO_STREAMS *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_IO_STREAMS "::[method]output-stream.subscribe(%u)\n", (unsigned int)fd);
     LOG_PRINTF(RETRO_LOG_DEBUG, "WASI resource created: pollable(%u) -> output stream %u\n", (unsigned int)fd, (unsigned int)fd);
     return fd;
 }
 
-extern "C" void w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0_0x5Bresource0x2Ddrop0x5Doutput0x2Dstream(struct w2c_wasi0x3Aio0x2Fstreams0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:io/streams@0.2.0::[resource-drop]output-stream(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_IO_STREAMS, 0x5Bresource0x2Ddrop0x5Doutput0x2Dstream)(struct WASIP2_INTERFACE_IO_STREAMS *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_IO_STREAMS "::[resource-drop]output-stream(%u)\n", (unsigned int)fd);
     close_stream_impl(wasi, fd);
 }
 
-extern "C" void w2c_wasi0x3Aio0x2Fpoll0x4000x2E20x2E0_0x5Bmethod0x5Dpollable0x2Eblock(struct w2c_wasi0x3Aio0x2Fpoll0x4000x2E20x2E0 *wasi, wasm_resource_t self) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:io/poll@0.2.0::[method]pollable.block(%u)\n", (unsigned int)self);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_IO_POLL, 0x5Bmethod0x5Dpollable0x2Eblock)(struct WASIP2_INTERFACE_IO_POLL *wasi, wasm_resource_t self) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_IO_POLL "::[method]pollable.block(%u)\n", (unsigned int)self);
 }
 
-extern "C" void w2c_wasi0x3Aio0x2Fpoll0x4000x2E20x2E0_poll(struct w2c_wasi0x3Aio0x2Fpoll0x4000x2E20x2E0 *wasi, wasm_ptr_t in, wasm_size_t in_len, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:io/poll@0.2.0::poll(0x%08llx (%llu))\n", (unsigned long long)in, (unsigned long long)in_len);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_IO_POLL, poll)(struct WASIP2_INTERFACE_IO_POLL *wasi, wasm_ptr_t in, wasm_size_t in_len, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_IO_POLL "::poll(0x%08llx (%llu))\n", (unsigned long long)in, (unsigned long long)in_len);
 
     wasi->check_bounds(result, 2 * sizeof(wasm_ptr_t));
 
@@ -3905,16 +3905,16 @@ extern "C" void w2c_wasi0x3Aio0x2Fpoll0x4000x2E20x2E0_poll(struct w2c_wasi0x3Aio
     wasi->ref<wasm_size_t>(result + sizeof(wasm_ptr_t)) = 0;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_poll_oneoff(struct w2c_wasi__snapshot__preview1 *wasi, wasm_ptr_t in, wasm_ptr_t out, uint32_t nsubscriptions, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::poll_oneoff(0x%08llx, 0x%08llx, %u)\n", (unsigned long long)in, (unsigned long long)out, (unsigned int)nsubscriptions);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, poll_oneoff)(struct WASIP1_INTERFACE *wasi, wasm_ptr_t in, wasm_ptr_t out, uint32_t nsubscriptions, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::poll_oneoff(0x%08llx, 0x%08llx, %u)\n", (unsigned long long)in, (unsigned long long)out, (unsigned int)nsubscriptions);
 
     wasi->check_bounds(result, 4);
 
     return WASIP1_ENOTSUP;
 }
 
-extern "C" void w2c_wasi0x3Aio0x2Fpoll0x4000x2E20x2E0_0x5Bresource0x2Ddrop0x5Dpollable(struct w2c_wasi0x3Aio0x2Fpoll0x4000x2E20x2E0 *wasi, wasm_resource_t self) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:io/poll@0.2.0::[resource-drop]pollable(%u)\n", (unsigned int)self);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_IO_POLL, 0x5Bresource0x2Ddrop0x5Dpollable)(struct WASIP2_INTERFACE_IO_POLL *wasi, wasm_resource_t self) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_IO_POLL "::[resource-drop]pollable(%u)\n", (unsigned int)self);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -3948,8 +3948,8 @@ static void get_random_impl(struct wasi_instance *wasi, wasm_ptr_t buf, wasm_siz
     }
 }
 
-extern "C" void w2c_wasi0x3Arandom0x2Frandom0x4000x2E20x2E0_get0x2Drandom0x2Dbytes(struct w2c_wasi0x3Arandom0x2Frandom0x4000x2E20x2E0 *wasi, uint64_t len, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:random/random@0.2.0::get-random-bytes(%llu)\n", (unsigned long long)len);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_RANDOM_RANDOM, get0x2Drandom0x2Dbytes)(struct WASIP2_INTERFACE_RANDOM_RANDOM *wasi, uint64_t len, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_RANDOM_RANDOM "::get-random-bytes(%llu)\n", (unsigned long long)len);
 
     MKXPZ_FORCED_ASSERT(len <= (wasm_size_t)-1);
     wasi->check_bounds(result, 2 * sizeof(wasm_ptr_t));
@@ -3960,8 +3960,8 @@ extern "C" void w2c_wasi0x3Arandom0x2Frandom0x4000x2E20x2E0_get0x2Drandom0x2Dbyt
     wasi->ref<wasm_size_t>(result + sizeof(wasm_ptr_t)) = len;
 }
 
-extern "C" uint32_t w2c_wasi__snapshot__preview1_random_get(struct w2c_wasi__snapshot__preview1 *wasi, wasm_ptr_t buf, uint32_t buf_len) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi_snapshot_preview1::random_get(0x%08llx (%u))\n", (unsigned long long)buf, (unsigned int)buf_len);
+extern "C" uint32_t WASI_FUNCTION(WASIP1_INTERFACE, random_get)(struct WASIP1_INTERFACE *wasi, wasm_ptr_t buf, uint32_t buf_len) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP1_INTERFACESTRING "::random_get(0x%08llx (%u))\n", (unsigned long long)buf, (unsigned int)buf_len);
 
     wasi->check_bounds(buf, buf_len);
     get_random_impl(wasi, buf, buf_len);
@@ -3972,19 +3972,15 @@ extern "C" uint32_t w2c_wasi__snapshot__preview1_random_get(struct w2c_wasi__sna
 // wasi:sockets
 ////////////////////////////////////////////////////////////////////////////////
 
-extern "C" wasm_resource_t w2c_wasi0x3Asockets0x2Finstance0x2Dnetwork0x4000x2E20x2E0_instance0x2Dnetwork(struct w2c_wasi0x3Asockets0x2Finstance0x2Dnetwork0x4000x2E20x2E0 *wasi) {
-    LOG_PRINT(RETRO_LOG_DEBUG, "wasi:sockets/instance-network@0.2.0::instance-network()\n");
+extern "C" wasm_resource_t WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_INSTANCE_NETWORK, instance0x2Dnetwork)(struct WASIP2_INTERFACE_SOCKETS_INTSTANCE_NETWORK *wasi) {
+    LOG_PRINT(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_INSTANCE_NETWORK "::instance-network()\n");
     LOG_PRINT(RETRO_LOG_DEBUG, "WASI resource created: network(1)\n");
     return 1;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fnetwork0x4000x2E20x2E0_0x5Bresource0x2Ddrop0x5Dnetwork(struct w2c_wasi0x3Asockets0x2Fip0x2Dname0x2Dlookup0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/network@0.2.0::[resource-drop]network(%u)\n", (unsigned int)fd);
-}
-
-extern "C" void w2c_wasi0x3Asockets0x2Fip0x2Dname0x2Dlookup0x4000x2E20x2E0_resolve0x2Daddresses(struct w2c_wasi0x3Asockets0x2Fip0x2Dname0x2Dlookup0x4000x2E20x2E0 *wasi, wasm_resource_t network, wasm_ptr_t name, wasm_size_t name_len, wasm_ptr_t result) {
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_IP_NAME_LOOKUP, resolve0x2Daddresses)(struct WASIP2_INTERFACE_SOCKETS_IP_NAME_LOOKUP *wasi, wasm_resource_t network, wasm_ptr_t name, wasm_size_t name_len, wasm_ptr_t result) {
     wasi->check_bounds(name, name_len);
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/ip-name-lookup@0.2.0::resolve-addresses(%u, \"%.*s\")\n", (unsigned int)network, (int)std::min(name_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(name, name_len));
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_IP_NAME_LOOKUP "::resolve-addresses(%u, \"%.*s\")\n", (unsigned int)network, (int)std::min(name_len, (wasm_size_t)INT_MAX), (const char *)wasi->str(name, name_len));
 
     wasi->check_bounds(result, 8);
 
@@ -4013,8 +4009,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Fip0x2Dname0x2Dlookup0x4000x2E20x2E0_resol
     wasi->ref<uint8_t>(result + 4) = WASI_NETWORK_ERROR_NAME_UNRESOLVABLE;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fip0x2Dname0x2Dlookup0x4000x2E20x2E0_0x5Bmethod0x5Dresolve0x2Daddress0x2Dstream0x2Eresolve0x2Dnext0x2Daddress(struct w2c_wasi0x3Asockets0x2Fip0x2Dname0x2Dlookup0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/ip-name-lookup@0.2.0::[method]resolve-address-stream.resolve-next-address(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_IP_NAME_LOOKUP, 0x5Bmethod0x5Dresolve0x2Daddress0x2Dstream0x2Eresolve0x2Dnext0x2Daddress)(struct WASIP2_INTERFACE_SOCKETS_IP_NAME_LOOKUP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_IP_NAME_LOOKUP "::[method]resolve-address-stream.resolve-next-address(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 22);
 
@@ -4063,14 +4059,14 @@ extern "C" void w2c_wasi0x3Asockets0x2Fip0x2Dname0x2Dlookup0x4000x2E20x2E0_0x5Bm
     wasi->ref<uint8_t>(result + 2) = WASI_NETWORK_ERROR_INVALID_ARGUMENT;
 }
 
-extern "C" wasm_resource_t w2c_wasi0x3Asockets0x2Fip0x2Dname0x2Dlookup0x4000x2E20x2E0_0x5Bmethod0x5Dresolve0x2Daddress0x2Dstream0x2Esubscribe(struct w2c_wasi0x3Asockets0x2Fip0x2Dname0x2Dlookup0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/ip-name-lookup@0.2.0::[method]resolve-address-stream.subscribe(%u)\n", (unsigned int)fd);
+extern "C" wasm_resource_t WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_IP_NAME_LOOKUP, 0x5Bmethod0x5Dresolve0x2Daddress0x2Dstream0x2Esubscribe)(struct WASIP2_INTERFACE_SOCKETS_IP_NAME_LOOKUP *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_IP_NAME_LOOKUP "::[method]resolve-address-stream.subscribe(%u)\n", (unsigned int)fd);
     LOG_PRINTF(RETRO_LOG_DEBUG, "WASI resource created: pollable(%u) -> resolve address stream %u\n", (unsigned int)fd, (unsigned int)fd);
     return fd;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fip0x2Dname0x2Dlookup0x4000x2E20x2E0_0x5Bresource0x2Ddrop0x5Dresolve0x2Daddress0x2Dstream(struct w2c_wasi0x3Asockets0x2Fip0x2Dname0x2Dlookup0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/ip-name-lookup@0.2.0::[resource-drop]resolve-address-stream(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_IP_NAME_LOOKUP, 0x5Bresource0x2Ddrop0x5Dresolve0x2Daddress0x2Dstream)(struct WASIP2_INTERFACE_SOCKETS_IP_NAME_LOOKUP *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_IP_NAME_LOOKUP "::[resource-drop]resolve-address-stream(%u)\n", (unsigned int)fd);
 
     if (fd >= wasi->fdtable.size()) {
         return;
@@ -4094,8 +4090,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Fip0x2Dname0x2Dlookup0x4000x2E20x2E0_0x5Br
     }
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x2Dcreate0x2Dsocket0x4000x2E20x2E0_create0x2Dtcp0x2Dsocket(struct w2c_wasi0x3Asockets0x2Ftcp0x2Dcreate0x2Dsocket0x4000x2E20x2E0 *wasi, uint32_t address_family, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp-create-socket@0.2.0::create-tcp-socket(%u)\n", (unsigned int)address_family);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP_CREATE_SOCKET, create0x2Dtcp0x2Dsocket)(struct WASIP2_INTERFACE_SOCKETS_TCP_CREATE_SOCKET *wasi, uint32_t address_family, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP_CREATE_SOCKET "::create-tcp-socket(%u)\n", (unsigned int)address_family);
 
     wasi->check_bounds(result, 8);
 
@@ -4115,7 +4111,7 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x2Dcreate0x2Dsocket0x4000x2E20x2E0_cr
  *   - local_address_is_ipv6 is 1
  *   - local_address_port is the TCP port number the socket is binding to
  *   - local_address_0 is equivalent to the sin6_flowinfo field of the sockaddr_in6 struct in both POSIX sockets and Winsock
- *   - local_address_1 is the first nibble of the address the socket is binding to (e.g. if the address is 2001:0db8:0000:0000:0000:0000:0000:0000, then this is 0x2001 = 8193)
+ *   - local_address_1 is the first nibble of the address the socket is binding to (e.g. if the address is 2001:0db8:0000:0000:0000:0000:0000:0000, then this is 0.2.121 = 8193)
  *   - local_address_2 is the second nibble of the address the socket is binding to
  *   - local_address_3 is the third nibble of the address the socket is binding to
  *   - local_address_4 is the fourth nibble of the address the socket is binding to
@@ -4125,8 +4121,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x2Dcreate0x2Dsocket0x4000x2E20x2E0_cr
  *   - local_address_8 is the eighth nibble of the address the socket is binding to
  *   - local_address_scope_id is equivalent to the sin6_scope_id field of the sockaddr_in6 struct in both POSIX sockets and Winsock
  */
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Estart0x2Dbind(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_resource_t network, uint32_t local_address_is_ipv6, uint32_t local_address_port, uint32_t local_address_0, uint32_t local_address_1, uint32_t local_address_2, uint32_t local_address_3, uint32_t local_address_4, uint32_t local_address_5, uint32_t local_address_6, uint32_t local_address_7, uint32_t local_address_8, uint32_t local_address_scope_id, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.start-bind(%u, %u, %u, (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u))\n", (unsigned int)fd, (unsigned int)network, (unsigned int)local_address_is_ipv6, (unsigned int)local_address_port, (unsigned int)local_address_0, (unsigned int)local_address_1, (unsigned int)local_address_2, (unsigned int)local_address_3, (unsigned int)local_address_4, (unsigned int)local_address_5, (unsigned int)local_address_6, (unsigned int)local_address_7, (unsigned int)local_address_8, (unsigned int)local_address_scope_id);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Estart0x2Dbind)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_resource_t network, uint32_t local_address_is_ipv6, uint32_t local_address_port, uint32_t local_address_0, uint32_t local_address_1, uint32_t local_address_2, uint32_t local_address_3, uint32_t local_address_4, uint32_t local_address_5, uint32_t local_address_6, uint32_t local_address_7, uint32_t local_address_8, uint32_t local_address_scope_id, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.start-bind(%u, %u, %u, (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u))\n", (unsigned int)fd, (unsigned int)network, (unsigned int)local_address_is_ipv6, (unsigned int)local_address_port, (unsigned int)local_address_0, (unsigned int)local_address_1, (unsigned int)local_address_2, (unsigned int)local_address_3, (unsigned int)local_address_4, (unsigned int)local_address_5, (unsigned int)local_address_6, (unsigned int)local_address_7, (unsigned int)local_address_8, (unsigned int)local_address_scope_id);
 
     wasi->check_bounds(result, 2);
 
@@ -4134,8 +4130,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint8_t>(result + 1) = WASI_NETWORK_ERROR_INVALID_STATE;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Efinish0x2Dbind(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.finish-bind(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Efinish0x2Dbind)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.finish-bind(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 2);
 
@@ -4155,7 +4151,7 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
  *   - remote_address_is_ipv6 is 1
  *   - remote_address_port is the TCP port number the socket is connecting to
  *   - remote_address_0 is equivalent to the sin6_flowinfo field of the sockaddr_in6 struct in both POSIX sockets and Winsock
- *   - remote_address_1 is the first nibble of the address the socket is connecting to (e.g. if the address is 2001:0db8:0000:0000:0000:0000:0000:0001, then this is 0x2001 = 8193)
+ *   - remote_address_1 is the first nibble of the address the socket is connecting to (e.g. if the address is 2001:0db8:0000:0000:0000:0000:0000:0001, then this is 0.2.121 = 8193)
  *   - remote_address_2 is the second nibble of the address the socket is connecting to
  *   - remote_address_3 is the third nibble of the address the socket is connecting to
  *   - remote_address_4 is the fourth nibble of the address the socket is connecting to
@@ -4165,8 +4161,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
  *   - remote_address_8 is the eighth nibble of the address the socket is connecting to
  *   - remote_address_scope_id is equivalent to the sin6_scope_id field of the sockaddr_in6 struct in both POSIX sockets and Winsock
  */
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Estart0x2Dconnect(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_resource_t network, uint32_t remote_address_is_ipv6, uint32_t remote_address_port, uint32_t remote_address_0, uint32_t remote_address_1, uint32_t remote_address_2, uint32_t remote_address_3, uint32_t remote_address_4, uint32_t remote_address_5, uint32_t remote_address_6, uint32_t remote_address_7, uint32_t remote_address_8, uint32_t remote_address_scope_id, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.start-connect(%u, %u, %u, (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u))\n", (unsigned int)fd, (unsigned int)network, (unsigned int)remote_address_is_ipv6, (unsigned int)remote_address_port, (unsigned int)remote_address_0, (unsigned int)remote_address_1, (unsigned int)remote_address_2, (unsigned int)remote_address_3, (unsigned int)remote_address_4, (unsigned int)remote_address_5, (unsigned int)remote_address_6, (unsigned int)remote_address_7, (unsigned int)remote_address_8, (unsigned int)remote_address_scope_id);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Estart0x2Dconnect)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_resource_t network, uint32_t remote_address_is_ipv6, uint32_t remote_address_port, uint32_t remote_address_0, uint32_t remote_address_1, uint32_t remote_address_2, uint32_t remote_address_3, uint32_t remote_address_4, uint32_t remote_address_5, uint32_t remote_address_6, uint32_t remote_address_7, uint32_t remote_address_8, uint32_t remote_address_scope_id, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.start-connect(%u, %u, %u, (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u))\n", (unsigned int)fd, (unsigned int)network, (unsigned int)remote_address_is_ipv6, (unsigned int)remote_address_port, (unsigned int)remote_address_0, (unsigned int)remote_address_1, (unsigned int)remote_address_2, (unsigned int)remote_address_3, (unsigned int)remote_address_4, (unsigned int)remote_address_5, (unsigned int)remote_address_6, (unsigned int)remote_address_7, (unsigned int)remote_address_8, (unsigned int)remote_address_scope_id);
 
     wasi->check_bounds(result, 2);
 
@@ -4174,8 +4170,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint8_t>(result + 1) = WASI_NETWORK_ERROR_INVALID_STATE;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Efinish0x2Dconnect(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.finish-connect(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Efinish0x2Dconnect)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.finish-connect(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 12);
 
@@ -4183,8 +4179,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint8_t>(result + 4) = WASI_NETWORK_ERROR_INVALID_STATE;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Estart0x2Dlisten(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.start-listen(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Estart0x2Dlisten)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.start-listen(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 2);
 
@@ -4192,8 +4188,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint8_t>(result + 1) = WASI_NETWORK_ERROR_INVALID_STATE;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Efinish0x2Dlisten(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.finish-listen(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Efinish0x2Dlisten)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.finish-listen(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 2);
 
@@ -4201,8 +4197,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint8_t>(result + 1) = WASI_NETWORK_ERROR_INVALID_STATE;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Eaccept(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.accept(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Eaccept)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.accept(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 16);
 
@@ -4210,8 +4206,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint8_t>(result + 4) = WASI_NETWORK_ERROR_INVALID_STATE;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Elocal0x2Daddress(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.local-address(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Elocal0x2Daddress)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.local-address(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 36);
 
@@ -4219,8 +4215,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint8_t>(result + 4) = WASI_NETWORK_ERROR_INVALID_STATE;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Eremote0x2Daddress(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.remote-address(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Eremote0x2Daddress)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.remote-address(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 36);
 
@@ -4228,14 +4224,14 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint8_t>(result + 4) = WASI_NETWORK_ERROR_INVALID_STATE;
 }
 
-extern "C" uint32_t w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Eis0x2Dlistening(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.is-listening(%u)\n", (unsigned int)fd);
+extern "C" uint32_t WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Eis0x2Dlistening)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.is-listening(%u)\n", (unsigned int)fd);
 
     return false;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dlisten0x2Dbacklog0x2Dsize(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint64_t value, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.set-listen-backlog-size(%u, %llu)\n", (unsigned int)fd, (unsigned long long)value);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dlisten0x2Dbacklog0x2Dsize)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, uint64_t value, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.set-listen-backlog-size(%u, %llu)\n", (unsigned int)fd, (unsigned long long)value);
 
     wasi->check_bounds(result, 2);
 
@@ -4247,8 +4243,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     }
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Ekeep0x2Dalive0x2Denabled(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.keep-alive-enabled(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Ekeep0x2Dalive0x2Denabled)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.keep-alive-enabled(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 2);
 
@@ -4256,16 +4252,16 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint8_t>(result + 1) = false;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dkeep0x2Dalive0x2Denabled(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint32_t value, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.set-keep-alive-enabled(%u, %s)\n", (unsigned int)fd, value ? "true" : "false");
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dkeep0x2Dalive0x2Denabled)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, uint32_t value, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.set-keep-alive-enabled(%u, %s)\n", (unsigned int)fd, value ? "true" : "false");
 
     wasi->check_bounds(result, 2);
 
     wasi->ref<uint8_t>(result) = false;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Ekeep0x2Dalive0x2Didle0x2Dtime(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.keep-alive-idle-time(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Ekeep0x2Dalive0x2Didle0x2Dtime)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.keep-alive-idle-time(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 16);
 
@@ -4273,8 +4269,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint64_t>(result + 8) = 7200ULL * 1000000000ULL;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Ekeep0x2Dalive0x2Dinterval(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.keep-alive-interval(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Ekeep0x2Dalive0x2Dinterval)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.keep-alive-interval(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 16);
 
@@ -4282,8 +4278,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint64_t>(result + 8) = 75ULL * 1000000000ULL;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dkeep0x2Dalive0x2Dinterval(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint64_t value, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.set-keep-alive-interval(%u, %llu)\n", (unsigned int)fd, (unsigned long long)value);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dkeep0x2Dalive0x2Dinterval)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, uint64_t value, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.set-keep-alive-interval(%u, %llu)\n", (unsigned int)fd, (unsigned long long)value);
 
     wasi->check_bounds(result, 2);
 
@@ -4295,8 +4291,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     }
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Ekeep0x2Dalive0x2Dcount(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.keep-alive-count(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Ekeep0x2Dalive0x2Dcount)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.keep-alive-count(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 8);
 
@@ -4304,8 +4300,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint32_t>(result + 4) = 9;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dkeep0x2Dalive0x2Dcount(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint32_t value, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.set-keep-alive-count(%u, %u)\n", (unsigned int)fd, (unsigned int)value);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dkeep0x2Dalive0x2Dcount)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, uint32_t value, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.set-keep-alive-count(%u, %u)\n", (unsigned int)fd, (unsigned int)value);
 
     wasi->check_bounds(result, 2);
 
@@ -4317,8 +4313,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     }
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dkeep0x2Dalive0x2Didle0x2Dtime(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint64_t value, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.set-keep-alive-idle-time(%u, %llu)\n", (unsigned int)fd, (unsigned long long)value);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dkeep0x2Dalive0x2Didle0x2Dtime)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, uint64_t value, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.set-keep-alive-idle-time(%u, %llu)\n", (unsigned int)fd, (unsigned long long)value);
 
     wasi->check_bounds(result, 2);
 
@@ -4330,8 +4326,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     }
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Ehop0x2Dlimit(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.hop-limit(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Ehop0x2Dlimit)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.hop-limit(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 2);
 
@@ -4339,8 +4335,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint8_t>(result + 1) = 64;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dhop0x2Dlimit(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint32_t value, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.set-hop-limit(%u, %u)\n", (unsigned int)fd, (unsigned int)value);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dhop0x2Dlimit)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, uint32_t value, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.set-hop-limit(%u, %u)\n", (unsigned int)fd, (unsigned int)value);
 
     wasi->check_bounds(result, 2);
 
@@ -4352,8 +4348,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     }
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Ereceive0x2Dbuffer0x2Dsize(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.receive-buffer-size(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Ereceive0x2Dbuffer0x2Dsize)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.receive-buffer-size(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 16);
 
@@ -4361,8 +4357,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint64_t>(result + 8) = 4096;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dreceive0x2Dbuffer0x2Dsize(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint64_t value, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.set-receive-buffer-size(%u, %llu)\n", (unsigned int)fd, (unsigned long long)value);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dreceive0x2Dbuffer0x2Dsize)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, uint64_t value, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.set-receive-buffer-size(%u, %llu)\n", (unsigned int)fd, (unsigned long long)value);
 
     wasi->check_bounds(result, 2);
 
@@ -4374,8 +4370,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     }
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Esend0x2Dbuffer0x2Dsize(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.send-buffer-size(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Esend0x2Dbuffer0x2Dsize)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.send-buffer-size(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 16);
 
@@ -4383,8 +4379,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint64_t>(result + 8) = 4096;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dsend0x2Dbuffer0x2Dsize(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint64_t value, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.set-send-buffer-size(%u, %llu)\n", (unsigned int)fd, (unsigned long long)value);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Eset0x2Dsend0x2Dbuffer0x2Dsize)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, uint64_t value, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.set-send-buffer-size(%u, %llu)\n", (unsigned int)fd, (unsigned long long)value);
 
     wasi->check_bounds(result, 2);
 
@@ -4396,14 +4392,14 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     }
 }
 
-extern "C" wasm_resource_t w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Esubscribe(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.subscribe(%u)\n", (unsigned int)fd);
+extern "C" wasm_resource_t WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Esubscribe)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.subscribe(%u)\n", (unsigned int)fd);
     LOG_PRINTF(RETRO_LOG_DEBUG, "WASI resource created: pollable(%u) -> TCP socket %u\n", (unsigned int)fd, (unsigned int)fd);
     return fd;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Dsocket0x2Eshutdown(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint32_t shutdown_type, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[method]tcp-socket.shutdown(%u, %u)\n", (unsigned int)fd, (unsigned int)shutdown_type);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bmethod0x5Dtcp0x2Dsocket0x2Eshutdown)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd, uint32_t shutdown_type, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[method]tcp-socket.shutdown(%u, %u)\n", (unsigned int)fd, (unsigned int)shutdown_type);
 
     wasi->check_bounds(result, 2);
 
@@ -4411,12 +4407,12 @@ extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bmethod0x5Dtcp0x2Ds
     wasi->ref<uint8_t>(result + 1) = WASI_NETWORK_ERROR_INVALID_STATE;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0_0x5Bresource0x2Ddrop0x5Dtcp0x2Dsocket(struct w2c_wasi0x3Asockets0x2Ftcp0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/tcp@0.2.0::[resource-drop]tcp-socket(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_TCP, 0x5Bresource0x2Ddrop0x5Dtcp0x2Dsocket)(struct WASIP2_INTERFACE_SOCKETS_TCP *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_TCP "::[resource-drop]tcp-socket(%u)\n", (unsigned int)fd);
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x2Dcreate0x2Dsocket0x4000x2E20x2E0_create0x2Dudp0x2Dsocket(struct w2c_wasi0x3Asockets0x2Fudp0x2Dcreate0x2Dsocket0x4000x2E20x2E0 *wasi, uint32_t address_family, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp-create-socket@0.2.0::create-udp-socket(%u)\n", (unsigned int)address_family);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP_CREATE_SOCKET, create0x2Dudp0x2Dsocket)(struct WASIP2_INTERFACE_SOCKETS_UDP_CREATE_SOCKET *wasi, uint32_t address_family, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP_CREATE_SOCKET "::create-udp-socket(%u)\n", (unsigned int)address_family);
 
     wasi->check_bounds(result, 8);
 
@@ -4436,7 +4432,7 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x2Dcreate0x2Dsocket0x4000x2E20x2E0_cr
  *   - local_address_is_ipv6 is 1
  *   - local_address_port is the UDP port number the socket is binding to
  *   - local_address_0 is equivalent to the sin6_flowinfo field of the sockaddr_in6 struct in both POSIX sockets and Winsock
- *   - local_address_1 is the first nibble of the address the socket is binding to (e.g. if the address is 2001:0db8:0000:0000:0000:0000:0000:0000, then this is 0x2001 = 8193)
+ *   - local_address_1 is the first nibble of the address the socket is binding to (e.g. if the address is 2001:0db8:0000:0000:0000:0000:0000:0000, then this is 0.2.121 = 8193)
  *   - local_address_2 is the second nibble of the address the socket is binding to
  *   - local_address_3 is the third nibble of the address the socket is binding to
  *   - local_address_4 is the fourth nibble of the address the socket is binding to
@@ -4446,8 +4442,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x2Dcreate0x2Dsocket0x4000x2E20x2E0_cr
  *   - local_address_8 is the eighth nibble of the address the socket is binding to
  *   - local_address_scope_id is equivalent to the sin6_scope_id field of the sockaddr_in6 struct in both POSIX sockets and Winsock
  */
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Dsocket0x2Estart0x2Dbind(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_resource_t network, uint32_t local_address_is_ipv6, uint32_t local_address_port, uint32_t local_address_0, uint32_t local_address_1, uint32_t local_address_2, uint32_t local_address_3, uint32_t local_address_4, uint32_t local_address_5, uint32_t local_address_6, uint32_t local_address_7, uint32_t local_address_8, uint32_t local_address_scope_id, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]udp-socket.start-bind(%u, %u, %u, (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u))\n", (unsigned int)fd, (unsigned int)network, (unsigned int)local_address_is_ipv6, (unsigned int)local_address_port, (unsigned int)local_address_0, (unsigned int)local_address_1, (unsigned int)local_address_2, (unsigned int)local_address_3, (unsigned int)local_address_4, (unsigned int)local_address_5, (unsigned int)local_address_6, (unsigned int)local_address_7, (unsigned int)local_address_8, (unsigned int)local_address_scope_id);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Dudp0x2Dsocket0x2Estart0x2Dbind)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd, wasm_resource_t network, uint32_t local_address_is_ipv6, uint32_t local_address_port, uint32_t local_address_0, uint32_t local_address_1, uint32_t local_address_2, uint32_t local_address_3, uint32_t local_address_4, uint32_t local_address_5, uint32_t local_address_6, uint32_t local_address_7, uint32_t local_address_8, uint32_t local_address_scope_id, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]udp-socket.start-bind(%u, %u, %u, (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u))\n", (unsigned int)fd, (unsigned int)network, (unsigned int)local_address_is_ipv6, (unsigned int)local_address_port, (unsigned int)local_address_0, (unsigned int)local_address_1, (unsigned int)local_address_2, (unsigned int)local_address_3, (unsigned int)local_address_4, (unsigned int)local_address_5, (unsigned int)local_address_6, (unsigned int)local_address_7, (unsigned int)local_address_8, (unsigned int)local_address_scope_id);
 
     wasi->check_bounds(result, 2);
 
@@ -4455,8 +4451,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Ds
     wasi->ref<uint8_t>(result + 1) = WASI_NETWORK_ERROR_INVALID_STATE;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Dsocket0x2Efinish0x2Dbind(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]udp-socket.finish-bind(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Dudp0x2Dsocket0x2Efinish0x2Dbind)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]udp-socket.finish-bind(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 2);
 
@@ -4476,7 +4472,7 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Ds
  *   - remote_address_is_ipv6 is 1
  *   - remote_address_port is the UDP port number the socket is connecting to
  *   - remote_address_0 is equivalent to the sin6_flowinfo field of the sockaddr_in6 struct in both POSIX sockets and Winsock
- *   - remote_address_1 is the first nibble of the address the socket is connecting to (e.g. if the address is 2001:0db8:0000:0000:0000:0000:0000:0001, then this is 0x2001 = 8193)
+ *   - remote_address_1 is the first nibble of the address the socket is connecting to (e.g. if the address is 2001:0db8:0000:0000:0000:0000:0000:0001, then this is 0.2.121 = 8193)
  *   - remote_address_2 is the second nibble of the address the socket is connecting to
  *   - remote_address_3 is the third nibble of the address the socket is connecting to
  *   - remote_address_4 is the fourth nibble of the address the socket is connecting to
@@ -4486,8 +4482,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Ds
  *   - remote_address_8 is the eighth nibble of the address the socket is connecting to
  *   - remote_address_scope_id is equivalent to the sin6_scope_id field of the sockaddr_in6 struct in both POSIX sockets and Winsock
  */
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Dsocket0x2Estream(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_resource_t network, uint32_t remote_address_is_ipv6, uint32_t remote_address_port, uint32_t remote_address_0, uint32_t remote_address_1, uint32_t remote_address_2, uint32_t remote_address_3, uint32_t remote_address_4, uint32_t remote_address_5, uint32_t remote_address_6, uint32_t remote_address_7, uint32_t remote_address_8, uint32_t remote_address_scope_id, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]udp-socket.stream(%u, %u, %u, (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u))\n", (unsigned int)fd, (unsigned int)network, (unsigned int)remote_address_is_ipv6, (unsigned int)remote_address_port, (unsigned int)remote_address_0, (unsigned int)remote_address_1, (unsigned int)remote_address_2, (unsigned int)remote_address_3, (unsigned int)remote_address_4, (unsigned int)remote_address_5, (unsigned int)remote_address_6, (unsigned int)remote_address_7, (unsigned int)remote_address_8, (unsigned int)remote_address_scope_id);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Dudp0x2Dsocket0x2Estream)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd, wasm_resource_t network, uint32_t remote_address_is_ipv6, uint32_t remote_address_port, uint32_t remote_address_0, uint32_t remote_address_1, uint32_t remote_address_2, uint32_t remote_address_3, uint32_t remote_address_4, uint32_t remote_address_5, uint32_t remote_address_6, uint32_t remote_address_7, uint32_t remote_address_8, uint32_t remote_address_scope_id, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]udp-socket.stream(%u, %u, %u, (%u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u))\n", (unsigned int)fd, (unsigned int)network, (unsigned int)remote_address_is_ipv6, (unsigned int)remote_address_port, (unsigned int)remote_address_0, (unsigned int)remote_address_1, (unsigned int)remote_address_2, (unsigned int)remote_address_3, (unsigned int)remote_address_4, (unsigned int)remote_address_5, (unsigned int)remote_address_6, (unsigned int)remote_address_7, (unsigned int)remote_address_8, (unsigned int)remote_address_scope_id);
 
     wasi->check_bounds(result, 12);
 
@@ -4495,8 +4491,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Ds
     wasi->ref<uint8_t>(result + 4) = WASI_NETWORK_ERROR_NOT_SUPPORTED;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Dsocket0x2Elocal0x2Daddress(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]udp-socket.local-address(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Dudp0x2Dsocket0x2Elocal0x2Daddress)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]udp-socket.local-address(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 36);
 
@@ -4504,8 +4500,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Ds
     wasi->ref<uint8_t>(result + 4) = WASI_NETWORK_ERROR_INVALID_STATE;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Dsocket0x2Eremote0x2Daddress(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]udp-socket.remote-address(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Dudp0x2Dsocket0x2Eremote0x2Daddress)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]udp-socket.remote-address(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 36);
 
@@ -4513,8 +4509,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Ds
     wasi->ref<uint8_t>(result + 4) = WASI_NETWORK_ERROR_INVALID_STATE;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Dsocket0x2Eunicast0x2Dhop0x2Dlimit(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]udp-socket.unicast-hop-limit(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Dudp0x2Dsocket0x2Eunicast0x2Dhop0x2Dlimit)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]udp-socket.unicast-hop-limit(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 2);
 
@@ -4522,8 +4518,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Ds
     wasi->ref<uint8_t>(result + 1) = 64;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Dsocket0x2Eset0x2Dunicast0x2Dhop0x2Dlimit(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint32_t value, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]udp-socket.set-unicast-hop-limit(%u, %u)\n", (unsigned int)fd, (unsigned int)value);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Dudp0x2Dsocket0x2Eset0x2Dunicast0x2Dhop0x2Dlimit)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd, uint32_t value, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]udp-socket.set-unicast-hop-limit(%u, %u)\n", (unsigned int)fd, (unsigned int)value);
 
     wasi->check_bounds(result, 2);
 
@@ -4535,8 +4531,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Ds
     }
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Dsocket0x2Ereceive0x2Dbuffer0x2Dsize(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]udp-socket.receive-buffer-size(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Dudp0x2Dsocket0x2Ereceive0x2Dbuffer0x2Dsize)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]udp-socket.receive-buffer-size(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 16);
 
@@ -4544,8 +4540,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Ds
     wasi->ref<uint64_t>(result + 8) = 4096;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Dsocket0x2Eset0x2Dreceive0x2Dbuffer0x2Dsize(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint64_t value, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]udp-socket.set-receive-buffer-size(%u, %llu)\n", (unsigned int)fd, (unsigned long long)value);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Dudp0x2Dsocket0x2Eset0x2Dreceive0x2Dbuffer0x2Dsize)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd, uint64_t value, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]udp-socket.set-receive-buffer-size(%u, %llu)\n", (unsigned int)fd, (unsigned long long)value);
 
     wasi->check_bounds(result, 2);
 
@@ -4557,8 +4553,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Ds
     }
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Dsocket0x2Esend0x2Dbuffer0x2Dsize(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]udp-socket.send-buffer-size(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Dudp0x2Dsocket0x2Esend0x2Dbuffer0x2Dsize)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]udp-socket.send-buffer-size(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 16);
 
@@ -4566,8 +4562,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Ds
     wasi->ref<uint64_t>(result + 8) = 4096;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Dsocket0x2Eset0x2Dsend0x2Dbuffer0x2Dsize(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint64_t value, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]udp-socket.set-send-buffer-size(%u, %llu)\n", (unsigned int)fd, (unsigned long long)value);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Dudp0x2Dsocket0x2Eset0x2Dsend0x2Dbuffer0x2Dsize)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd, uint64_t value, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]udp-socket.set-send-buffer-size(%u, %llu)\n", (unsigned int)fd, (unsigned long long)value);
 
     wasi->check_bounds(result, 2);
 
@@ -4579,18 +4575,18 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Ds
     }
 }
 
-extern "C" wasm_resource_t w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dudp0x2Dsocket0x2Esubscribe(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]udp-socket.subscribe(%u)\n", (unsigned int)fd);
+extern "C" wasm_resource_t WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Dudp0x2Dsocket0x2Esubscribe)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]udp-socket.subscribe(%u)\n", (unsigned int)fd);
     LOG_PRINTF(RETRO_LOG_DEBUG, "WASI resource created: pollable(%u) -> TCP socket %u\n", (unsigned int)fd, (unsigned int)fd);
     return fd;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bresource0x2Ddrop0x5Dudp0x2Dsocket(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[resource-drop]udp-socket(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bresource0x2Ddrop0x5Dudp0x2Dsocket)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[resource-drop]udp-socket(%u)\n", (unsigned int)fd);
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dincoming0x2Ddatagram0x2Dstream0x2Ereceive(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, uint64_t max_results, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]incoming-datagram-stream.receive(%u, %llu)\n", (unsigned int)fd, (unsigned long long)max_results);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Dincoming0x2Ddatagram0x2Dstream0x2Ereceive)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd, uint64_t max_results, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]incoming-datagram-stream.receive(%u, %llu)\n", (unsigned int)fd, (unsigned long long)max_results);
 
     wasi->check_bounds(result, 3 * sizeof(wasm_ptr_t));
 
@@ -4598,18 +4594,18 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dincoming
     wasi->ref<uint8_t>(result + sizeof(wasm_ptr_t)) = WASI_NETWORK_ERROR_NOT_SUPPORTED;
 }
 
-extern "C" wasm_resource_t w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Dincoming0x2Ddatagram0x2Dstream0x2Esubscribe(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]incoming-datagram-stream.subscribe(%u)\n", (unsigned int)fd);
+extern "C" wasm_resource_t WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Dincoming0x2Ddatagram0x2Dstream0x2Esubscribe)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]incoming-datagram-stream.subscribe(%u)\n", (unsigned int)fd);
     LOG_PRINTF(RETRO_LOG_DEBUG, "WASI resource created: pollable(%u) -> incoming datagram stream %u\n", (unsigned int)fd, (unsigned int)fd);
     return fd;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bresource0x2Ddrop0x5Dincoming0x2Ddatagram0x2Dstream(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[resource-drop]incoming-datagram-stream(%u)", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bresource0x2Ddrop0x5Dincoming0x2Ddatagram0x2Dstream)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[resource-drop]incoming-datagram-stream(%u)", (unsigned int)fd);
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Doutgoing0x2Ddatagram0x2Dstream0x2Echeck0x2Dsend(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]outgoing-datagram-stream.check-send(%u)\n", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Doutgoing0x2Ddatagram0x2Dstream0x2Echeck0x2Dsend)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]outgoing-datagram-stream.check-send(%u)\n", (unsigned int)fd);
 
     wasi->check_bounds(result, 16);
 
@@ -4617,8 +4613,8 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Doutgoing
     wasi->ref<uint8_t>(result + 8) = WASI_NETWORK_ERROR_NOT_SUPPORTED;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Doutgoing0x2Ddatagram0x2Dstream0x2Esend(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd, wasm_ptr_t datagrams, wasm_size_t datagrams_len, wasm_ptr_t result) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]outgoing-datagram-stream.check-send(%u, 0x%08llx (%llu))\n", (unsigned int)fd, (unsigned long long)datagrams, (unsigned long long)datagrams_len);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Doutgoing0x2Ddatagram0x2Dstream0x2Esend)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd, wasm_ptr_t datagrams, wasm_size_t datagrams_len, wasm_ptr_t result) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]outgoing-datagram-stream.check-send(%u, 0x%08llx (%llu))\n", (unsigned int)fd, (unsigned long long)datagrams, (unsigned long long)datagrams_len);
 
     wasi->check_bounds(result, 16);
 
@@ -4626,14 +4622,14 @@ extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Doutgoing
     wasi->ref<uint8_t>(result + 8) = WASI_NETWORK_ERROR_NOT_SUPPORTED;
 }
 
-extern "C" wasm_resource_t w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bmethod0x5Doutgoing0x2Ddatagram0x2Dstream0x2Esubscribe(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[method]outgoing-datagram-stream.subscribe(%u)\n", (unsigned int)fd);
+extern "C" wasm_resource_t WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bmethod0x5Doutgoing0x2Ddatagram0x2Dstream0x2Esubscribe)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[method]outgoing-datagram-stream.subscribe(%u)\n", (unsigned int)fd);
     LOG_PRINTF(RETRO_LOG_DEBUG, "WASI resource created: pollable(%u) -> outgoing datagram stream %u\n", (unsigned int)fd, (unsigned int)fd);
     return fd;
 }
 
-extern "C" void w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0_0x5Bresource0x2Ddrop0x5Doutgoing0x2Ddatagram0x2Dstream(struct w2c_wasi0x3Asockets0x2Fudp0x4000x2E20x2E0 *wasi, wasm_resource_t fd) {
-    LOG_PRINTF(RETRO_LOG_DEBUG, "wasi:sockets/udp@0.2.0::[resource-drop]outgoing-datagram-stream(%u)", (unsigned int)fd);
+extern "C" void WASI_FUNCTION(WASIP2_INTERFACE_SOCKETS_UDP, 0x5Bresource0x2Ddrop0x5Doutgoing0x2Ddatagram0x2Dstream)(struct WASIP2_INTERFACE_SOCKETS_UDP *wasi, wasm_resource_t fd) {
+    LOG_PRINTF(RETRO_LOG_DEBUG, WASIP2_INTERFACESTRING_SOCKETS_UDP "::[resource-drop]outgoing-datagram-stream(%u)", (unsigned int)fd);
 }
 
 #ifndef MKXPZ_SANDBOX_SERIAL_WASI_H
