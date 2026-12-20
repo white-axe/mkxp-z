@@ -253,7 +253,6 @@ prelude = textwrap.dedent(f'''\
 
     #include <cstdarg>
     #include "mkxp-sandbox-bindgen.h"
-    #include "mkxp-polyfill.h"
 
     #define _SBINDGEN_SLOT(slot_index) (bind.ref<typename slot_type<(slot_index), slots>::type>(bind.stack_pointer() + slot_offset<(slot_index), slots>::value))
 

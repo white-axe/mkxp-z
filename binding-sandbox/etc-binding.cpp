@@ -21,7 +21,6 @@
 
 #include "etc-binding.h"
 #include "serializable-binding.h"
-#include "mkxp-polyfill.h" // std::sprintf
 #include "etc.h"
 #include "sharedstate.h"
 

@@ -24,7 +24,6 @@
 #include "wasi.h"
 #include <mkxp-sandbox.h>
 #include <mkxp-sandbox-instantiate-args.h>
-#include "mkxp-polyfill.h"
 #include "forced-assert.h"
 #include "sandbox.h"
 #include "core.h"
