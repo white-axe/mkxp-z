@@ -841,10 +841,12 @@ static const struct retro_core_option_v2_definition core_option_definitions[] = 
             "If enabled, the A and B buttons on the RetroPad will be swapped,"
             " and the X and Y buttons on the RetroPad will be swapped."
             " This can be useful if your libretro frontend gets your A and B buttons and X and Y buttons wrong."
+            " (default: disabled)"
         ),
         nullptr,
         "input",
         {
+            {"default", "Default"},
             {"enabled", "Enabled"},
             {"disabled", "Disabled"},
             {nullptr, nullptr},
