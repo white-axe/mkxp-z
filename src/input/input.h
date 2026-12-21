@@ -95,6 +95,7 @@ enum mkxp_input_retro_mapping_type {
 	BUTTON,
 	JOYPAD,
 	LIGHTGUN,
+	ANALOG,
 	MOUSE,
 };
 

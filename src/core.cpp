@@ -661,6 +661,8 @@ static void update_simple_core_options() {
                 mkxpButtonMapping[i][j] = {JOYPAD, id, port};
             } else if (std::sscanf(value, "lightgun-%hhu-%hhu\n", &id, &port) == 2) {
                 mkxpButtonMapping[i][j] = {LIGHTGUN, id, port};
+            } else if (std::sscanf(value, "analog-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpButtonMapping[i][j] = {ANALOG, id, port};
             } else if (std::sscanf(value, "mouse-%hhu-%hhu\n", &id, &port) == 2) {
                 mkxpButtonMapping[i][j] = {MOUSE, id, port};
             } else {
@@ -693,6 +695,8 @@ static void update_simple_core_options() {
                 mkxpScancodeMapping[i][j] = {JOYPAD, id, port};
             } else if (std::sscanf(value, "lightgun-%hhu-%hhu\n", &id, &port) == 2) {
                 mkxpScancodeMapping[i][j] = {LIGHTGUN, id, port};
+            } else if (std::sscanf(value, "analog-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpScancodeMapping[i][j] = {ANALOG, id, port};
             } else if (std::sscanf(value, "mouse-%hhu-%hhu\n", &id, &port) == 2) {
                 mkxpScancodeMapping[i][j] = {MOUSE, id, port};
             } else {
@@ -725,6 +729,8 @@ static void update_simple_core_options() {
                 mkxpControllerMapping[i][j] = {JOYPAD, id, port};
             } else if (std::sscanf(value, "lightgun-%hhu-%hhu\n", &id, &port) == 2) {
                 mkxpControllerMapping[i][j] = {LIGHTGUN, id, port};
+            } else if (std::sscanf(value, "analog-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpControllerMapping[i][j] = {ANALOG, id, port};
             } else if (std::sscanf(value, "mouse-%hhu-%hhu\n", &id, &port) == 2) {
                 mkxpControllerMapping[i][j] = {MOUSE, id, port};
             } else {

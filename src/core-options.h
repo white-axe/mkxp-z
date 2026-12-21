@@ -137,6 +137,14 @@ static const struct retro_core_option_v2_category core_option_categories[] = {
     {"lightgun-10-0", "Gun Down on Port 1"}, \
     {"lightgun-11-0", "Gun Left on Port 1"}, \
     {"lightgun-12-0", "Gun Right on Port 1"}, \
+    {"analog-2-0", "Left Stick Up on Port 1"}, \
+    {"analog-3-0", "Left Stick Down on Port 1"}, \
+    {"analog-0-0", "Left Stick Left on Port 1"}, \
+    {"analog-1-0", "Left Stick Right on Port 1"}, \
+    {"analog-6-0", "Right Stick Up on Port 1"}, \
+    {"analog-7-0", "Right Stick Down on Port 1"}, \
+    {"analog-4-0", "Right Stick Left on Port 1"}, \
+    {"analog-5-0", "Right Stick Right on Port 1"}, \
     {"mouse-2-0", "Primary Mouse Button on Port 1"}, \
     {"mouse-3-0", "Secondary Mouse Button on Port 1"}, \
     {"mouse-6-0", "Middle Mouse Button on Port 1"}, \
@@ -169,43 +177,19 @@ static const struct retro_core_option_v2_category core_option_categories[] = {
     {"lightgun-10-1", "Gun Down on Port 2"}, \
     {"lightgun-11-1", "Gun Left on Port 2"}, \
     {"lightgun-12-1", "Gun Right on Port 2"}, \
+    {"analog-2-1", "Left Stick Up on Port 2"}, \
+    {"analog-3-1", "Left Stick Down on Port 2"}, \
+    {"analog-0-1", "Left Stick Left on Port 2"}, \
+    {"analog-1-1", "Left Stick Right on Port 2"}, \
+    {"analog-6-1", "Right Stick Up on Port 2"}, \
+    {"analog-7-1", "Right Stick Down on Port 2"}, \
+    {"analog-4-1", "Right Stick Left on Port 2"}, \
+    {"analog-5-1", "Right Stick Right on Port 2"}, \
     {"mouse-2-1", "Primary Mouse Button on Port 2"}, \
     {"mouse-3-1", "Secondary Mouse Button on Port 2"}, \
     {"mouse-6-1", "Middle Mouse Button on Port 2"}, \
     {"mouse-9-1", "Mouse Button 4 on Port 2"}, \
     {"mouse-10-1", "Mouse Button 5 on Port 2"}, \
-    {"joypad-8-2", "A on Port 3"}, \
-    {"joypad-0-2", "B on Port 3"}, \
-    {"joypad-9-2", "X on Port 3"}, \
-    {"joypad-1-2", "Y on Port 3"}, \
-    {"joypad-10-2", "L1 on Port 3"}, \
-    {"joypad-11-2", "R1 on Port 3"}, \
-    {"joypad-12-2", "L2 on Port 3"}, \
-    {"joypad-13-2", "R2 on Port 3"}, \
-    {"joypad-14-2", "L3 on Port 3"}, \
-    {"joypad-15-2", "R3 on Port 3"}, \
-    {"joypad-2-2", "Select on Port 3"}, \
-    {"joypad-3-2", "Start on Port 3"}, \
-    {"joypad-4-2", "Up on Port 3"}, \
-    {"joypad-5-2", "Down on Port 3"}, \
-    {"joypad-6-2", "Left on Port 3"}, \
-    {"joypad-7-2", "Right on Port 3"}, \
-    {"lightgun-2-2", "Gun Trigger on Port 3"}, \
-    {"lightgun-16-2", "Gun Reload on Port 3"}, \
-    {"lightgun-3-2", "Gun A on Port 3"}, \
-    {"lightgun-4-2", "Gun B on Port 3"}, \
-    {"lightgun-8-2", "Gun C on Port 3"}, \
-    {"lightgun-7-2", "Gun Select on Port 3"}, \
-    {"lightgun-6-2", "Gun Start on Port 3"}, \
-    {"lightgun-9-2", "Gun Up on Port 3"}, \
-    {"lightgun-10-2", "Gun Down on Port 3"}, \
-    {"lightgun-11-2", "Gun Left on Port 3"}, \
-    {"lightgun-12-2", "Gun Right on Port 3"}, \
-    {"mouse-2-2", "Primary Mouse Button on Port 3"}, \
-    {"mouse-3-2", "Secondary Mouse Button on Port 3"}, \
-    {"mouse-6-2", "Middle Mouse Button on Port 3"}, \
-    {"mouse-9-2", "Mouse Button 4 on Port 3"}, \
-    {"mouse-10-2", "Mouse Button 5 on Port 3"}, \
 
 static const struct retro_core_option_v2_definition core_option_definitions[] = {
     {

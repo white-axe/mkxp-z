@@ -28,6 +28,7 @@
 #define JOYPAD_BUTTON_MAX 16
 #define REPEAT_START (rgssVer >= 2 ? 0.375 : 0.400)
 #define REPEAT_DELAY 0.1
+#define JAXIS_THRESHOLD 0x4000
 
 #define DIRINDEX_TO_BUTTONCODE(dir) (((dir) + 1) * 2)
 #define BUTTONCODE_TO_DIRINDEX(button) ((button) / 2 - 1)
@@ -1135,6 +1136,11 @@ struct InputPrivate
 
                 case LIGHTGUN:
                     if (binding.port < NUM_INPUT_PORTS && lightgunStates[binding.port] & (1 << binding.id))
+                        return true;
+                    break;
+
+                case ANALOG:
+                    if (binding.port < NUM_INPUT_PORTS && binding.id < 8 && (binding.id % 2 == 0 ? analogStates[binding.id / 2] < JAXIS_THRESHOLD : analogStates[binding.id / 2] > JAXIS_THRESHOLD))
                         return true;
                     break;
 
