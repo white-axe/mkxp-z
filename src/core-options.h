@@ -46,6 +46,11 @@ static const struct retro_core_option_v2_category core_option_categories[] = {
         "Configure fonts and how text is rendered on the screen.",
     },
     {
+        "input",
+        "Input",
+        "Configure how the game engine interacts with the mouse, keyboard and game controllers.",
+    },
+    {
         "button",
         "Button Bindings",
         "Choose the RetroPad inputs that are mapped to each RGSS button.",
@@ -827,6 +832,24 @@ static const struct retro_core_option_v2_definition core_option_definitions[] = 
             {nullptr, nullptr},
         },
         "default",
+    },
+    {
+        "mkxp-z_swapButtons",
+        "Swap A and B buttons",
+        nullptr,
+        (
+            "If enabled, the A and B buttons on the RetroPad will be swapped,"
+            " and the X and Y buttons on the RetroPad will be swapped."
+            " This can be useful if your libretro frontend gets your A and B buttons and X and Y buttons wrong."
+        ),
+        nullptr,
+        "input",
+        {
+            {"enabled", "Enabled"},
+            {"disabled", "Disabled"},
+            {nullptr, nullptr},
+        },
+        "disabled",
     },
     {
         "mkxp-z_button-13",

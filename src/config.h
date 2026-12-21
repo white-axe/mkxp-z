@@ -236,6 +236,7 @@ struct Config {
     std::string customDataPath;
 #endif // MKXPZ_RETRO
     bool loadFontsIntoMemory;
+    bool swapButtons;
     
     Config();
     

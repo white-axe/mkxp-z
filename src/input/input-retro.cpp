@@ -1089,7 +1089,19 @@ struct InputPrivate
                 case JOYPAD:
                     if (mapping[buttonOrScancodeOrControllerButton].port >= NUM_INPUT_PORTS)
                         return false;
-                    return joypadStates[mapping[buttonOrScancodeOrControllerButton].port] & (1 << mapping[buttonOrScancodeOrControllerButton].id);
+                    {
+                        uint8_t button_id = mapping[buttonOrScancodeOrControllerButton].id;
+                        if (shState->config().swapButtons) {
+                            switch (button_id) {
+                                case RETRO_DEVICE_ID_JOYPAD_A: button_id = RETRO_DEVICE_ID_JOYPAD_B; break;
+                                case RETRO_DEVICE_ID_JOYPAD_B: button_id = RETRO_DEVICE_ID_JOYPAD_A; break;
+                                case RETRO_DEVICE_ID_JOYPAD_X: button_id = RETRO_DEVICE_ID_JOYPAD_Y; break;
+                                case RETRO_DEVICE_ID_JOYPAD_Y: button_id = RETRO_DEVICE_ID_JOYPAD_X; break;
+                                default: break;
+                            }
+                        }
+                        return joypadStates[mapping[buttonOrScancodeOrControllerButton].port] & (1 << button_id);
+                    }
 
                 case LIGHTGUN:
                     if (mapping[buttonOrScancodeOrControllerButton].port >= NUM_INPUT_PORTS)

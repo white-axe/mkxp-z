@@ -170,7 +170,8 @@ static json::value readConfFile(const char *path) {
 #define CONF_FILE "mkxp.json"
 
 Config::Config() :
-    loadFontsIntoMemory(false)
+    loadFontsIntoMemory(false),
+    swapButtons(false)
 {}
 
 void Config::read(int argc, char *argv[], int forceRgssVersion) {
