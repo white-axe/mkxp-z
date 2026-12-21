@@ -82,7 +82,7 @@ extern std::unordered_map<std::string, SDL_GameControllerButton> strToGCButton;
 struct InputPrivate;
 struct RGSSThreadData;
 
-#define NUM_INPUT_PORTS 3
+#define NUM_INPUT_PORTS 4
 #define NUM_BUTTONCODES 43
 #define NUM_SCANCODES 291
 #define NUM_CONTROLLER_BUTTONS 21

@@ -1050,7 +1050,7 @@ struct InputPrivate
 
     void updateMouse()
     {
-        for (uint8_t port = 0; port < 3; ++port)
+        for (uint8_t port = 0; port < NUM_INPUT_PORTS; ++port)
         {
             mouseStates[port] = mkxp_retro::input_state(port, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_LEFT) ? 1 << RETRO_DEVICE_ID_MOUSE_LEFT : 0;
             mouseStates[port] |= mkxp_retro::input_state(port, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_RIGHT) ? 1 << RETRO_DEVICE_ID_MOUSE_RIGHT : 0;
