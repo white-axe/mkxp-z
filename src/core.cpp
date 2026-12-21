@@ -623,6 +623,21 @@ static void update_simple_core_options() {
         thread_data->config.swapButtons = !std::strcmp(value, "enabled");
     }
 
+    {
+        const char *value = get_core_option("mkxp-z_enableRetroPadButtonBindings");
+        thread_data->config.enableRetroPadButtonBindings = std::strcmp(value, "disabled");
+    }
+
+    {
+        const char *value = get_core_option("mkxp-z_enableRetroPadKeyboardBindings");
+        thread_data->config.enableRetroPadKeyboardBindings = !std::strcmp(value, "enabled");
+    }
+
+    {
+        const char *value = get_core_option("mkxp-z_enableRetroPadControllerBindings");
+        thread_data->config.enableRetroPadControllerBindings = !std::strcmp(value, "enabled");
+    }
+
     for (size_t i = 0; i < NUM_BUTTONCODES; ++i) {
         if (mkxpDefaultButtonMapping[i].type == DEFAULT) {
             LOG_PRINTF(RETRO_LOG_DEBUG, "Skipping nonexistent button code %llu\n", (unsigned long long)i);

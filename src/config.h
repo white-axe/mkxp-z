@@ -237,6 +237,9 @@ struct Config {
 #endif // MKXPZ_RETRO
     bool loadFontsIntoMemory;
     bool swapButtons;
+    bool enableRetroPadButtonBindings;
+    bool enableRetroPadKeyboardBindings;
+    bool enableRetroPadControllerBindings;
     
     Config();
     

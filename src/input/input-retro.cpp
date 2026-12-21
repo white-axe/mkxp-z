@@ -1062,6 +1062,17 @@ struct InputPrivate
 
     template <bool isScancode, bool isControllerButton> bool getMappedState(uint16_t buttonOrScancodeOrControllerButton)
     {
+        if (isScancode) {
+            if (!shState->config().enableRetroPadKeyboardBindings)
+                return false;
+        } else if (isControllerButton) {
+            if (!shState->config().enableRetroPadControllerBindings)
+                return false;
+        } else {
+            if (!shState->config().enableRetroPadButtonBindings)
+                return false;
+        }
+
         if (buttonOrScancodeOrControllerButton >= (isScancode ? NUM_SCANCODES : isControllerButton ? NUM_CONTROLLER_BUTTONS : NUM_BUTTONCODES))
             return false;
 

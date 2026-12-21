@@ -852,6 +852,63 @@ static const struct retro_core_option_v2_definition core_option_definitions[] = 
         "disabled",
     },
     {
+        "mkxp-z_enableRetroPadButtonBindings",
+        "RetroPad Button Bindings",
+        nullptr,
+        (
+            "Global toggle for the RetroPad button bindings."
+            " If this option is disabled, the RetroPad will not control the RGSS buttons."
+            " (default: enabled)"
+        ),
+        nullptr,
+        "input",
+        {
+            {"default", "Default"},
+            {"enabled", "Enabled"},
+            {"disabled", "Disabled"},
+            {nullptr, nullptr},
+        },
+        "default",
+    },
+    {
+        "mkxp-z_enableRetroPadKeyboardBindings",
+        "RetroPad Keyboard Bindings",
+        nullptr,
+        (
+            "Global toggle for the RetroPad keyboard bindings."
+            " If this option is disabled, the RetroPad will not control the game engine's emulated keyboard."
+            " (default: disabled)"
+        ),
+        nullptr,
+        "input",
+        {
+            {"default", "Default"},
+            {"enabled", "Enabled"},
+            {"disabled", "Disabled"},
+            {nullptr, nullptr},
+        },
+        "default",
+    },
+    {
+        "mkxp-z_enableRetroPadControllerBindings",
+        "RetroPad Controller Bindings",
+        nullptr,
+        (
+            "Global toggle for the RetroPad controller bindings."
+            " If this option is disabled, the RetroPad will not control the game engine's emulated game controller."
+            " (default: disabled)"
+        ),
+        nullptr,
+        "input",
+        {
+            {"default", "Default"},
+            {"enabled", "Enabled"},
+            {"disabled", "Disabled"},
+            {nullptr, nullptr},
+        },
+        "default",
+    },
+    {
         "mkxp-z_button-13",
         "Input::C Button Binding",
         "Input::C",

@@ -171,7 +171,10 @@ static json::value readConfFile(const char *path) {
 
 Config::Config() :
     loadFontsIntoMemory(false),
-    swapButtons(false)
+    swapButtons(false),
+    enableRetroPadButtonBindings(false),
+    enableRetroPadKeyboardBindings(false),
+    enableRetroPadControllerBindings(false)
 {}
 
 void Config::read(int argc, char *argv[], int forceRgssVersion) {
