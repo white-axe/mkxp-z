@@ -835,7 +835,7 @@ static const struct retro_core_option_v2_definition core_option_definitions[] = 
     },
     {
         "mkxp-z_swapButtons",
-        "Swap A and B buttons",
+        "Swap A and B Buttons",
         nullptr,
         (
             "If enabled, the A and B buttons on the RetroPad will be swapped,"
