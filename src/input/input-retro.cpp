@@ -935,6 +935,7 @@ struct InputPrivate
 {
     uint16_t joypadStates[NUM_INPUT_PORTS];
     uint32_t lightgunStates[NUM_INPUT_PORTS];
+    int16_t analogStates[6];
     uint16_t mouseStates[NUM_INPUT_PORTS];
     int16_t mouseX;
     int16_t mouseY;
@@ -1035,6 +1036,16 @@ struct InputPrivate
             lightgunStates[port] = mkxp_retro::input_state(port, RETRO_DEVICE_LIGHTGUN, 0, RETRO_DEVICE_ID_LIGHTGUN_DPAD_RIGHT) ? 1 << RETRO_DEVICE_ID_LIGHTGUN_DPAD_RIGHT : 0;
             lightgunStates[port] = mkxp_retro::input_state(port, RETRO_DEVICE_LIGHTGUN, 0, RETRO_DEVICE_ID_LIGHTGUN_RELOAD) ? 1 << RETRO_DEVICE_ID_LIGHTGUN_RELOAD : 0;
         }
+    }
+
+    void updateAnalog()
+    {
+        analogStates[0] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X);
+        analogStates[1] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y);
+        analogStates[2] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_X);
+        analogStates[3] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_Y);
+        analogStates[4] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_BUTTON, RETRO_DEVICE_ID_JOYPAD_L2);
+        analogStates[5] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_BUTTON, RETRO_DEVICE_ID_JOYPAD_R2);
     }
 
     void updateMouse()
@@ -1431,6 +1442,7 @@ void Input::update()
     mkxp_retro::input_polled = true;
     p->updateJoypad();
     p->updateLightgun();
+    p->updateAnalog();
     p->updateMouse();
     p->updateKeyboard();
     p->updateButtonStates();
@@ -1559,17 +1571,20 @@ unsigned int Input::rawButtonStatesLength()
 
 int16_t *Input::rawAxes()
 {
-    return nullptr; // TODO
+    return p->analogStates;
 }
 
 unsigned int Input::rawAxesLength()
 {
-    return 0; // TODO
+    return sizeof p->analogStates / sizeof *p->analogStates;
 }
 
 short Input::getControllerAxisValue(SDL_GameControllerAxis axis)
 {
-    return 0; // TODO
+    if (axis < 0 || (uint32_t)axis >= rawAxesLength())
+        return 0;
+
+    return rawAxes()[axis];
 }
 
 int Input::dir4Value()
