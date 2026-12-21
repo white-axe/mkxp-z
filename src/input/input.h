@@ -86,6 +86,7 @@ struct RGSSThreadData;
 #define NUM_BUTTONCODES 43
 #define NUM_SCANCODES 291
 #define NUM_CONTROLLER_BUTTONS 21
+#define NUM_BINDINGS_PER_INPUT 4
 
 #ifdef MKXPZ_RETRO
 enum mkxp_input_retro_mapping_type {
@@ -103,12 +104,12 @@ struct mkxp_input_retro_binding {
 	uint8_t port;
 };
 
-extern struct mkxp_input_retro_binding mkxpButtonMapping[NUM_BUTTONCODES];
-extern const struct mkxp_input_retro_binding mkxpDefaultButtonMapping[NUM_BUTTONCODES];
-extern struct mkxp_input_retro_binding mkxpScancodeMapping[NUM_SCANCODES];
-extern const struct mkxp_input_retro_binding mkxpDefaultScancodeMapping[NUM_SCANCODES];
-extern struct mkxp_input_retro_binding mkxpControllerMapping[NUM_CONTROLLER_BUTTONS];
-extern const struct mkxp_input_retro_binding mkxpDefaultControllerMapping[NUM_CONTROLLER_BUTTONS];
+extern struct mkxp_input_retro_binding mkxpButtonMapping[NUM_BUTTONCODES][NUM_BINDINGS_PER_INPUT];
+extern const struct mkxp_input_retro_binding mkxpDefaultButtonMapping[NUM_BUTTONCODES][NUM_BINDINGS_PER_INPUT];
+extern struct mkxp_input_retro_binding mkxpScancodeMapping[NUM_SCANCODES][NUM_BINDINGS_PER_INPUT];
+extern const struct mkxp_input_retro_binding mkxpDefaultScancodeMapping[NUM_SCANCODES][NUM_BINDINGS_PER_INPUT];
+extern struct mkxp_input_retro_binding mkxpControllerMapping[NUM_CONTROLLER_BUTTONS][NUM_BINDINGS_PER_INPUT];
+extern const struct mkxp_input_retro_binding mkxpDefaultControllerMapping[NUM_CONTROLLER_BUTTONS][NUM_BINDINGS_PER_INPUT];
 #endif // MKXPZ_RETRO
 
 class Input

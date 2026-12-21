@@ -29,6 +29,7 @@
 #include <cstdarg>
 #include <cstring>
 #include <functional>
+#include <sstream>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -639,66 +640,96 @@ static void update_simple_core_options() {
     }
 
     for (size_t i = 0; i < NUM_BUTTONCODES; ++i) {
-        if (mkxpDefaultButtonMapping[i].type == DEFAULT) {
+        if (mkxpDefaultButtonMapping[i][0].type == DEFAULT) {
             LOG_PRINTF(RETRO_LOG_DEBUG, "Skipping nonexistent button code %llu\n", (unsigned long long)i);
             continue;
         }
-        const char *value = get_core_option((std::string("mkxp-z_button-") + std::to_string(i)).c_str());
-        unsigned char id, port;
-        if (std::strcmp(value, "none") == 0) {
-            mkxpButtonMapping[i] = {NONE};
-        } else if (std::sscanf(value, "joypad-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpButtonMapping[i] = {JOYPAD, id, port};
-        } else if (std::sscanf(value, "lightgun-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpButtonMapping[i] = {LIGHTGUN, id, port};
-        } else if (std::sscanf(value, "mouse-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpButtonMapping[i] = {MOUSE, id, port};
-        } else {
-            mkxpButtonMapping[i] = {};
+        for (size_t j = 0; j < NUM_BINDINGS_PER_INPUT; ++j) {
+            const char *value;
+            {
+                std::stringstream core_option_name;
+                core_option_name << "mkxp-z_button-" << i;
+                if (j != 0) {
+                    core_option_name << "-" << j;
+                }
+                value = get_core_option(core_option_name.str().c_str());
+            }
+            unsigned char id, port;
+            if (std::strcmp(value, "none") == 0) {
+                mkxpButtonMapping[i][j] = {NONE};
+            } else if (std::sscanf(value, "joypad-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpButtonMapping[i][j] = {JOYPAD, id, port};
+            } else if (std::sscanf(value, "lightgun-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpButtonMapping[i][j] = {LIGHTGUN, id, port};
+            } else if (std::sscanf(value, "mouse-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpButtonMapping[i][j] = {MOUSE, id, port};
+            } else {
+                mkxpButtonMapping[i][j] = {};
+            }
         }
     }
 
     for (size_t i = 0; i < NUM_SCANCODES; ++i) {
-        if (mkxpDefaultScancodeMapping[i].type == DEFAULT) {
+        if (mkxpDefaultScancodeMapping[i][0].type == DEFAULT) {
             LOG_PRINTF(RETRO_LOG_DEBUG, "Skipping nonexistent scancode %llu\n", (unsigned long long)i);
             continue;
         }
-        const char *value = get_core_option((std::string("mkxp-z_scancode-") + std::to_string(i)).c_str());
-        unsigned char id, port;
-        if (std::strcmp(value, "none") == 0) {
-            mkxpScancodeMapping[i] = {NONE};
-        } else if (std::sscanf(value, "button-%hhu\n", &id) == 1) {
-            mkxpScancodeMapping[i] = {BUTTON, id};
-        } else if (std::sscanf(value, "joypad-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpScancodeMapping[i] = {JOYPAD, id, port};
-        } else if (std::sscanf(value, "lightgun-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpScancodeMapping[i] = {LIGHTGUN, id, port};
-        } else if (std::sscanf(value, "mouse-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpScancodeMapping[i] = {MOUSE, id, port};
-        } else {
-            mkxpScancodeMapping[i] = {};
+        for (size_t j = 0; j < NUM_BINDINGS_PER_INPUT; ++j) {
+            const char *value;
+            {
+                std::stringstream core_option_name;
+                core_option_name << "mkxp-z_scancode-" << i;
+                if (j != 0) {
+                    core_option_name << "-" << j;
+                }
+                value = get_core_option(core_option_name.str().c_str());
+            }
+            unsigned char id, port;
+            if (std::strcmp(value, "none") == 0) {
+                mkxpScancodeMapping[i][j] = {NONE};
+            } else if (std::sscanf(value, "button-%hhu\n", &id) == 1) {
+                mkxpScancodeMapping[i][j] = {BUTTON, id};
+            } else if (std::sscanf(value, "joypad-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpScancodeMapping[i][j] = {JOYPAD, id, port};
+            } else if (std::sscanf(value, "lightgun-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpScancodeMapping[i][j] = {LIGHTGUN, id, port};
+            } else if (std::sscanf(value, "mouse-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpScancodeMapping[i][j] = {MOUSE, id, port};
+            } else {
+                mkxpScancodeMapping[i][j] = {};
+            }
         }
     }
 
     for (size_t i = 0; i < NUM_CONTROLLER_BUTTONS; ++i) {
-        if (mkxpDefaultControllerMapping[i].type == DEFAULT) {
+        if (mkxpDefaultControllerMapping[i][0].type == DEFAULT) {
             LOG_PRINTF(RETRO_LOG_DEBUG, "Skipping nonexistent controller button %llu\n", (unsigned long long)i);
             continue;
         }
-        const char *value = get_core_option((std::string("mkxp-z_controller-") + std::to_string(i)).c_str());
-        unsigned char id, port;
-        if (std::strcmp(value, "none") == 0) {
-            mkxpControllerMapping[i] = {NONE};
-        } else if (std::sscanf(value, "button-%hhu\n", &id) == 1) {
-            mkxpControllerMapping[i] = {BUTTON, id};
-        } else if (std::sscanf(value, "joypad-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpControllerMapping[i] = {JOYPAD, id, port};
-        } else if (std::sscanf(value, "lightgun-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpControllerMapping[i] = {LIGHTGUN, id, port};
-        } else if (std::sscanf(value, "mouse-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpControllerMapping[i] = {MOUSE, id, port};
-        } else {
-            mkxpControllerMapping[i] = {};
+        for (size_t j = 0; j < NUM_BINDINGS_PER_INPUT; ++j) {
+            const char *value;
+            {
+                std::stringstream core_option_name;
+                core_option_name << "mkxp-z_scancode-" << i;
+                if (j != 0) {
+                    core_option_name << "-" << j;
+                }
+                value = get_core_option(core_option_name.str().c_str());
+            }
+            unsigned char id, port;
+            if (std::strcmp(value, "none") == 0) {
+                mkxpControllerMapping[i][j] = {NONE};
+            } else if (std::sscanf(value, "button-%hhu\n", &id) == 1) {
+                mkxpControllerMapping[i][j] = {BUTTON, id};
+            } else if (std::sscanf(value, "joypad-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpControllerMapping[i][j] = {JOYPAD, id, port};
+            } else if (std::sscanf(value, "lightgun-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpControllerMapping[i][j] = {LIGHTGUN, id, port};
+            } else if (std::sscanf(value, "mouse-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpControllerMapping[i][j] = {MOUSE, id, port};
+            } else {
+                mkxpControllerMapping[i][j] = {};
+            }
         }
     }
 }
