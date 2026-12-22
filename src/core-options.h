@@ -2177,7 +2177,7 @@ static const struct retro_core_option_v2_definition core_option_definitions[] = 
         nullptr,
         "button",
         {
-            {"default", "Default (None)"},
+            {"default", "Default (Left Stick Down on Port 1)"},
             {"none", "None"},
             RETROPAD_OPTIONS
             {nullptr, nullptr},
@@ -2237,7 +2237,7 @@ static const struct retro_core_option_v2_definition core_option_definitions[] = 
         nullptr,
         "button",
         {
-            {"default", "Default (None)"},
+            {"default", "Default (Left Stick Left on Port 1)"},
             {"none", "None"},
             RETROPAD_OPTIONS
             {nullptr, nullptr},
@@ -2297,7 +2297,7 @@ static const struct retro_core_option_v2_definition core_option_definitions[] = 
         nullptr,
         "button",
         {
-            {"default", "Default (None)"},
+            {"default", "Default (Left Stick Right on Port 1)"},
             {"none", "None"},
             RETROPAD_OPTIONS
             {nullptr, nullptr},
@@ -2357,7 +2357,7 @@ static const struct retro_core_option_v2_definition core_option_definitions[] = 
         nullptr,
         "button",
         {
-            {"default", "Default (None)"},
+            {"default", "Default (Left Stick Up on Port 1)"},
             {"none", "None"},
             RETROPAD_OPTIONS
             {nullptr, nullptr},
