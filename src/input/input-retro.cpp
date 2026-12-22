@@ -1589,9 +1589,13 @@ unsigned int Input::rawButtonStatesLength()
     return NUM_CONTROLLER_BUTTONS;
 }
 
-int16_t *Input::rawAxes()
+const int16_t *Input::rawAxes()
 {
-    return p->analogStates;
+    if (shState->config().enableRetroPadControllerBindings)
+        return p->analogStates;
+
+    static const int16_t zeros[sizeof p->analogStates / sizeof *p->analogStates] = {};
+    return zeros;
 }
 
 unsigned int Input::rawAxesLength()

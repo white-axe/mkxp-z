@@ -165,7 +165,7 @@ public:
     unsigned int rawKeyStatesLength();
     uint8_t *rawButtonStates();
     unsigned int rawButtonStatesLength();
-    int16_t *rawAxes();
+    const int16_t *rawAxes();
     unsigned int rawAxesLength();
     
     short getControllerAxisValue(SDL_GameControllerAxis axis);
