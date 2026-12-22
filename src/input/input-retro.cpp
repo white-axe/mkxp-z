@@ -1140,7 +1140,7 @@ struct InputPrivate
                     break;
 
                 case ANALOG:
-                    if (binding.port < NUM_INPUT_PORTS && binding.id < 8 && (binding.id % 2 == 0 ? analogStates[binding.id / 2] < JAXIS_THRESHOLD : analogStates[binding.id / 2] > JAXIS_THRESHOLD))
+                    if (binding.port < NUM_INPUT_PORTS && binding.id < 8 && (binding.id % 2 == 0 ? analogStates[binding.id / 2] < -JAXIS_THRESHOLD : analogStates[binding.id / 2] > JAXIS_THRESHOLD))
                         return true;
                     break;
 
