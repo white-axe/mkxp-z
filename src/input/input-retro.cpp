@@ -291,7 +291,7 @@ const struct mkxp_input_retro_binding mkxpDefaultScancodeMapping[NUM_SCANCODES][
     /* KP_HEXADECIMAL */ {{NONE}, {NONE}, {NONE}, {NONE}},
     {}, {},
     /* LCTRL */ {{BUTTON, Input::Ctrl}, {NONE}, {NONE}, {NONE}},
-    /* LSHIFT */ {{BUTTON, Input::A}, {NONE}, {NONE}, {NONE}},
+    /* LSHIFT */ {{BUTTON, Input::Shift}, {BUTTON, Input::A}, {NONE}, {NONE}},
     /* LALT */ {{BUTTON, Input::Alt}, {NONE}, {NONE}, {NONE}},
     /* LGUI */ {{NONE}, {NONE}, {NONE}, {NONE}},
     /* RCTRL */ {{BUTTON, Input::Ctrl}, {NONE}, {NONE}, {NONE}},

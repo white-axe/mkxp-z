@@ -15522,7 +15522,7 @@ static const struct retro_core_option_v2_definition core_option_definitions[] = 
         nullptr,
         "scancode",
         {
-            {"default", "Default (Same as Input::A)"},
+            {"default", "Default (Same as Input::SHIFT)"},
             {"none", "None"},
             BUTTON_OPTIONS
             RETROPAD_OPTIONS
@@ -15538,7 +15538,7 @@ static const struct retro_core_option_v2_definition core_option_definitions[] = 
         nullptr,
         "scancode",
         {
-            {"default", "Default (None)"},
+            {"default", "Default (Same as Input::A)"},
             {"none", "None"},
             BUTTON_OPTIONS
             RETROPAD_OPTIONS
