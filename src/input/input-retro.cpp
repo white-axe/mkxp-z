@@ -936,7 +936,7 @@ struct InputPrivate
 {
     uint16_t joypadStates[NUM_INPUT_PORTS];
     uint32_t lightgunStates[NUM_INPUT_PORTS];
-    int16_t analogStates[6];
+    int16_t analogStates[NUM_INPUT_PORTS][6];
     uint16_t mouseStates[NUM_INPUT_PORTS];
     int16_t mouseX;
     int16_t mouseY;
@@ -1041,12 +1041,15 @@ struct InputPrivate
 
     void updateAnalog()
     {
-        analogStates[0] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X);
-        analogStates[1] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y);
-        analogStates[2] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_X);
-        analogStates[3] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_Y);
-        analogStates[4] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_BUTTON, RETRO_DEVICE_ID_JOYPAD_L2);
-        analogStates[5] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_BUTTON, RETRO_DEVICE_ID_JOYPAD_R2);
+        for (uint8_t port = 0; port < NUM_INPUT_PORTS; ++port)
+        {
+            analogStates[port][0] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X);
+            analogStates[port][1] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y);
+            analogStates[port][2] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_X);
+            analogStates[port][3] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_Y);
+            analogStates[port][4] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_BUTTON, RETRO_DEVICE_ID_JOYPAD_L2);
+            analogStates[port][5] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_BUTTON, RETRO_DEVICE_ID_JOYPAD_R2);
+        }
     }
 
     void updateMouse()
@@ -1140,7 +1143,7 @@ struct InputPrivate
                     break;
 
                 case ANALOG:
-                    if (binding.port < NUM_INPUT_PORTS && binding.id < 8 && (binding.id % 2 == 0 ? analogStates[binding.id / 2] < -JAXIS_THRESHOLD : analogStates[binding.id / 2] > JAXIS_THRESHOLD))
+                    if (binding.port < NUM_INPUT_PORTS && binding.id < 8 && (binding.id % 2 == 0 ? analogStates[binding.port][binding.id / 2] < -JAXIS_THRESHOLD : analogStates[binding.port][binding.id / 2] > JAXIS_THRESHOLD))
                         return true;
                     break;
 
@@ -1592,15 +1595,15 @@ unsigned int Input::rawButtonStatesLength()
 const int16_t *Input::rawAxes()
 {
     if (shState->config().enableRetroPadControllerBindings)
-        return p->analogStates;
+        return p->analogStates[0];
 
-    static const int16_t zeros[sizeof p->analogStates / sizeof *p->analogStates] = {};
+    static const int16_t zeros[sizeof p->analogStates[0] / sizeof *p->analogStates[0]] = {};
     return zeros;
 }
 
 unsigned int Input::rawAxesLength()
 {
-    return sizeof p->analogStates / sizeof *p->analogStates;
+    return sizeof p->analogStates[0] / sizeof *p->analogStates[0];
 }
 
 short Input::getControllerAxisValue(SDL_GameControllerAxis axis)
