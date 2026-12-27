@@ -72,6 +72,9 @@ enum SDL_JoystickPowerLevel
 	SDL_JOYSTICK_POWER_FULL = 4,
 	SDL_JOYSTICK_POWER_WIRED = 5,
 };
+
+extern std::unordered_map<std::string, int> strToScancode;
+extern std::unordered_map<std::string, int> strToGCButton;
 #else
 #include <SDL_gamecontroller.h>
 extern std::unordered_map<int, int> vKeyToScancode;
@@ -82,10 +85,11 @@ extern std::unordered_map<std::string, SDL_GameControllerButton> strToGCButton;
 struct InputPrivate;
 struct RGSSThreadData;
 
-#define NUM_INPUT_PORTS 3
+#define NUM_INPUT_PORTS 4
 #define NUM_BUTTONCODES 43
 #define NUM_SCANCODES 291
 #define NUM_CONTROLLER_BUTTONS 21
+#define NUM_BINDINGS_PER_INPUT 4
 
 #ifdef MKXPZ_RETRO
 enum mkxp_input_retro_mapping_type {
@@ -94,6 +98,7 @@ enum mkxp_input_retro_mapping_type {
 	BUTTON,
 	JOYPAD,
 	LIGHTGUN,
+	ANALOG,
 	MOUSE,
 };
 
@@ -103,12 +108,12 @@ struct mkxp_input_retro_binding {
 	uint8_t port;
 };
 
-extern struct mkxp_input_retro_binding mkxpButtonMapping[NUM_BUTTONCODES];
-extern const struct mkxp_input_retro_binding mkxpDefaultButtonMapping[NUM_BUTTONCODES];
-extern struct mkxp_input_retro_binding mkxpScancodeMapping[NUM_SCANCODES];
-extern const struct mkxp_input_retro_binding mkxpDefaultScancodeMapping[NUM_SCANCODES];
-extern struct mkxp_input_retro_binding mkxpControllerMapping[NUM_CONTROLLER_BUTTONS];
-extern const struct mkxp_input_retro_binding mkxpDefaultControllerMapping[NUM_CONTROLLER_BUTTONS];
+extern struct mkxp_input_retro_binding mkxpButtonMapping[NUM_BUTTONCODES][NUM_BINDINGS_PER_INPUT];
+extern const struct mkxp_input_retro_binding mkxpDefaultButtonMapping[NUM_BUTTONCODES][NUM_BINDINGS_PER_INPUT];
+extern struct mkxp_input_retro_binding mkxpScancodeMapping[NUM_SCANCODES][NUM_BINDINGS_PER_INPUT];
+extern const struct mkxp_input_retro_binding mkxpDefaultScancodeMapping[NUM_SCANCODES][NUM_BINDINGS_PER_INPUT];
+extern struct mkxp_input_retro_binding mkxpControllerMapping[NUM_CONTROLLER_BUTTONS][NUM_BINDINGS_PER_INPUT];
+extern const struct mkxp_input_retro_binding mkxpDefaultControllerMapping[NUM_CONTROLLER_BUTTONS][NUM_BINDINGS_PER_INPUT];
 #endif // MKXPZ_RETRO
 
 class Input
@@ -163,7 +168,7 @@ public:
     unsigned int rawKeyStatesLength();
     uint8_t *rawButtonStates();
     unsigned int rawButtonStatesLength();
-    int16_t *rawAxes();
+    const int16_t *rawAxes();
     unsigned int rawAxesLength();
     
     short getControllerAxisValue(SDL_GameControllerAxis axis);

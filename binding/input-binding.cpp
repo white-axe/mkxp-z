@@ -483,7 +483,7 @@ RB_METHOD(inputControllerRawAxes) {
     RB_UNUSED_PARAM;
     
     VALUE ret = rb_ary_new();
-    int16_t *states = shState->input().rawAxes();
+    const int16_t *states = shState->input().rawAxes();
     
     for (unsigned int i = 0; i < shState->input().rawAxesLength(); i++)
         rb_ary_push(ret, rb_float_new(states[i] / 32767.0));

@@ -28,315 +28,316 @@
 #define JOYPAD_BUTTON_MAX 16
 #define REPEAT_START (rgssVer >= 2 ? 0.375 : 0.400)
 #define REPEAT_DELAY 0.1
+#define JAXIS_THRESHOLD 0x4000
 
 #define DIRINDEX_TO_BUTTONCODE(dir) (((dir) + 1) * 2)
 #define BUTTONCODE_TO_DIRINDEX(button) ((button) / 2 - 1)
 
-const struct mkxp_input_retro_binding mkxpDefaultButtonMapping[NUM_BUTTONCODES] = {
+const struct mkxp_input_retro_binding mkxpDefaultButtonMapping[NUM_BUTTONCODES][NUM_BINDINGS_PER_INPUT] = {
     {},
     {},
-    /* Input::Down */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_DOWN},
+    /* Input::Down */ {{JOYPAD, RETRO_DEVICE_ID_JOYPAD_DOWN}, {ANALOG, 4}, {NONE}, {NONE}},
     {},
-    /* Input::Left */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_LEFT},
+    /* Input::Left */ {{JOYPAD, RETRO_DEVICE_ID_JOYPAD_LEFT}, {ANALOG, 0}, {NONE}, {NONE}},
     {},
-    /* Input::Right */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_RIGHT},
+    /* Input::Right */ {{JOYPAD, RETRO_DEVICE_ID_JOYPAD_RIGHT}, {ANALOG, 1}, {NONE}, {NONE}},
     {},
-    /* Input::Up */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_UP},
-    {},
-    {},
-    /* Input::A */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_X},
-    /* Input::B */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_B},
-    /* Input::C */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_A},
-    /* Input::X */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_Y},
-    /* Input::Y */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_L3},
-    /* Input::Z */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_R3},
-    /* Input::L */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_L},
-    /* Input::R */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_R},
+    /* Input::Up */ {{JOYPAD, RETRO_DEVICE_ID_JOYPAD_UP}, {ANALOG, 2}, {NONE}, {NONE}},
     {},
     {},
-    /* Input::Shift */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_R2},
-    /* Input::Ctrl */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_L2},
-    /* Input::Alt */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_START},
-    {},
-    /* Input::F5 */ {NONE},
-    /* Input::F6 */ {NONE},
-    /* Input::F7 */ {NONE},
-    /* Input::F8 */ {NONE},
-    /* Input::F9 */ {NONE},
-    {},
+    /* Input::A */ {{JOYPAD, RETRO_DEVICE_ID_JOYPAD_X}, {NONE}, {NONE}, {NONE}},
+    /* Input::B */ {{JOYPAD, RETRO_DEVICE_ID_JOYPAD_B}, {NONE}, {NONE}, {NONE}},
+    /* Input::C */ {{JOYPAD, RETRO_DEVICE_ID_JOYPAD_A}, {NONE}, {NONE}, {NONE}},
+    /* Input::X */ {{JOYPAD, RETRO_DEVICE_ID_JOYPAD_Y}, {NONE}, {NONE}, {NONE}},
+    /* Input::Y */ {{JOYPAD, RETRO_DEVICE_ID_JOYPAD_L3}, {NONE}, {NONE}, {NONE}},
+    /* Input::Z */ {{JOYPAD, RETRO_DEVICE_ID_JOYPAD_R3}, {NONE}, {NONE}, {NONE}},
+    /* Input::L */ {{JOYPAD, RETRO_DEVICE_ID_JOYPAD_L}, {NONE}, {NONE}, {NONE}},
+    /* Input::R */ {{JOYPAD, RETRO_DEVICE_ID_JOYPAD_R}, {NONE}, {NONE}, {NONE}},
     {},
     {},
+    /* Input::Shift */ {{JOYPAD, RETRO_DEVICE_ID_JOYPAD_R2}, {NONE}, {NONE}, {NONE}},
+    /* Input::Ctrl */ {{JOYPAD, RETRO_DEVICE_ID_JOYPAD_L2}, {NONE}, {NONE}, {NONE}},
+    /* Input::Alt */ {{JOYPAD, RETRO_DEVICE_ID_JOYPAD_START}, {NONE}, {NONE}, {NONE}},
+    {},
+    /* Input::F5 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* Input::F6 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* Input::F7 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* Input::F8 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* Input::F9 */ {{NONE}, {NONE}, {NONE}, {NONE}},
     {},
     {},
     {},
     {},
     {},
-    /* Input::MouseLeft */ {MOUSE, RETRO_DEVICE_ID_MOUSE_LEFT},
-    /* Input::MouseMiddle */ {MOUSE, RETRO_DEVICE_ID_MOUSE_MIDDLE},
-    /* Input::MouseRight */ {MOUSE, RETRO_DEVICE_ID_MOUSE_RIGHT},
-    /* Input::MouseX1 */ {MOUSE, RETRO_DEVICE_ID_MOUSE_BUTTON_4},
-    /* Input::MouseX2 */ {MOUSE, RETRO_DEVICE_ID_MOUSE_BUTTON_5},
+    {},
+    {},
+    {},
+    /* Input::MouseLeft */ {{MOUSE, RETRO_DEVICE_ID_MOUSE_LEFT}, {NONE}, {NONE}, {NONE}},
+    /* Input::MouseMiddle */ {{MOUSE, RETRO_DEVICE_ID_MOUSE_MIDDLE}, {NONE}, {NONE}, {NONE}},
+    /* Input::MouseRight */ {{MOUSE, RETRO_DEVICE_ID_MOUSE_RIGHT}, {NONE}, {NONE}, {NONE}},
+    /* Input::MouseX1 */ {{MOUSE, RETRO_DEVICE_ID_MOUSE_BUTTON_4}, {NONE}, {NONE}, {NONE}},
+    /* Input::MouseX2 */ {{MOUSE, RETRO_DEVICE_ID_MOUSE_BUTTON_5}, {NONE}, {NONE}, {NONE}},
 };
 
-struct mkxp_input_retro_binding mkxpButtonMapping[NUM_BUTTONCODES];
+struct mkxp_input_retro_binding mkxpButtonMapping[NUM_BUTTONCODES][NUM_BINDINGS_PER_INPUT];
 
-const struct mkxp_input_retro_binding mkxpDefaultScancodeMapping[NUM_SCANCODES] = {
+const struct mkxp_input_retro_binding mkxpDefaultScancodeMapping[NUM_SCANCODES][NUM_BINDINGS_PER_INPUT] = {
     {}, {}, {}, {},
-    /* A */ {BUTTON, Input::X},
-    /* B */ {NONE},
-    /* C */ {NONE},
-    /* D */ {BUTTON, Input::Z},
-    /* E */ {NONE},
-    /* F */ {NONE},
-    /* G */ {NONE},
-    /* H */ {NONE},
-    /* I */ {NONE},
-    /* J */ {NONE},
-    /* K */ {NONE},
-    /* L */ {NONE},
-    /* M */ {NONE},
-    /* N */ {NONE},
-    /* O */ {NONE},
-    /* P */ {NONE},
-    /* Q */ {BUTTON, Input::L},
-    /* R */ {NONE},
-    /* S */ {BUTTON, Input::Y},
-    /* T */ {NONE},
-    /* U */ {NONE},
-    /* V */ {NONE},
-    /* W */ {BUTTON, Input::R},
-    /* X */ {BUTTON, Input::B},
-    /* Y */ {NONE},
-    /* Z */ {BUTTON, Input::C},
-    /* 1 */ {NONE},
-    /* 2 */ {NONE},
-    /* 3 */ {NONE},
-    /* 4 */ {NONE},
-    /* 5 */ {NONE},
-    /* 6 */ {NONE},
-    /* 7 */ {NONE},
-    /* 8 */ {NONE},
-    /* 9 */ {NONE},
-    /* 0 */ {NONE},
-    /* RETURN */ {BUTTON, Input::C},
-    /* ESCAPE */ {BUTTON, Input::B},
-    /* BACKSPACE */ {NONE},
-    /* TAB */ {NONE},
-    /* SPACE */ {BUTTON, Input::C},
-    /* MINUS */ {NONE},
-    /* EQUALS */ {NONE},
-    /* LEFTBRACKET */ {NONE},
-    /* RIGHTBRACKET */ {NONE},
-    /* BACKSLASH */ {NONE},
-    /* NONUSHASH */ {NONE},
-    /* SEMICOLON */ {NONE},
-    /* APOSTROPHE */ {NONE},
-    /* GRAVE */ {NONE},
-    /* COMMA */ {NONE},
-    /* PERIOD */ {NONE},
-    /* SLASH */ {NONE},
-    /* CAPSLOCK */ {NONE},
-    /* F1 */ {NONE},
-    /* F2 */ {NONE},
-    /* F3 */ {NONE},
-    /* F4 */ {NONE},
-    /* F5 */ {BUTTON, Input::F5},
-    /* F6 */ {BUTTON, Input::F6},
-    /* F7 */ {BUTTON, Input::F7},
-    /* F8 */ {BUTTON, Input::F8},
-    /* F9 */ {BUTTON, Input::F9},
-    /* F10 */ {NONE},
-    /* F11 */ {NONE},
-    /* F12 */ {NONE},
-    /* PRINTSCREEN */ {NONE},
-    /* SCROLLLOCK */ {NONE},
-    /* PAUSE */ {NONE},
-    /* INSERT */ {NONE},
-    /* HOME */ {NONE},
-    /* PAGEUP */ {NONE},
-    /* DELETE */ {NONE},
-    /* END */ {NONE},
-    /* PAGEDOWN */ {NONE},
-    /* RIGHT */ {BUTTON, Input::Right},
-    /* LEFT */ {BUTTON, Input::Left},
-    /* DOWN */ {BUTTON, Input::Down},
-    /* UP */ {BUTTON, Input::Up},
-    /* NUMLOCKCLEAR */ {NONE},
-    /* KP_DIVIDE */ {NONE},
-    /* KP_MULTIPLY */ {NONE},
-    /* KP_MINUS */ {NONE},
-    /* KP_PLUS */ {NONE},
-    /* KP_ENTER */ {NONE},
-    /* KP_1 */ {NONE},
-    /* KP_2 */ {NONE},
-    /* KP_3 */ {NONE},
-    /* KP_4 */ {NONE},
-    /* KP_5 */ {NONE},
-    /* KP_6 */ {NONE},
-    /* KP_7 */ {NONE},
-    /* KP_8 */ {NONE},
-    /* KP_9 */ {NONE},
-    /* KP_0 */ {BUTTON, Input::B},
-    /* KP_PERIOD */ {NONE},
-    /* NONUSBACKSLASH */ {NONE},
-    /* APPLICATION */ {NONE},
-    /* POWER */ {NONE},
-    /* KP_EQUALS */ {NONE},
-    /* F13 */ {NONE},
-    /* F14 */ {NONE},
-    /* F15 */ {NONE},
-    /* F16 */ {NONE},
-    /* F17 */ {NONE},
-    /* F18 */ {NONE},
-    /* F19 */ {NONE},
-    /* F20 */ {NONE},
-    /* F21 */ {NONE},
-    /* F22 */ {NONE},
-    /* F23 */ {NONE},
-    /* F24 */ {NONE},
-    /* EXECUTE */ {NONE},
-    /* HELP */ {NONE},
-    /* MENU */ {NONE},
-    /* SELECT */ {NONE},
-    /* STOP */ {NONE},
-    /* AGAIN */ {NONE},
-    /* UNDO */ {NONE},
-    /* CUT */ {NONE},
-    /* COPY */ {NONE},
-    /* PASTE */ {NONE},
-    /* FIND */ {NONE},
-    /* MUTE */ {NONE},
-    /* VOLUMEUP */ {NONE},
-    /* VOLUMEDOWN */ {NONE},
+    /* A */ {{BUTTON, Input::X}, {NONE}, {NONE}, {NONE}},
+    /* B */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* C */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* D */ {{BUTTON, Input::Z}, {NONE}, {NONE}, {NONE}},
+    /* E */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* G */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* H */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* I */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* J */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* K */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* L */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* M */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* N */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* O */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* P */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* Q */ {{BUTTON, Input::L}, {NONE}, {NONE}, {NONE}},
+    /* R */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* S */ {{BUTTON, Input::Y}, {NONE}, {NONE}, {NONE}},
+    /* T */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* U */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* V */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* W */ {{BUTTON, Input::R}, {NONE}, {NONE}, {NONE}},
+    /* X */ {{BUTTON, Input::B}, {NONE}, {NONE}, {NONE}},
+    /* Y */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* Z */ {{BUTTON, Input::C}, {NONE}, {NONE}, {NONE}},
+    /* 1 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* 2 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* 3 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* 4 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* 5 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* 6 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* 7 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* 8 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* 9 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* 0 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* RETURN */ {{BUTTON, Input::C}, {NONE}, {NONE}, {NONE}},
+    /* ESCAPE */ {{BUTTON, Input::B}, {NONE}, {NONE}, {NONE}},
+    /* BACKSPACE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* TAB */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* SPACE */ {{BUTTON, Input::C}, {NONE}, {NONE}, {NONE}},
+    /* MINUS */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* EQUALS */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* LEFTBRACKET */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* RIGHTBRACKET */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* BACKSLASH */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* NONUSHASH */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* SEMICOLON */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* APOSTROPHE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* GRAVE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* COMMA */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* PERIOD */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* SLASH */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* CAPSLOCK */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F1 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F2 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F3 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F4 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F5 */ {{BUTTON, Input::F5}, {NONE}, {NONE}, {NONE}},
+    /* F6 */ {{BUTTON, Input::F6}, {NONE}, {NONE}, {NONE}},
+    /* F7 */ {{BUTTON, Input::F7}, {NONE}, {NONE}, {NONE}},
+    /* F8 */ {{BUTTON, Input::F8}, {NONE}, {NONE}, {NONE}},
+    /* F9 */ {{BUTTON, Input::F9}, {NONE}, {NONE}, {NONE}},
+    /* F10 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F11 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F12 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* PRINTSCREEN */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* SCROLLLOCK */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* PAUSE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* INSERT */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* HOME */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* PAGEUP */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* DELETE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* END */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* PAGEDOWN */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* RIGHT */ {{BUTTON, Input::Right}, {NONE}, {NONE}, {NONE}},
+    /* LEFT */ {{BUTTON, Input::Left}, {NONE}, {NONE}, {NONE}},
+    /* DOWN */ {{BUTTON, Input::Down}, {NONE}, {NONE}, {NONE}},
+    /* UP */ {{BUTTON, Input::Up}, {NONE}, {NONE}, {NONE}},
+    /* NUMLOCKCLEAR */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_DIVIDE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_MULTIPLY */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_MINUS */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_PLUS */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_ENTER */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_1 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_2 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_3 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_4 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_5 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_6 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_7 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_8 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_9 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_0 */ {{BUTTON, Input::B}, {NONE}, {NONE}, {NONE}},
+    /* KP_PERIOD */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* NONUSBACKSLASH */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* APPLICATION */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* POWER */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_EQUALS */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F13 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F14 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F15 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F16 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F17 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F18 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F19 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F20 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F21 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F22 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F23 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* F24 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* EXECUTE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* HELP */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* MENU */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* SELECT */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* STOP */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* AGAIN */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* UNDO */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* CUT */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* COPY */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* PASTE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* FIND */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* MUTE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* VOLUMEUP */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* VOLUMEDOWN */ {{NONE}, {NONE}, {NONE}, {NONE}},
     {}, {}, {},
-    /* KP_COMMA */ {NONE},
-    /* KP_EQUALSAS400 */ {NONE},
-    /* INTERNATIONAL1 */ {NONE},
-    /* INTERNATIONAL2 */ {NONE},
-    /* INTERNATIONAL3 */ {NONE},
-    /* INTERNATIONAL4 */ {NONE},
-    /* INTERNATIONAL5 */ {NONE},
-    /* INTERNATIONAL6 */ {NONE},
-    /* INTERNATIONAL7 */ {NONE},
-    /* INTERNATIONAL8 */ {NONE},
-    /* INTERNATIONAL9 */ {NONE},
-    /* LANG1 */ {NONE},
-    /* LANG2 */ {NONE},
-    /* LANG3 */ {NONE},
-    /* LANG4 */ {NONE},
-    /* LANG5 */ {NONE},
-    /* LANG6 */ {NONE},
-    /* LANG7 */ {NONE},
-    /* LANG8 */ {NONE},
-    /* LANG9 */ {NONE},
-    /* ALTERASE */ {NONE},
-    /* SYSREQ */ {NONE},
-    /* CANCEL */ {NONE},
-    /* CLEAR */ {NONE},
-    /* PRIOR */ {NONE},
-    /* RETURN2 */ {NONE},
-    /* SEPARATOR */ {NONE},
-    /* OUT */ {NONE},
-    /* OPER */ {NONE},
-    /* CLEARAGAIN */ {NONE},
-    /* CRSEL */ {NONE},
-    /* EXSEL */ {NONE},
+    /* KP_COMMA */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_EQUALSAS400 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* INTERNATIONAL1 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* INTERNATIONAL2 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* INTERNATIONAL3 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* INTERNATIONAL4 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* INTERNATIONAL5 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* INTERNATIONAL6 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* INTERNATIONAL7 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* INTERNATIONAL8 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* INTERNATIONAL9 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* LANG1 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* LANG2 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* LANG3 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* LANG4 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* LANG5 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* LANG6 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* LANG7 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* LANG8 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* LANG9 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* ALTERASE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* SYSREQ */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* CANCEL */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* CLEAR */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* PRIOR */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* RETURN2 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* SEPARATOR */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* OUT */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* OPER */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* CLEARAGAIN */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* CRSEL */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* EXSEL */ {{NONE}, {NONE}, {NONE}, {NONE}},
     {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
-    /* KP_00 */ {NONE},
-    /* KP_000 */ {NONE},
-    /* THOUSANDSSEPARATOR */ {NONE},
-    /* DECIMALSEPARATOR */ {NONE},
-    /* CURRENCYUNIT */ {NONE},
-    /* CURRENCYSUBUNIT */ {NONE},
-    /* KP_LEFTPAREN */ {NONE},
-    /* KP_RIGHTPAREN */ {NONE},
-    /* KP_LEFTBRACE */ {NONE},
-    /* KP_RIGHTBRACE */ {NONE},
-    /* KP_TAB */ {NONE},
-    /* KP_BACKSPACE */ {NONE},
-    /* KP_A */ {NONE},
-    /* KP_B */ {NONE},
-    /* KP_C */ {NONE},
-    /* KP_D */ {NONE},
-    /* KP_E */ {NONE},
-    /* KP_F */ {NONE},
-    /* KP_XOR */ {NONE},
-    /* KP_POWER */ {NONE},
-    /* KP_PERCENT */ {NONE},
-    /* KP_LESS */ {NONE},
-    /* KP_GREATER */ {NONE},
-    /* KP_AMPERSAND */ {NONE},
-    /* KP_DBLAMPERSAND */ {NONE},
-    /* KP_VERTICALBAR */ {NONE},
-    /* KP_DBLVERTICALBAR */ {NONE},
-    /* KP_COLON */ {NONE},
-    /* KP_HASH */ {NONE},
-    /* KP_SPACE */ {NONE},
-    /* KP_AT */ {NONE},
-    /* KP_EXCLAM */ {NONE},
-    /* KP_MEMSTORE */ {NONE},
-    /* KP_MEMRECALL */ {NONE},
-    /* KP_MEMCLEAR */ {NONE},
-    /* KP_MEMADD */ {NONE},
-    /* KP_MEMSUBTRACT */ {NONE},
-    /* KP_MEMMULTIPLY */ {NONE},
-    /* KP_MEMDIVIDE */ {NONE},
-    /* KP_PLUSMINUS */ {NONE},
-    /* KP_CLEAR */ {NONE},
-    /* KP_CLEARENTRY */ {NONE},
-    /* KP_BINARY */ {NONE},
-    /* KP_OCTAL */ {NONE},
-    /* KP_DECIMAL */ {NONE},
-    /* KP_HEXADECIMAL */ {NONE},
+    /* KP_00 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_000 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* THOUSANDSSEPARATOR */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* DECIMALSEPARATOR */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* CURRENCYUNIT */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* CURRENCYSUBUNIT */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_LEFTPAREN */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_RIGHTPAREN */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_LEFTBRACE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_RIGHTBRACE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_TAB */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_BACKSPACE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_A */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_B */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_C */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_D */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_E */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_F */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_XOR */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_POWER */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_PERCENT */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_LESS */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_GREATER */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_AMPERSAND */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_DBLAMPERSAND */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_VERTICALBAR */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_DBLVERTICALBAR */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_COLON */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_HASH */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_SPACE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_AT */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_EXCLAM */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_MEMSTORE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_MEMRECALL */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_MEMCLEAR */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_MEMADD */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_MEMSUBTRACT */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_MEMMULTIPLY */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_MEMDIVIDE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_PLUSMINUS */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_CLEAR */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_CLEARENTRY */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_BINARY */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_OCTAL */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_DECIMAL */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KP_HEXADECIMAL */ {{NONE}, {NONE}, {NONE}, {NONE}},
     {}, {},
-    /* LCTRL */ {BUTTON, Input::Ctrl},
-    /* LSHIFT */ {BUTTON, Input::A},
-    /* LALT */ {BUTTON, Input::Alt},
-    /* LGUI */ {NONE},
-    /* RCTRL */ {BUTTON, Input::Ctrl},
-    /* RSHIFT */ {BUTTON, Input::Shift},
-    /* RALT */ {BUTTON, Input::Alt},
-    /* RGUI */ {NONE},
+    /* LCTRL */ {{BUTTON, Input::Ctrl}, {NONE}, {NONE}, {NONE}},
+    /* LSHIFT */ {{BUTTON, Input::Shift}, {BUTTON, Input::A}, {NONE}, {NONE}},
+    /* LALT */ {{BUTTON, Input::Alt}, {NONE}, {NONE}, {NONE}},
+    /* LGUI */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* RCTRL */ {{BUTTON, Input::Ctrl}, {NONE}, {NONE}, {NONE}},
+    /* RSHIFT */ {{BUTTON, Input::Shift}, {NONE}, {NONE}, {NONE}},
+    /* RALT */ {{BUTTON, Input::Alt}, {NONE}, {NONE}, {NONE}},
+    /* RGUI */ {{NONE}, {NONE}, {NONE}, {NONE}},
     {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
-    /* MODE */ {NONE},
-    /* AUDIONEXT */ {NONE},
-    /* AUDIOPREV */ {NONE},
-    /* AUDIOSTOP */ {NONE},
-    /* AUDIOPLAY */ {NONE},
-    /* AUDIOMUTE */ {NONE},
-    /* MEDIASELECT */ {NONE},
-    /* WWW */ {NONE},
-    /* MAIL */ {NONE},
-    /* CALCULATOR */ {NONE},
-    /* COMPUTER */ {NONE},
-    /* AC_SEARCH */ {NONE},
-    /* AC_HOME */ {NONE},
-    /* AC_BACK */ {NONE},
-    /* AC_FORWARD */ {NONE},
-    /* AC_STOP */ {NONE},
-    /* AC_REFRESH */ {NONE},
-    /* AC_BOOKMARKS */ {NONE},
-    /* BRIGHTNESSDOWN */ {NONE},
-    /* BRIGHTNESSUP */ {NONE},
-    /* DISPLAYSWITCH */ {NONE},
-    /* KBDILLUMTOGGLE */ {NONE},
-    /* KBDILLUMDOWN */ {NONE},
-    /* KBDILLUMUP */ {NONE},
-    /* EJECT */ {NONE},
-    /* SLEEP */ {NONE},
-    /* APP1 */ {NONE},
-    /* APP2 */ {NONE},
-    /* AUDIOREWIND */ {NONE},
-    /* AUDIOFASTFORWARD */ {NONE},
-    /* SOFTLEFT */ {NONE},
-    /* SOFTRIGHT */ {NONE},
-    /* CALL */ {NONE},
-    /* ENDCALL */ {NONE},
+    /* MODE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* AUDIONEXT */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* AUDIOPREV */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* AUDIOSTOP */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* AUDIOPLAY */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* AUDIOMUTE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* MEDIASELECT */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* WWW */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* MAIL */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* CALCULATOR */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* COMPUTER */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* AC_SEARCH */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* AC_HOME */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* AC_BACK */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* AC_FORWARD */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* AC_STOP */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* AC_REFRESH */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* AC_BOOKMARKS */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* BRIGHTNESSDOWN */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* BRIGHTNESSUP */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* DISPLAYSWITCH */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KBDILLUMTOGGLE */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KBDILLUMDOWN */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* KBDILLUMUP */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* EJECT */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* SLEEP */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* APP1 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* APP2 */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* AUDIOREWIND */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* AUDIOFASTFORWARD */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* SOFTLEFT */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* SOFTRIGHT */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* CALL */ {{NONE}, {NONE}, {NONE}, {NONE}},
+    /* ENDCALL */ {{NONE}, {NONE}, {NONE}, {NONE}},
 };
 
-struct mkxp_input_retro_binding mkxpScancodeMapping[NUM_SCANCODES];
+struct mkxp_input_retro_binding mkxpScancodeMapping[NUM_SCANCODES][NUM_BINDINGS_PER_INPUT];
 
-const struct mkxp_input_retro_binding mkxpDefaultControllerMapping[NUM_CONTROLLER_BUTTONS] = {
+const struct mkxp_input_retro_binding mkxpDefaultControllerMapping[NUM_CONTROLLER_BUTTONS][NUM_BINDINGS_PER_INPUT] = {
     /* A */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_A},
     /* B */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_B},
     /* X */ {JOYPAD, RETRO_DEVICE_ID_JOYPAD_X},
@@ -360,7 +361,7 @@ const struct mkxp_input_retro_binding mkxpDefaultControllerMapping[NUM_CONTROLLE
     /* TOUCHPAD */ {NONE},
 };
 
-struct mkxp_input_retro_binding mkxpControllerMapping[NUM_CONTROLLER_BUTTONS];
+struct mkxp_input_retro_binding mkxpControllerMapping[NUM_CONTROLLER_BUTTONS][NUM_BINDINGS_PER_INPUT];
 
 /* This is a lookup table for handling directional input in `updateDir4()` and
  * `updateDir8()`. For a direction `dir` which can be either `Input::Down`,
@@ -929,18 +930,282 @@ static const enum retro_key vkeyToRetrok[] = {
 // Compiled from the vKeyToScancode from input.cpp
 static const uint16_t vKeyToScancode[] = {0, 0, 0, 155, 0, 0, 0, 0, 42, 43, 0, 0, 156, 40, 0, 0, 0, 0, 0, 72, 57, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 44, 75, 78, 77, 74, 80, 82, 79, 81, 119, 0, 116, 70, 73, 76, 117, 39, 30, 31, 32, 33, 34, 35, 36, 37, 38, 0, 0, 0, 0, 0, 0, 0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 227, 231, 101, 0, 282, 98, 89, 90, 91, 92, 93, 94, 95, 96, 97, 85, 87, 40, 86, 220, 84, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 0, 0, 0, 0, 0, 0, 0, 0, 83, 71, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 225, 229, 224, 228, 226, 230, 270, 271, 273, 272, 268, 0, 269, 262, 129, 128, 258, 259, 260, 261, 265, 263, 0, 0, 0, 0, 51, 46, 54, 45, 55, 56, 53, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 47, 49, 48, 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 163, 164, 0, 261, 0, 0, 0, 156};
 
+// Compiled from the strToScancode from input.cpp
+std::unordered_map<std::string, int> strToScancode = {
+    {"A", 4},
+    {"AC_BACK", 270},
+    {"AC_BOOKMARKS", 274},
+    {"AC_FORWARD", 271},
+    {"AC_HOME", 269},
+    {"AC_REFRESH", 273},
+    {"AC_SEARCH", 268},
+    {"AC_STOP", 272},
+    {"AGAIN", 121},
+    {"ALTERASE", 153},
+    {"APOSTROPHE", 52},
+    {"APPLICATION", 101},
+    {"AUDIOMUTE", 262},
+    {"AUDIONEXT", 258},
+    {"AUDIOPLAY", 261},
+    {"AUDIOPREV", 259},
+    {"AUDIOSTOP", 260},
+    {"B", 5},
+    {"BACKSLASH", 49},
+    {"BACKSPACE", 42},
+    {"BRIGHTNESSDOWN", 275},
+    {"BRIGHTNESSUP", 276},
+    {"C", 6},
+    {"CALCULATOR", 266},
+    {"CANCEL", 155},
+    {"CAPSLOCK", 57},
+    {"CLEAR", 156},
+    {"CLEARAGAIN", 162},
+    {"COMMA", 54},
+    {"COMPUTER", 267},
+    {"COPY", 124},
+    {"CRSEL", 163},
+    {"CURRENCYSUBUNIT", 181},
+    {"CURRENCYUNIT", 180},
+    {"CUT", 123},
+    {"D", 7},
+    {"DECIMALSEPARATOR", 179},
+    {"DELETE", 76},
+    {"DISPLAYSWITCH", 277},
+    {"DOWN", 81},
+    {"E", 8},
+    {"EJECT", 281},
+    {"END", 77},
+    {"EQUALS", 46},
+    {"ESCAPE", 41},
+    {"EXECUTE", 116},
+    {"EXSEL", 164},
+    {"F", 9},
+    {"F1", 58},
+    {"F10", 67},
+    {"F11", 68},
+    {"F12", 69},
+    {"F13", 104},
+    {"F14", 105},
+    {"F15", 106},
+    {"F16", 107},
+    {"F17", 108},
+    {"F18", 109},
+    {"F19", 110},
+    {"F2", 59},
+    {"F20", 111},
+    {"F21", 112},
+    {"F22", 113},
+    {"F23", 114},
+    {"F24", 115},
+    {"F3", 60},
+    {"F4", 61},
+    {"F5", 62},
+    {"F6", 63},
+    {"F7", 64},
+    {"F8", 65},
+    {"F9", 66},
+    {"FIND", 126},
+    {"G", 10},
+    {"GRAVE", 53},
+    {"H", 11},
+    {"HELP", 117},
+    {"HOME", 74},
+    {"I", 12},
+    {"INSERT", 73},
+    {"INTERNATIONAL1", 135},
+    {"INTERNATIONAL2", 136},
+    {"INTERNATIONAL3", 137},
+    {"INTERNATIONAL4", 138},
+    {"INTERNATIONAL5", 139},
+    {"INTERNATIONAL6", 140},
+    {"INTERNATIONAL7", 141},
+    {"INTERNATIONAL8", 142},
+    {"INTERNATIONAL9", 143},
+    {"J", 13},
+    {"K", 14},
+    {"KBDILLUMDOWN", 279},
+    {"KBDILLUMTOGGLE", 278},
+    {"KBDILLUMUP", 280},
+    {"KP_0", 98},
+    {"KP_00", 176},
+    {"KP_000", 177},
+    {"KP_1", 89},
+    {"KP_2", 90},
+    {"KP_3", 91},
+    {"KP_4", 92},
+    {"KP_5", 93},
+    {"KP_6", 94},
+    {"KP_7", 95},
+    {"KP_8", 96},
+    {"KP_9", 97},
+    {"KP_A", 188},
+    {"KP_AMPERSAND", 199},
+    {"KP_AT", 206},
+    {"KP_B", 189},
+    {"KP_BACKSPACE", 187},
+    {"KP_BINARY", 218},
+    {"KP_C", 190},
+    {"KP_CLEAR", 216},
+    {"KP_CLEARENTRY", 217},
+    {"KP_COLON", 203},
+    {"KP_COMMA", 133},
+    {"KP_D", 191},
+    {"KP_DBLAMPERSAND", 200},
+    {"KP_DBLVERTICALBAR", 202},
+    {"KP_DECIMAL", 220},
+    {"KP_DIVIDE", 84},
+    {"KP_E", 192},
+    {"KP_ENTER", 88},
+    {"KP_EQUALS", 103},
+    {"KP_EQUALSAS400", 134},
+    {"KP_EXCLAM", 207},
+    {"KP_F", 193},
+    {"KP_GREATER", 198},
+    {"KP_HASH", 204},
+    {"KP_HEXADECIMAL", 221},
+    {"KP_LEFTBRACE", 184},
+    {"KP_LEFTPAREN", 182},
+    {"KP_LESS", 197},
+    {"KP_MEMADD", 211},
+    {"KP_MEMCLEAR", 210},
+    {"KP_MEMDIVIDE", 214},
+    {"KP_MEMMULTIPLY", 213},
+    {"KP_MEMRECALL", 209},
+    {"KP_MEMSTORE", 208},
+    {"KP_MEMSUBTRACT", 212},
+    {"KP_MINUS", 86},
+    {"KP_MULTIPLY", 85},
+    {"KP_OCTAL", 219},
+    {"KP_PERCENT", 196},
+    {"KP_PERIOD", 99},
+    {"KP_PLUS", 87},
+    {"KP_PLUSMINUS", 215},
+    {"KP_POWER", 195},
+    {"KP_RIGHTBRACE", 185},
+    {"KP_RIGHTPAREN", 183},
+    {"KP_SPACE", 205},
+    {"KP_TAB", 186},
+    {"KP_VERTICALBAR", 201},
+    {"KP_XOR", 194},
+    {"L", 15},
+    {"LALT", 226},
+    {"LANG1", 144},
+    {"LANG2", 145},
+    {"LANG3", 146},
+    {"LANG4", 147},
+    {"LANG5", 148},
+    {"LANG6", 149},
+    {"LANG7", 150},
+    {"LANG8", 151},
+    {"LANG9", 152},
+    {"LCTRL", 224},
+    {"LEFT", 80},
+    {"LEFTBRACKET", 47},
+    {"LGUI", 227},
+    {"LSHIFT", 225},
+    {"M", 16},
+    {"MAIL", 265},
+    {"MEDIASELECT", 263},
+    {"MENU", 118},
+    {"MINUS", 45},
+    {"MODE", 257},
+    {"MUTE", 127},
+    {"N", 17},
+    {"NONUSBACKSLASH", 100},
+    {"NONUSHASH", 50},
+    {"NUMBER_0", 39},
+    {"NUMBER_1", 30},
+    {"NUMBER_2", 31},
+    {"NUMBER_3", 32},
+    {"NUMBER_4", 33},
+    {"NUMBER_5", 34},
+    {"NUMBER_6", 35},
+    {"NUMBER_7", 36},
+    {"NUMBER_8", 37},
+    {"NUMBER_9", 38},
+    {"NUMLOCKCLEAR", 83},
+    {"O", 18},
+    {"OPER", 161},
+    {"OUT", 160},
+    {"P", 19},
+    {"PAGEDOWN", 78},
+    {"PAGEUP", 75},
+    {"PASTE", 125},
+    {"PAUSE", 72},
+    {"PERIOD", 55},
+    {"POWER", 102},
+    {"PRINTSCREEN", 70},
+    {"PRIOR", 157},
+    {"Q", 20},
+    {"R", 21},
+    {"RALT", 230},
+    {"RCTRL", 228},
+    {"RETURN", 40},
+    {"RETURN2", 158},
+    {"RGUI", 231},
+    {"RIGHT", 79},
+    {"RIGHTBRACKET", 48},
+    {"RSHIFT", 229},
+    {"S", 22},
+    {"SCROLLLOCK", 71},
+    {"SELECT", 119},
+    {"SEMICOLON", 51},
+    {"SEPARATOR", 159},
+    {"SLASH", 56},
+    {"SLEEP", 282},
+    {"SPACE", 44},
+    {"STOP", 120},
+    {"SYSREQ", 154},
+    {"T", 23},
+    {"TAB", 43},
+    {"THOUSANDSSEPARATOR", 178},
+    {"U", 24},
+    {"UNDO", 122},
+    {"UNKNOWN", 0},
+    {"UP", 82},
+    {"V", 25},
+    {"VOLUMEDOWN", 129},
+    {"VOLUMEUP", 128},
+    {"W", 26},
+    {"WWW", 264},
+    {"X", 27},
+    {"Y", 28},
+    {"Z", 29},
+};
+
+// Compiled from the strToGCButton from input.cpp
+std::unordered_map<std::string, int> strToGCButton = {
+    {"A", 0},
+    {"B", 1},
+    {"BACK", 4},
+    {"DPAD_DOWN", 12},
+    {"DPAD_LEFT", 13},
+    {"DPAD_RIGHT", 14},
+    {"DPAD_UP", 11},
+    {"GUIDE", 5},
+    {"LEFTSHOULDER", 9},
+    {"LEFTSTICK", 7},
+    {"RIGHTSHOULDER", 10},
+    {"RIGHTSTICK", 8},
+    {"START", 6},
+    {"X", 2},
+    {"Y", 3},
+};
+
 #define NUM_VKEYS (sizeof vKeyToScancode / sizeof *vKeyToScancode)
 
 struct InputPrivate
 {
     uint16_t joypadStates[NUM_INPUT_PORTS];
     uint32_t lightgunStates[NUM_INPUT_PORTS];
+    int16_t analogStates[NUM_INPUT_PORTS][6];
     uint16_t mouseStates[NUM_INPUT_PORTS];
     int16_t mouseX;
     int16_t mouseY;
     uint32_t scrollV;
     bool mouseInWindow;
     bool keyboardStates[RETROK_LAST];
+    bool keyboardStatesOld[RETROK_LAST];
 
     uint8_t buttonStates[NUM_BUTTONCODES];
     uint8_t buttonStatesOld[NUM_BUTTONCODES];
@@ -967,6 +1232,9 @@ struct InputPrivate
     double buttonRepeatTime;
 
     double last_update;
+
+    bool textInputMode;
+    std::string textInputBuffer;
 
     bool joypadMaskSupported;
 
@@ -998,6 +1266,7 @@ struct InputPrivate
         buttonRepeatCount(0),
         buttonRepeatTime(0),
         last_update(0),
+        textInputMode(false),
         joypadMaskSupported(mkxp_retro::environment(RETRO_ENVIRONMENT_GET_INPUT_BITMASKS, nullptr))
     {
     }
@@ -1037,9 +1306,22 @@ struct InputPrivate
         }
     }
 
+    void updateAnalog()
+    {
+        for (uint8_t port = 0; port < NUM_INPUT_PORTS; ++port)
+        {
+            analogStates[port][0] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X);
+            analogStates[port][1] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y);
+            analogStates[port][2] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_X);
+            analogStates[port][3] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_Y);
+            analogStates[port][4] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_BUTTON, RETRO_DEVICE_ID_JOYPAD_L2);
+            analogStates[port][5] = mkxp_retro::input_state(0, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_BUTTON, RETRO_DEVICE_ID_JOYPAD_R2);
+        }
+    }
+
     void updateMouse()
     {
-        for (uint8_t port = 0; port < 3; ++port)
+        for (uint8_t port = 0; port < NUM_INPUT_PORTS; ++port)
         {
             mouseStates[port] = mkxp_retro::input_state(port, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_LEFT) ? 1 << RETRO_DEVICE_ID_MOUSE_LEFT : 0;
             mouseStates[port] |= mkxp_retro::input_state(port, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_RIGHT) ? 1 << RETRO_DEVICE_ID_MOUSE_RIGHT : 0;
@@ -1057,50 +1339,148 @@ struct InputPrivate
 
     void updateKeyboard()
     {
+        std::memcpy(keyboardStatesOld, keyboardStates, sizeof keyboardStates);
         std::memcpy(keyboardStates, mkxp_retro::keyboard_state, sizeof keyboardStates);
+
+        // TODO: Libretro doesn't have a text input API yet, but if it gets once eventually, we should use it rather than getting text input like this,
+        // since that would allow for using input method editors, dead keys, Alt codes,
+        // and dealing with keyboard layouts (e.g. if someone is using a Dvorak keyboard layout, the text input should use Dvorak but the scancodes should use QWERTY).
+        if (textInputMode && textInputBuffer.size() < 512)
+        {
+            bool isUppercase = (mkxp_retro::keyboard_modifiers & RETROKMOD_SHIFT) != 0;
+            if (keyboardStates[RETROK_SPACE] && !keyboardStatesOld[RETROK_SPACE]) textInputBuffer.push_back(' ');
+            if (keyboardStates[RETROK_0] && !keyboardStatesOld[RETROK_0]) textInputBuffer.push_back('0');
+            if (keyboardStates[RETROK_1] && !keyboardStatesOld[RETROK_1]) textInputBuffer.push_back('1');
+            if (keyboardStates[RETROK_2] && !keyboardStatesOld[RETROK_2]) textInputBuffer.push_back('2');
+            if (keyboardStates[RETROK_3] && !keyboardStatesOld[RETROK_3]) textInputBuffer.push_back('3');
+            if (keyboardStates[RETROK_4] && !keyboardStatesOld[RETROK_4]) textInputBuffer.push_back('4');
+            if (keyboardStates[RETROK_5] && !keyboardStatesOld[RETROK_5]) textInputBuffer.push_back('5');
+            if (keyboardStates[RETROK_6] && !keyboardStatesOld[RETROK_6]) textInputBuffer.push_back('6');
+            if (keyboardStates[RETROK_7] && !keyboardStatesOld[RETROK_7]) textInputBuffer.push_back('7');
+            if (keyboardStates[RETROK_8] && !keyboardStatesOld[RETROK_8]) textInputBuffer.push_back('8');
+            if (keyboardStates[RETROK_9] && !keyboardStatesOld[RETROK_9]) textInputBuffer.push_back('9');
+            if (keyboardStates[RETROK_KP0] && !keyboardStatesOld[RETROK_KP0]) textInputBuffer.push_back('0');
+            if (keyboardStates[RETROK_KP1] && !keyboardStatesOld[RETROK_KP1]) textInputBuffer.push_back('1');
+            if (keyboardStates[RETROK_KP2] && !keyboardStatesOld[RETROK_KP2]) textInputBuffer.push_back('2');
+            if (keyboardStates[RETROK_KP3] && !keyboardStatesOld[RETROK_KP3]) textInputBuffer.push_back('3');
+            if (keyboardStates[RETROK_KP4] && !keyboardStatesOld[RETROK_KP4]) textInputBuffer.push_back('4');
+            if (keyboardStates[RETROK_KP5] && !keyboardStatesOld[RETROK_KP5]) textInputBuffer.push_back('5');
+            if (keyboardStates[RETROK_KP6] && !keyboardStatesOld[RETROK_KP6]) textInputBuffer.push_back('6');
+            if (keyboardStates[RETROK_KP7] && !keyboardStatesOld[RETROK_KP7]) textInputBuffer.push_back('7');
+            if (keyboardStates[RETROK_KP8] && !keyboardStatesOld[RETROK_KP8]) textInputBuffer.push_back('8');
+            if (keyboardStates[RETROK_KP9] && !keyboardStatesOld[RETROK_KP9]) textInputBuffer.push_back('9');
+            if (keyboardStates[RETROK_a] && !keyboardStatesOld[RETROK_a]) textInputBuffer.push_back(isUppercase ? 'A' : 'a');
+            if (keyboardStates[RETROK_b] && !keyboardStatesOld[RETROK_b]) textInputBuffer.push_back(isUppercase ? 'B' : 'b');
+            if (keyboardStates[RETROK_c] && !keyboardStatesOld[RETROK_c]) textInputBuffer.push_back(isUppercase ? 'C' : 'c');
+            if (keyboardStates[RETROK_d] && !keyboardStatesOld[RETROK_d]) textInputBuffer.push_back(isUppercase ? 'D' : 'd');
+            if (keyboardStates[RETROK_e] && !keyboardStatesOld[RETROK_e]) textInputBuffer.push_back(isUppercase ? 'E' : 'e');
+            if (keyboardStates[RETROK_f] && !keyboardStatesOld[RETROK_f]) textInputBuffer.push_back(isUppercase ? 'F' : 'f');
+            if (keyboardStates[RETROK_g] && !keyboardStatesOld[RETROK_g]) textInputBuffer.push_back(isUppercase ? 'G' : 'g');
+            if (keyboardStates[RETROK_h] && !keyboardStatesOld[RETROK_h]) textInputBuffer.push_back(isUppercase ? 'H' : 'h');
+            if (keyboardStates[RETROK_i] && !keyboardStatesOld[RETROK_i]) textInputBuffer.push_back(isUppercase ? 'I' : 'i');
+            if (keyboardStates[RETROK_j] && !keyboardStatesOld[RETROK_j]) textInputBuffer.push_back(isUppercase ? 'J' : 'j');
+            if (keyboardStates[RETROK_k] && !keyboardStatesOld[RETROK_k]) textInputBuffer.push_back(isUppercase ? 'K' : 'k');
+            if (keyboardStates[RETROK_l] && !keyboardStatesOld[RETROK_l]) textInputBuffer.push_back(isUppercase ? 'L' : 'l');
+            if (keyboardStates[RETROK_m] && !keyboardStatesOld[RETROK_m]) textInputBuffer.push_back(isUppercase ? 'M' : 'm');
+            if (keyboardStates[RETROK_n] && !keyboardStatesOld[RETROK_n]) textInputBuffer.push_back(isUppercase ? 'N' : 'n');
+            if (keyboardStates[RETROK_o] && !keyboardStatesOld[RETROK_o]) textInputBuffer.push_back(isUppercase ? 'O' : 'o');
+            if (keyboardStates[RETROK_p] && !keyboardStatesOld[RETROK_p]) textInputBuffer.push_back(isUppercase ? 'P' : 'p');
+            if (keyboardStates[RETROK_q] && !keyboardStatesOld[RETROK_q]) textInputBuffer.push_back(isUppercase ? 'Q' : 'q');
+            if (keyboardStates[RETROK_r] && !keyboardStatesOld[RETROK_r]) textInputBuffer.push_back(isUppercase ? 'R' : 'r');
+            if (keyboardStates[RETROK_s] && !keyboardStatesOld[RETROK_s]) textInputBuffer.push_back(isUppercase ? 'S' : 's');
+            if (keyboardStates[RETROK_t] && !keyboardStatesOld[RETROK_t]) textInputBuffer.push_back(isUppercase ? 'T' : 't');
+            if (keyboardStates[RETROK_u] && !keyboardStatesOld[RETROK_u]) textInputBuffer.push_back(isUppercase ? 'U' : 'u');
+            if (keyboardStates[RETROK_v] && !keyboardStatesOld[RETROK_v]) textInputBuffer.push_back(isUppercase ? 'V' : 'v');
+            if (keyboardStates[RETROK_w] && !keyboardStatesOld[RETROK_w]) textInputBuffer.push_back(isUppercase ? 'W' : 'w');
+            if (keyboardStates[RETROK_x] && !keyboardStatesOld[RETROK_x]) textInputBuffer.push_back(isUppercase ? 'X' : 'x');
+            if (keyboardStates[RETROK_y] && !keyboardStatesOld[RETROK_y]) textInputBuffer.push_back(isUppercase ? 'Y' : 'y');
+            if (keyboardStates[RETROK_z] && !keyboardStatesOld[RETROK_z]) textInputBuffer.push_back(isUppercase ? 'Z' : 'z');
+        }
     }
 
     template <bool isScancode, bool isControllerButton> bool getMappedState(uint16_t buttonOrScancodeOrControllerButton)
     {
+        if (isScancode) {
+            if (!shState->config().enableRetroPadKeyboardBindings)
+                return false;
+        } else if (isControllerButton) {
+            if (!shState->config().enableRetroPadControllerBindings)
+                return false;
+        } else {
+            if (!shState->config().enableRetroPadButtonBindings)
+                return false;
+        }
+
         if (buttonOrScancodeOrControllerButton >= (isScancode ? NUM_SCANCODES : isControllerButton ? NUM_CONTROLLER_BUTTONS : NUM_BUTTONCODES))
             return false;
 
         if (!isScancode && !isControllerButton && buttonOrScancodeOrControllerButton == Input::None)
             return false;
 
-        const struct mkxp_input_retro_binding *const defaultMapping = isScancode ? mkxpDefaultScancodeMapping : isControllerButton ? mkxpDefaultControllerMapping : mkxpDefaultButtonMapping;
-        const struct mkxp_input_retro_binding *mapping = isScancode ? mkxpScancodeMapping : isControllerButton ? mkxpControllerMapping : mkxpButtonMapping;
+        const struct mkxp_input_retro_binding (*defaultMapping)[NUM_BINDINGS_PER_INPUT] = isScancode ? mkxpDefaultScancodeMapping : isControllerButton ? mkxpDefaultControllerMapping : mkxpDefaultButtonMapping;
+        const struct mkxp_input_retro_binding (*customMapping)[NUM_BINDINGS_PER_INPUT] = isScancode ? mkxpScancodeMapping : isControllerButton ? mkxpControllerMapping : mkxpButtonMapping;
 
-        for (;;)
-            switch (mapping[buttonOrScancodeOrControllerButton].type)
+        const struct mkxp_input_retro_binding (*mapping)[NUM_BINDINGS_PER_INPUT] = customMapping;
+
+        for (size_t mapping_index = 0; mapping_index < NUM_BINDINGS_PER_INPUT;)
+        {
+            const struct mkxp_input_retro_binding &binding = mapping[buttonOrScancodeOrControllerButton][mapping_index];
+
+            switch (binding.type)
             {
                 case DEFAULT:
-                    if (mapping == defaultMapping)
-                        return false;
-                    mapping = defaultMapping;
+                    if (mapping != defaultMapping) {
+                        mapping = defaultMapping;
+                        continue;
+                    }
                     break;
 
                 case NONE:
-                    return false;
+                    break;
 
                 case BUTTON:
-                    return isScancode || isControllerButton ? getMappedState<false, false>(mapping[buttonOrScancodeOrControllerButton].id) : false;
+                    if ((isScancode || isControllerButton) && getMappedState<false, false>(binding.id))
+                        return true;
+                    break;
 
                 case JOYPAD:
-                    if (mapping[buttonOrScancodeOrControllerButton].port >= NUM_INPUT_PORTS)
-                        return false;
-                    return joypadStates[mapping[buttonOrScancodeOrControllerButton].port] & (1 << mapping[buttonOrScancodeOrControllerButton].id);
+                    if (binding.port < NUM_INPUT_PORTS) {
+                        uint8_t button_id = binding.id;
+                        if (shState->config().swapButtons) {
+                            switch (button_id) {
+                                case RETRO_DEVICE_ID_JOYPAD_A: button_id = RETRO_DEVICE_ID_JOYPAD_B; break;
+                                case RETRO_DEVICE_ID_JOYPAD_B: button_id = RETRO_DEVICE_ID_JOYPAD_A; break;
+                                case RETRO_DEVICE_ID_JOYPAD_X: button_id = RETRO_DEVICE_ID_JOYPAD_Y; break;
+                                case RETRO_DEVICE_ID_JOYPAD_Y: button_id = RETRO_DEVICE_ID_JOYPAD_X; break;
+                                default: break;
+                            }
+                        }
+                        if (joypadStates[binding.port] & (1 << button_id))
+                            return true;
+                    }
+                    break;
 
                 case LIGHTGUN:
-                    if (mapping[buttonOrScancodeOrControllerButton].port >= NUM_INPUT_PORTS)
-                        return false;
-                    return lightgunStates[mapping[buttonOrScancodeOrControllerButton].port] & (1 << mapping[buttonOrScancodeOrControllerButton].id);
+                    if (binding.port < NUM_INPUT_PORTS && lightgunStates[binding.port] & (1 << binding.id))
+                        return true;
+                    break;
+
+                case ANALOG:
+                    if (binding.port < NUM_INPUT_PORTS && binding.id < 8 && (binding.id % 2 == 0 ? analogStates[binding.port][binding.id / 2] < -JAXIS_THRESHOLD : analogStates[binding.port][binding.id / 2] > JAXIS_THRESHOLD))
+                        return true;
+                    break;
 
                 case MOUSE:
-                    if (mapping[buttonOrScancodeOrControllerButton].port >= NUM_INPUT_PORTS)
-                        return false;
-                    return mouseStates[mapping[buttonOrScancodeOrControllerButton].port] & (1 << mapping[buttonOrScancodeOrControllerButton].id);
+                    if (binding.port < NUM_INPUT_PORTS && mouseStates[binding.port] & (1 << binding.id))
+                        return true;
+                    break;
             }
+
+            ++mapping_index;
+            mapping = customMapping;
+        }
+
+        return false;
     }
 
     void updateButtonStates()
@@ -1408,6 +1788,7 @@ void Input::update()
     mkxp_retro::input_polled = true;
     p->updateJoypad();
     p->updateLightgun();
+    p->updateAnalog();
     p->updateMouse();
     p->updateKeyboard();
     p->updateButtonStates();
@@ -1534,19 +1915,26 @@ unsigned int Input::rawButtonStatesLength()
     return NUM_CONTROLLER_BUTTONS;
 }
 
-int16_t *Input::rawAxes()
+const int16_t *Input::rawAxes()
 {
-    return nullptr; // TODO
+    if (shState->config().enableRetroPadControllerBindings)
+        return p->analogStates[0];
+
+    static const int16_t zeros[sizeof p->analogStates[0] / sizeof *p->analogStates[0]] = {};
+    return zeros;
 }
 
 unsigned int Input::rawAxesLength()
 {
-    return 0; // TODO
+    return sizeof p->analogStates[0] / sizeof *p->analogStates[0];
 }
 
 short Input::getControllerAxisValue(SDL_GameControllerAxis axis)
 {
-    return 0; // TODO
+    if (axis < 0 || (uint32_t)axis >= rawAxesLength())
+        return 0;
+
+    return rawAxes()[axis];
 }
 
 int Input::dir4Value()
@@ -1600,22 +1988,23 @@ int Input::getControllerPowerLevel()
 
 bool Input::getTextInputMode()
 {
-    return false;
+    return p->textInputMode;
 }
 
 void Input::setTextInputMode(bool mode)
 {
-
+    p->textInputMode = mode;
+    p->textInputBuffer.clear();
 }
 
 const char *Input::getText()
 {
-    return "";
+    return p->textInputBuffer.c_str();
 }
 
 void Input::clearText()
 {
-
+    p->textInputBuffer.clear();
 }
 
 std::string Input::getClipboardText()

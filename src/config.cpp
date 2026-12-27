@@ -170,7 +170,11 @@ static json::value readConfFile(const char *path, bool isBaseConf) {
 #define CONF_FILE "mkxp.json"
 
 Config::Config() :
-    loadFontsIntoMemory(false)
+    loadFontsIntoMemory(false),
+    swapButtons(false),
+    enableRetroPadButtonBindings(false),
+    enableRetroPadKeyboardBindings(false),
+    enableRetroPadControllerBindings(false)
 {}
 
 void Config::read(int argc, char *argv[], int forceRgssVersion) {

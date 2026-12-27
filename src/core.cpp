@@ -29,6 +29,7 @@
 #include <cstdarg>
 #include <cstring>
 #include <functional>
+#include <sstream>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -249,6 +250,7 @@ namespace mkxp_retro {
     retro_input_state_t input_state;
     struct retro_hw_render_callback hw_render;
     bool keyboard_state[RETROK_LAST];
+    uint16_t keyboard_modifiers;
     bool input_polled;
     unsigned int sample_rate;
 
@@ -272,12 +274,16 @@ namespace mkxp_retro {
         if (width == av_info.geometry.base_width && height == av_info.geometry.base_height) {
             return;
         }
-        av_info.geometry.max_width = av_info.geometry.base_width = width;
-        av_info.geometry.max_height = av_info.geometry.base_height = height;
-        if ((float)width / (float)height != av_info.geometry.aspect_ratio) {
-            av_info.geometry.aspect_ratio = (float)width / (float)height;
-            environment(RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO, &av_info);
-        } else if (!environment(RETRO_ENVIRONMENT_SET_GEOMETRY, &av_info.geometry)) {
+        av_info.geometry.base_width = width;
+        av_info.geometry.base_height = height;
+        float aspect_ratio = (float)width / (float)height;
+        bool need_set_system_av_info = aspect_ratio != av_info.geometry.aspect_ratio
+            || width > av_info.geometry.max_width
+            || height > av_info.geometry.max_height;
+        av_info.geometry.max_width = std::max(av_info.geometry.max_width, width);
+        av_info.geometry.max_height = std::max(av_info.geometry.max_height, height);
+        av_info.geometry.aspect_ratio = aspect_ratio;
+        if (need_set_system_av_info || !environment(RETRO_ENVIRONMENT_SET_GEOMETRY, &av_info.geometry)) {
             environment(RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO, &av_info);
         }
     }
@@ -345,7 +351,6 @@ boost::optional<struct sandbox> mkxp_retro::sandbox;
 boost::optional<Audio> mkxp_retro::audio;
 boost::optional<Input> mkxp_retro::input;
 boost::optional<FileSystem> mkxp_retro::fs;
-static boost::optional<Config> conf;
 static boost::optional<RGSSThreadData> thread_data;
 static std::string game_path;
 
@@ -485,8 +490,6 @@ static void deinit_sandbox() {
         SharedState::finiInstance();
     }
 
-    conf.reset();
-
     fs.reset();
 }
 
@@ -509,16 +512,16 @@ static void update_simple_core_options() {
         const char *value = get_core_option("mkxp-z_subImageFix");
         if (!std::strcmp(value, "default")) {
 #ifdef __DEVKITA64__
-            conf->subImageFix.setOverride(true);
+            thread_data->config.subImageFix.setOverride(true);
 #else
-            conf->subImageFix.setOverride(hw_render.context_type == RETRO_HW_CONTEXT_OPENGLES2 || hw_render.context_type == RETRO_HW_CONTEXT_OPENGLES3 || hw_render.context_type == RETRO_HW_CONTEXT_OPENGLES_VERSION);
+            thread_data->config.subImageFix.setOverride(hw_render.context_type == RETRO_HW_CONTEXT_OPENGLES2 || hw_render.context_type == RETRO_HW_CONTEXT_OPENGLES3 || hw_render.context_type == RETRO_HW_CONTEXT_OPENGLES_VERSION);
 #endif // __DEVKITA64__
         } else if (!std::strcmp(value, "enabled")) {
-            conf->subImageFix.setOverride(true);
+            thread_data->config.subImageFix.setOverride(true);
         } else if (!std::strcmp(value, "disabled")) {
-            conf->subImageFix.setOverride(false);
+            thread_data->config.subImageFix.setOverride(false);
         } else {
-            conf->subImageFix.clearOverride();
+            thread_data->config.subImageFix.clearOverride();
         }
     }
 
@@ -526,16 +529,16 @@ static void update_simple_core_options() {
         const char *value = get_core_option("mkxp-z_enableBlitting");
         if (!std::strcmp(value, "default")) {
 #ifdef _WIN32
-            conf->enableBlitting.setOverride(false);
+            thread_data->config.enableBlitting.setOverride(false);
 #else
-            conf->enableBlitting.setOverride(true);
+            thread_data->config.enableBlitting.setOverride(true);
 #endif // _WIN32
         } else if (!std::strcmp(value, "enabled")) {
-            conf->enableBlitting.setOverride(true);
+            thread_data->config.enableBlitting.setOverride(true);
         } else if (!std::strcmp(value, "disabled")) {
-            conf->enableBlitting.setOverride(false);
+            thread_data->config.enableBlitting.setOverride(false);
         } else {
-            conf->enableBlitting.clearOverride();
+            thread_data->config.enableBlitting.clearOverride();
         }
     }
 
@@ -547,37 +550,37 @@ static void update_simple_core_options() {
     {
         float value_num = std::stof(get_core_option("mkxp-z_fontScale"));
         if (std::isnormal(value_num) && value_num > 0.0f) {
-            conf->fontScale.setOverride(value_num);
+            thread_data->config.fontScale.setOverride(value_num);
         } else {
-            conf->fontScale.clearOverride();
+            thread_data->config.fontScale.clearOverride();
         }
     }
 
     {
         const char *value = get_core_option("mkxp-z_fontKerning");
         if (!std::strcmp(value, "default")) {
-            conf->fontKerning.setOverride(true);
+            thread_data->config.fontKerning.setOverride(true);
         } else if (!std::strcmp(value, "enabled")) {
-            conf->fontKerning.setOverride(true);
+            thread_data->config.fontKerning.setOverride(true);
         } else if (!std::strcmp(value, "disabled")) {
-            conf->fontKerning.setOverride(false);
+            thread_data->config.fontKerning.setOverride(false);
         } else {
-            conf->fontKerning.clearOverride();
+            thread_data->config.fontKerning.clearOverride();
         }
     }
 
     {
         const char *value = get_core_option("mkxp-z_fontHinting");
         if (!std::strcmp(value, "inherit")) {
-            conf->fontHinting.clearOverride();
+            thread_data->config.fontHinting.clearOverride();
         } else if (!std::strcmp(value, "default")) {
-            conf->fontHinting.setOverride(3);
+            thread_data->config.fontHinting.setOverride(3);
         } else {
             unsigned long value_num = std::strtoul(value, nullptr, 10);
             if (value_num >= 0 && value_num <= 3) {
-                conf->fontHinting.setOverride(value_num);
+                thread_data->config.fontHinting.setOverride(value_num);
             } else {
-                conf->fontHinting.clearOverride();
+                thread_data->config.fontHinting.clearOverride();
             }
         }
     }
@@ -585,15 +588,15 @@ static void update_simple_core_options() {
     {
         const char *value = get_core_option("mkxp-z_fontHeightReporting");
         if (!std::strcmp(value, "inherit")) {
-            conf->fontHeightReporting.clearOverride();
+            thread_data->config.fontHeightReporting.clearOverride();
         } else if (!std::strcmp(value, "default")) {
-            conf->fontHeightReporting.setOverride(0);
+            thread_data->config.fontHeightReporting.setOverride(0);
         } else {
             unsigned long value_num = std::strtoul(value, nullptr, 10);
             if (value_num >= 0 && value_num <= 1) {
-                conf->fontHeightReporting.setOverride(value_num);
+                thread_data->config.fontHeightReporting.setOverride(value_num);
             } else {
-                conf->fontHeightReporting.clearOverride();
+                thread_data->config.fontHeightReporting.clearOverride();
             }
         }
     }
@@ -601,19 +604,19 @@ static void update_simple_core_options() {
     {
         const char *value = get_core_option("mkxp-z_fontOutlineCrop");
         if (!std::strcmp(value, "default")) {
-            conf->fontOutlineCrop.setOverride(true);
+            thread_data->config.fontOutlineCrop.setOverride(true);
         } else if (!std::strcmp(value, "enabled")) {
-            conf->fontOutlineCrop.setOverride(true);
+            thread_data->config.fontOutlineCrop.setOverride(true);
         } else if (!std::strcmp(value, "disabled")) {
-            conf->fontOutlineCrop.setOverride(false);
+            thread_data->config.fontOutlineCrop.setOverride(false);
         } else {
-            conf->fontOutlineCrop.clearOverride();
+            thread_data->config.fontOutlineCrop.clearOverride();
         }
     }
 
     {
         const char *value = get_core_option("mkxp-z_loadFontsIntoMemory");
-        conf->loadFontsIntoMemory =
+        thread_data->config.loadFontsIntoMemory =
 #ifdef __EMSCRIPTEN__
             std::strcmp(value, "disabled");
 #else
@@ -621,67 +624,123 @@ static void update_simple_core_options() {
 #endif // __EMSCRIPTEN__
     }
 
+    {
+        const char *value = get_core_option("mkxp-z_swapButtons");
+        thread_data->config.swapButtons = !std::strcmp(value, "enabled");
+    }
+
+    {
+        const char *value = get_core_option("mkxp-z_enableRetroPadButtonBindings");
+        thread_data->config.enableRetroPadButtonBindings = std::strcmp(value, "disabled");
+    }
+
+    {
+        const char *value = get_core_option("mkxp-z_enableRetroPadKeyboardBindings");
+        thread_data->config.enableRetroPadKeyboardBindings = !std::strcmp(value, "enabled");
+    }
+
+    {
+        const char *value = get_core_option("mkxp-z_enableRetroPadControllerBindings");
+        thread_data->config.enableRetroPadControllerBindings = !std::strcmp(value, "enabled");
+    }
+
     for (size_t i = 0; i < NUM_BUTTONCODES; ++i) {
-        if (mkxpDefaultButtonMapping[i].type == DEFAULT) {
+        if (mkxpDefaultButtonMapping[i][0].type == DEFAULT) {
             LOG_PRINTF(RETRO_LOG_DEBUG, "Skipping nonexistent button code %llu\n", (unsigned long long)i);
             continue;
         }
-        const char *value = get_core_option((std::string("mkxp-z_button-") + std::to_string(i)).c_str());
-        unsigned char id, port;
-        if (std::strcmp(value, "none") == 0) {
-            mkxpButtonMapping[i] = {NONE};
-        } else if (std::sscanf(value, "joypad-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpButtonMapping[i] = {JOYPAD, id, port};
-        } else if (std::sscanf(value, "lightgun-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpButtonMapping[i] = {LIGHTGUN, id, port};
-        } else if (std::sscanf(value, "mouse-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpButtonMapping[i] = {MOUSE, id, port};
-        } else {
-            mkxpButtonMapping[i] = {};
+        for (size_t j = 0; j < NUM_BINDINGS_PER_INPUT; ++j) {
+            const char *value;
+            {
+                std::stringstream core_option_name;
+                core_option_name << "mkxp-z_button-" << i;
+                if (j != 0) {
+                    core_option_name << "-" << j;
+                }
+                value = get_core_option(core_option_name.str().c_str());
+            }
+            unsigned char id, port;
+            if (std::strcmp(value, "none") == 0) {
+                mkxpButtonMapping[i][j] = {NONE};
+            } else if (std::sscanf(value, "joypad-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpButtonMapping[i][j] = {JOYPAD, id, port};
+            } else if (std::sscanf(value, "lightgun-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpButtonMapping[i][j] = {LIGHTGUN, id, port};
+            } else if (std::sscanf(value, "analog-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpButtonMapping[i][j] = {ANALOG, id, port};
+            } else if (std::sscanf(value, "mouse-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpButtonMapping[i][j] = {MOUSE, id, port};
+            } else {
+                mkxpButtonMapping[i][j] = {};
+            }
         }
     }
 
     for (size_t i = 0; i < NUM_SCANCODES; ++i) {
-        if (mkxpDefaultScancodeMapping[i].type == DEFAULT) {
+        if (mkxpDefaultScancodeMapping[i][0].type == DEFAULT) {
             LOG_PRINTF(RETRO_LOG_DEBUG, "Skipping nonexistent scancode %llu\n", (unsigned long long)i);
             continue;
         }
-        const char *value = get_core_option((std::string("mkxp-z_scancode-") + std::to_string(i)).c_str());
-        unsigned char id, port;
-        if (std::strcmp(value, "none") == 0) {
-            mkxpScancodeMapping[i] = {NONE};
-        } else if (std::sscanf(value, "button-%hhu\n", &id) == 1) {
-            mkxpScancodeMapping[i] = {BUTTON, id};
-        } else if (std::sscanf(value, "joypad-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpScancodeMapping[i] = {JOYPAD, id, port};
-        } else if (std::sscanf(value, "lightgun-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpScancodeMapping[i] = {LIGHTGUN, id, port};
-        } else if (std::sscanf(value, "mouse-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpScancodeMapping[i] = {MOUSE, id, port};
-        } else {
-            mkxpScancodeMapping[i] = {};
+        for (size_t j = 0; j < NUM_BINDINGS_PER_INPUT; ++j) {
+            const char *value;
+            {
+                std::stringstream core_option_name;
+                core_option_name << "mkxp-z_scancode-" << i;
+                if (j != 0) {
+                    core_option_name << "-" << j;
+                }
+                value = get_core_option(core_option_name.str().c_str());
+            }
+            unsigned char id, port;
+            if (std::strcmp(value, "none") == 0) {
+                mkxpScancodeMapping[i][j] = {NONE};
+            } else if (std::sscanf(value, "button-%hhu\n", &id) == 1) {
+                mkxpScancodeMapping[i][j] = {BUTTON, id};
+            } else if (std::sscanf(value, "joypad-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpScancodeMapping[i][j] = {JOYPAD, id, port};
+            } else if (std::sscanf(value, "lightgun-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpScancodeMapping[i][j] = {LIGHTGUN, id, port};
+            } else if (std::sscanf(value, "analog-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpScancodeMapping[i][j] = {ANALOG, id, port};
+            } else if (std::sscanf(value, "mouse-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpScancodeMapping[i][j] = {MOUSE, id, port};
+            } else {
+                mkxpScancodeMapping[i][j] = {};
+            }
         }
     }
 
     for (size_t i = 0; i < NUM_CONTROLLER_BUTTONS; ++i) {
-        if (mkxpDefaultControllerMapping[i].type == DEFAULT) {
+        if (mkxpDefaultControllerMapping[i][0].type == DEFAULT) {
             LOG_PRINTF(RETRO_LOG_DEBUG, "Skipping nonexistent controller button %llu\n", (unsigned long long)i);
             continue;
         }
-        const char *value = get_core_option((std::string("mkxp-z_controller-") + std::to_string(i)).c_str());
-        unsigned char id, port;
-        if (std::strcmp(value, "none") == 0) {
-            mkxpControllerMapping[i] = {NONE};
-        } else if (std::sscanf(value, "button-%hhu\n", &id) == 1) {
-            mkxpControllerMapping[i] = {BUTTON, id};
-        } else if (std::sscanf(value, "joypad-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpControllerMapping[i] = {JOYPAD, id, port};
-        } else if (std::sscanf(value, "lightgun-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpControllerMapping[i] = {LIGHTGUN, id, port};
-        } else if (std::sscanf(value, "mouse-%hhu-%hhu\n", &id, &port) == 2) {
-            mkxpControllerMapping[i] = {MOUSE, id, port};
-        } else {
-            mkxpControllerMapping[i] = {};
+        for (size_t j = 0; j < NUM_BINDINGS_PER_INPUT; ++j) {
+            const char *value;
+            {
+                std::stringstream core_option_name;
+                core_option_name << "mkxp-z_scancode-" << i;
+                if (j != 0) {
+                    core_option_name << "-" << j;
+                }
+                value = get_core_option(core_option_name.str().c_str());
+            }
+            unsigned char id, port;
+            if (std::strcmp(value, "none") == 0) {
+                mkxpControllerMapping[i][j] = {NONE};
+            } else if (std::sscanf(value, "button-%hhu\n", &id) == 1) {
+                mkxpControllerMapping[i][j] = {BUTTON, id};
+            } else if (std::sscanf(value, "joypad-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpControllerMapping[i][j] = {JOYPAD, id, port};
+            } else if (std::sscanf(value, "lightgun-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpControllerMapping[i][j] = {LIGHTGUN, id, port};
+            } else if (std::sscanf(value, "analog-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpControllerMapping[i][j] = {ANALOG, id, port};
+            } else if (std::sscanf(value, "mouse-%hhu-%hhu\n", &id, &port) == 2) {
+                mkxpControllerMapping[i][j] = {MOUSE, id, port};
+            } else {
+                mkxpControllerMapping[i][j] = {};
+            }
         }
     }
 }
@@ -988,19 +1047,19 @@ static bool init_sandbox() {
             return false;
         }
 
-        conf.emplace();
-        set_core_options(*conf, preload_scripts, postload_scripts);
+        thread_data.emplace(nullptr, nullptr, nullptr, nullptr, 60, 1, Config());
+        set_core_options(thread_data->config, preload_scripts, postload_scripts);
 
         {
             const char *value = get_core_option("mkxp-z_rgssVersion");
             if (!std::strcmp(value, "default")) {
-                conf->read(0, nullptr, 0);
+                thread_data->config.read(0, nullptr, 0);
             } else {
                 unsigned long value_num = std::strtoul(value, nullptr, 10);
                 if (value_num == 1 || value_num == 2 || value_num == 3) {
-                    conf->read(0, nullptr, value_num);
+                    thread_data->config.read(0, nullptr, value_num);
                 } else {
-                    conf->read(0, nullptr);
+                    thread_data->config.read(0, nullptr);
                 }
             }
         }
@@ -1038,57 +1097,56 @@ static bool init_sandbox() {
         {
             const char *value = get_core_option("mkxp-z_frameSkip");
             if (!std::strcmp(value, "enabled")) {
-                conf->frameSkip.setOverride(true);
+                thread_data->config.frameSkip.setOverride(true);
             } else if (!std::strcmp(value, "disabled")) {
-                conf->frameSkip.setOverride(false);
+                thread_data->config.frameSkip.setOverride(false);
             } else {
-                conf->frameSkip.clearOverride();
+                thread_data->config.frameSkip.clearOverride();
             }
         }
 
         {
             const char *value = get_core_option("mkxp-z_midiChorus");
             if (!std::strcmp(value, "enabled")) {
-                conf->midi.chorus.setOverride(true);
+                thread_data->config.midi.chorus.setOverride(true);
             } else if (!std::strcmp(value, "disabled")) {
-                conf->midi.chorus.setOverride(false);
+                thread_data->config.midi.chorus.setOverride(false);
             } else {
-                conf->midi.chorus.clearOverride();
+                thread_data->config.midi.chorus.clearOverride();
             }
         }
 
         {
             const char *value = get_core_option("mkxp-z_midiReverb");
             if (!std::strcmp(value, "enabled")) {
-                conf->midi.reverb.setOverride(true);
+                thread_data->config.midi.reverb.setOverride(true);
             } else if (!std::strcmp(value, "disabled")) {
-                conf->midi.reverb.setOverride(false);
+                thread_data->config.midi.reverb.setOverride(false);
             } else {
-                conf->midi.reverb.clearOverride();
+                thread_data->config.midi.reverb.clearOverride();
             }
         }
 
         {
             unsigned long value_num = std::strtoul(get_core_option("mkxp-z_SESourceCount"), nullptr, 10);
             if (value_num >= 6 && value_num <= 64) {
-                conf->SE.sourceCount.setOverride(value_num);
+                thread_data->config.SE.sourceCount.setOverride(value_num);
             } else {
-                conf->SE.sourceCount.clearOverride();
+                thread_data->config.SE.sourceCount.clearOverride();
             }
         }
 
         update_simple_core_options();
 
-        SharedState::rgssVersion = conf->rgssVersion;
-        thread_data.emplace(nullptr, nullptr, nullptr, nullptr, 60, 1, *conf);
+        SharedState::rgssVersion = thread_data->config.rgssVersion;
 
         PHYSFS_File *rgssad;
-        if ((rgssad = PHYSFS_openRead(("/Game/" + conf->execName + ".rgssad").c_str())) != nullptr) {
-            PHYSFS_mountHandle(rgssad, ('/' + conf->execName + ".rgssad").c_str(), "/Game", false);
-        } else if ((rgssad = PHYSFS_openRead(("/Game/" + conf->execName + ".rgss2a").c_str())) != nullptr) {
-            PHYSFS_mountHandle(rgssad, ('/' + conf->execName + ".rgss2a").c_str(), "/Game", false);
-        } else if ((rgssad = PHYSFS_openRead(("/Game/" + conf->execName + ".rgss3a").c_str())) != nullptr) {
-            PHYSFS_mountHandle(rgssad, ('/' + conf->execName + ".rgss3a").c_str(), "/Game", false);
+        if ((rgssad = PHYSFS_openRead(("/Game/" + thread_data->config.execName + ".rgssad").c_str())) != nullptr) {
+            PHYSFS_mountHandle(rgssad, ('/' + thread_data->config.execName + ".rgssad").c_str(), "/Game", false);
+        } else if ((rgssad = PHYSFS_openRead(("/Game/" + thread_data->config.execName + ".rgss2a").c_str())) != nullptr) {
+            PHYSFS_mountHandle(rgssad, ('/' + thread_data->config.execName + ".rgss2a").c_str(), "/Game", false);
+        } else if ((rgssad = PHYSFS_openRead(("/Game/" + thread_data->config.execName + ".rgss3a").c_str())) != nullptr) {
+            PHYSFS_mountHandle(rgssad, ('/' + thread_data->config.execName + ".rgss3a").c_str(), "/Game", false);
         }
     }
 
@@ -1105,7 +1163,7 @@ static bool init_sandbox() {
         }
 
         // Mount each RTP declared in mkxp.json to the game directory
-        for (const std::string &rtp : conf->rtps) {
+        for (const std::string &rtp : thread_data->config.rtps) {
             std::string path(fs->normalize(rtp.c_str(), false, true, "/System/RTP"));
 
             if (path != "/System" && std::strncmp(path.c_str(), "/System/", sizeof "/System/" - 1)) {
@@ -1151,7 +1209,7 @@ static bool init_sandbox() {
         }
 
         // Mount each RTP declared in Game.ini to the game directory
-        for (const std::string &rtp : conf->game.rtps) {
+        for (const std::string &rtp : thread_data->config.game.rtps) {
             struct data {
                 std::string rtp_root_path;
                 std::string rtp;
@@ -1254,10 +1312,10 @@ static bool init_sandbox() {
 
             {
                 std::string game_title;
-                if (!conf->windowTitle.empty()) {
-                    game_title = conf->windowTitle;
-                } else if (!conf->game.title.empty()) {
-                    game_title = conf->game.title;
+                if (!thread_data->config.windowTitle.empty()) {
+                    game_title = thread_data->config.windowTitle;
+                } else if (!thread_data->config.game.title.empty()) {
+                    game_title = thread_data->config.game.title;
                 } else {
                     game_title = "Game";
                 }
@@ -1341,7 +1399,7 @@ static bool init_sandbox() {
         }
     }
 
-    if (conf->pathCache) {
+    if (thread_data->config.pathCache) {
         fs->createPathCache();
     }
 
@@ -1409,11 +1467,11 @@ static bool init_sandbox() {
 
     input.emplace();
 
-    mkxp_retro::sandbox.emplace(*conf);
+    mkxp_retro::sandbox.emplace(thread_data->config);
     Font::initDefaultDynAttribs();
 
-    av_info.geometry.base_width = screen_width = conf->enableHires ? (int)lround(conf->framebufferScalingFactor * DEF_SCREEN_W) : DEF_SCREEN_W;
-    av_info.geometry.base_height = screen_height = conf->enableHires ? (int)lround(conf->framebufferScalingFactor * DEF_SCREEN_H) : DEF_SCREEN_H;
+    av_info.geometry.base_width = screen_width = thread_data->config.enableHires ? (int)lround(thread_data->config.framebufferScalingFactor * DEF_SCREEN_W) : DEF_SCREEN_W;
+    av_info.geometry.base_height = screen_height = thread_data->config.enableHires ? (int)lround(thread_data->config.framebufferScalingFactor * DEF_SCREEN_H) : DEF_SCREEN_H;
     av_info.geometry.max_width = av_info.geometry.base_width;
     av_info.geometry.max_height = av_info.geometry.base_height;
     av_info.geometry.aspect_ratio = (float)av_info.geometry.base_width / (float)av_info.geometry.base_height;
@@ -1487,9 +1545,11 @@ extern "C" RETRO_API void retro_init() {
             if (keycode < RETROK_LAST) {
                 keyboard_state[keycode] = down;
             }
+            keyboard_modifiers = key_modifiers;
         }
     };
     std::memset(keyboard_state, 0, sizeof keyboard_state);
+    keyboard_modifiers = 0;
     environment(RETRO_ENVIRONMENT_SET_KEYBOARD_CALLBACK, (void *)&keyboard);
 }
 
@@ -1555,42 +1615,42 @@ extern "C" RETRO_API void retro_run() {
             {
                 const char *value = get_core_option("mkxp-z_frameSkip");
                 if (!std::strcmp(value, "enabled")) {
-                    conf->frameSkip.setOverride(true);
+                    thread_data->config.frameSkip.setOverride(true);
                 } else if (!std::strcmp(value, "disabled")) {
-                    conf->frameSkip.setOverride(false);
+                    thread_data->config.frameSkip.setOverride(false);
                 } else {
-                    conf->frameSkip.clearOverride();
+                    thread_data->config.frameSkip.clearOverride();
                 }
-                if (conf->frameSkip != shState->graphics().getFrameskip()) {
-                    shState->graphics().setFrameskip(conf->frameSkip);
+                if (thread_data->config.frameSkip != shState->graphics().getFrameskip()) {
+                    shState->graphics().setFrameskip(thread_data->config.frameSkip);
                 }
             }
 
             {
                 const char *value = get_core_option("mkxp-z_midiChorus");
                 if (!std::strcmp(value, "enabled")) {
-                    conf->midi.chorus.setOverride(true);
+                    thread_data->config.midi.chorus.setOverride(true);
                 } else if (!std::strcmp(value, "disabled")) {
-                    conf->midi.chorus.setOverride(false);
+                    thread_data->config.midi.chorus.setOverride(false);
                 } else {
-                    conf->midi.chorus.clearOverride();
+                    thread_data->config.midi.chorus.clearOverride();
                 }
                 if (shState->midiState().inited) {
-                    fluid.settings_setint(shState->midiState().flSettings, "synth.chorus.active", conf->midi.chorus);
+                    fluid.settings_setint(shState->midiState().flSettings, "synth.chorus.active", thread_data->config.midi.chorus);
                 }
             }
 
             {
                 const char *value = get_core_option("mkxp-z_midiReverb");
                 if (!std::strcmp(value, "enabled")) {
-                    conf->midi.reverb.setOverride(true);
+                    thread_data->config.midi.reverb.setOverride(true);
                 } else if (!std::strcmp(value, "disabled")) {
-                    conf->midi.reverb.setOverride(false);
+                    thread_data->config.midi.reverb.setOverride(false);
                 } else {
-                    conf->midi.reverb.clearOverride();
+                    thread_data->config.midi.reverb.clearOverride();
                 }
                 if (shState->midiState().inited) {
-                    fluid.settings_setint(shState->midiState().flSettings, "synth.reverb.active", conf->midi.reverb);
+                    fluid.settings_setint(shState->midiState().flSettings, "synth.reverb.active", thread_data->config.midi.reverb);
                 }
             }
 

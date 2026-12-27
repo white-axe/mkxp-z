@@ -2,23 +2,24 @@
 
 --- a/src/physfs.c
 +++ b/src/physfs.c
-@@ -1104,6 +1104,15 @@ static int freeDirHandle(DirHandle *dh, FileHandle *openList)
+@@ -1104,6 +1104,16 @@ static int freeDirHandle(DirHandle *dh, FileHandle *openList)
  
  static char *calculateBaseDir(const char *argv0)
  {
 +#ifdef MKXPZ_RETRO
-+    char *buffer = (char *)allocator.Malloc(sizeof "/");
++    char *buffer = (char *)allocator.Malloc(2);
 +    if (buffer == NULL) {
 +        PHYSFS_setErrorCode(PHYSFS_ERR_OUT_OF_MEMORY);
 +        return NULL;
 +    }
-+    strcpy(buffer, "/");
++    buffer[0] = __PHYSFS_platformDirSeparator;
++    buffer[1] = 0;
 +    return buffer;
 +#else
      const char dirsep = __PHYSFS_platformDirSeparator;
      char *retval = NULL;
      char *ptr = NULL;
-@@ -1129,6 +1138,7 @@ static char *calculateBaseDir(const char *argv0)
+@@ -1129,6 +1139,7 @@ static char *calculateBaseDir(const char *argv0)
  
      /* argv0 wasn't helpful. */
      BAIL(PHYSFS_ERR_INVALID_ARGUMENT, NULL);
@@ -26,17 +27,18 @@
  } /* calculateBaseDir */
  
  
-@@ -1229,7 +1239,16 @@ int PHYSFS_init(const char *argv0)
+@@ -1229,7 +1240,17 @@ int PHYSFS_init(const char *argv0)
      baseDir = calculateBaseDir(argv0);
      if (!baseDir) goto initFailed;
  
 +#ifdef MKXPZ_RETRO
-+    userDir = (char *)allocator.Malloc(sizeof "/");
++    userDir = (char *)allocator.Malloc(2);
 +    if (userDir == NULL) {
 +        PHYSFS_setErrorCode(PHYSFS_ERR_OUT_OF_MEMORY);
 +        return 0;
 +    }
-+    strcpy(userDir, "/");
++    userDir[0] = __PHYSFS_platformDirSeparator;
++    userDir[1] = 0;
 +#else
      userDir = __PHYSFS_platformCalcUserDir();
 +#endif /* MKXPZ_RETRO */

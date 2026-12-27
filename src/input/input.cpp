@@ -1393,7 +1393,7 @@ unsigned int Input::rawButtonStatesLength() {
     return sizeof(p->rawButtonStateArray) / 2;
 }
 
-int16_t *Input::rawAxes() {
+const int16_t *Input::rawAxes() {
     return p->axisStateArray;
 }
 

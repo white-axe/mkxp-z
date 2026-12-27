@@ -240,6 +240,10 @@ struct Config {
     std::string customDataPath;
 #endif // MKXPZ_RETRO
     bool loadFontsIntoMemory;
+    bool swapButtons;
+    bool enableRetroPadButtonBindings;
+    bool enableRetroPadKeyboardBindings;
+    bool enableRetroPadControllerBindings;
     
     Config();
     
