@@ -128,6 +128,8 @@ struct color_binding_init : boost::asio::coroutine {
                         if (!SANDBOX_VALUE_TO_BOOL(SANDBOX_SLOT(0))) {
                             return SANDBOX_FALSE;
                         }
+                    } else {
+                        SANDBOX_AWAIT(check_type, other, color_class);
                     }
                     return SANDBOX_BOOL_TO_VALUE(*get_private_data<Color>(self) == *get_private_data<Color>(other));
                 }
@@ -161,6 +163,7 @@ struct color_binding_init : boost::asio::coroutine {
             SANDBOX_INIT_PROP_BIND(color_class, alpha);
             SANDBOX_AWAIT(rb_define_method, color_class, "==", (VALUE (*)(ANYARGS))equal, 1);
             SANDBOX_AWAIT(rb_define_method, color_class, "===", (VALUE (*)(ANYARGS))equal, 1);
+            SANDBOX_AWAIT(rb_define_method, color_class, "eql?", (VALUE (*)(ANYARGS))equal, 1);
             SANDBOX_AWAIT(rb_define_method, color_class, "to_s", (VALUE (*)(ANYARGS))stringify, 0);
             SANDBOX_AWAIT(rb_define_method, color_class, "inspect", (VALUE (*)(ANYARGS))stringify, 0);
         }
@@ -262,6 +265,8 @@ struct tone_binding_init : boost::asio::coroutine {
                         if (!SANDBOX_VALUE_TO_BOOL(SANDBOX_SLOT(0))) {
                             return SANDBOX_FALSE;
                         }
+                    } else {
+                        SANDBOX_AWAIT(check_type, other, tone_class);
                     }
                     return SANDBOX_BOOL_TO_VALUE(*get_private_data<Tone>(self) == *get_private_data<Tone>(other));
                 }
@@ -295,6 +300,7 @@ struct tone_binding_init : boost::asio::coroutine {
             SANDBOX_INIT_PROP_BIND(tone_class, gray);
             SANDBOX_AWAIT(rb_define_method, tone_class, "==", (VALUE (*)(ANYARGS))equal, 1);
             SANDBOX_AWAIT(rb_define_method, tone_class, "===", (VALUE (*)(ANYARGS))equal, 1);
+            SANDBOX_AWAIT(rb_define_method, tone_class, "eql?", (VALUE (*)(ANYARGS))equal, 1);
             SANDBOX_AWAIT(rb_define_method, tone_class, "to_s", (VALUE (*)(ANYARGS))stringify, 0);
             SANDBOX_AWAIT(rb_define_method, tone_class, "inspect", (VALUE (*)(ANYARGS))stringify, 0);
         }
@@ -389,10 +395,12 @@ struct rect_binding_init : boost::asio::coroutine {
             VALUE operator()(VALUE self, VALUE other) {
                 BOOST_ASIO_CORO_REENTER (this) {
                     if (rgssVer >= 3) {
-                        SANDBOX_AWAIT_S(0, rb_typeddata_is_kind_of, other, tone_type);
+                        SANDBOX_AWAIT_S(0, rb_typeddata_is_kind_of, other, rect_type);
                         if (!SANDBOX_VALUE_TO_BOOL(SANDBOX_SLOT(0))) {
                             return SANDBOX_FALSE;
                         }
+                    } else {
+                        SANDBOX_AWAIT(check_type, other, rect_class);
                     }
                     return SANDBOX_BOOL_TO_VALUE(*get_private_data<Rect>(self) == *get_private_data<Rect>(other));
                 }
@@ -427,6 +435,7 @@ struct rect_binding_init : boost::asio::coroutine {
             SANDBOX_INIT_PROP_BIND(rect_class, height);
             SANDBOX_AWAIT(rb_define_method, rect_class, "==", (VALUE (*)(ANYARGS))equal, 1);
             SANDBOX_AWAIT(rb_define_method, rect_class, "===", (VALUE (*)(ANYARGS))equal, 1);
+            SANDBOX_AWAIT(rb_define_method, rect_class, "eql?", (VALUE (*)(ANYARGS))equal, 1);
             SANDBOX_AWAIT(rb_define_method, rect_class, "to_s", (VALUE (*)(ANYARGS))stringify, 0);
             SANDBOX_AWAIT(rb_define_method, rect_class, "inspect", (VALUE (*)(ANYARGS))stringify, 0);
         }
