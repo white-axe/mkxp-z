@@ -323,7 +323,7 @@ postscript = textwrap.dedent(f'''\
         }});
 
         ref<wasm_ptr_t>(buf, 3) = dsize == nullptr ? 0 : wasm_rt_push_funcref(_sbindgen_get_funcref_table(instance()), wasm_rt_funcref_t {{
-            wasm2c_{module_name}_get_func_type(1, 0, {func_type_table['ptr']}, {func_type_table['size']}),
+            wasm2c_{module_name}_get_func_type(1, 1, {func_type_table['ptr']}, {func_type_table['size']}),
             reinterpret_cast<wasm_rt_function_ptr_t>(_sbindgen_call_{call_type_hash(['size', ['value']])}),
             {{nullptr}},
             reinterpret_cast<void *>(dsize),
@@ -538,23 +538,22 @@ with open(input_path) as file:
                             MKXPZ_THROW(std::bad_alloc());
                         }}
                         _SBINDGEN_SLOT({num_slots}) = sp;
-                        _SBINDGEN_SLOT({num_slots + 1}) = fp;
                         w2c_{module_name}_rb_wasm_set_stack_pointer(&bind.instance(), sp);
                         std::va_list a;
-                        va_start(a, a{str(len(args) - 2)});
-                        for (long i = 0; i < a{str(len(args) - 2)}; ++i) {{
+                        va_start(a, a{len(args) - 2});
+                        for (wasm_ssize_t i = 0; i < a{len(args) - 2}; ++i) {{
                             bind.ref<VALUE>(sp, i) = va_arg(a, VALUE);
                         }}
                         va_end(a);
                     }}
                 ''')
                 coroutine_initializer += '\n'
-                num_slots += 2
+                num_slots += 1
             elif func_name == 'rb_rescue2':
                 coroutine_initializer += textwrap.dedent(f'''\
                     {{
                         std::va_list a, b;
-                        va_start(a, a{str(len(args) - 2)});
+                        va_start(a, a{len(args) - 2});
                         va_copy(b, a);
                         wasm_size_t n = 0;
                         do ++n; while (va_arg(b, VALUE));
@@ -565,7 +564,6 @@ with open(input_path) as file:
                             MKXPZ_THROW(std::bad_alloc());
                         }}
                         _SBINDGEN_SLOT({num_slots}) = sp;
-                        _SBINDGEN_SLOT({str(num_slots + 1)}) = fp;
                         w2c_{module_name}_rb_wasm_set_stack_pointer(&bind.instance(), sp);
                         for (wasm_size_t i = 0; i < n; ++i) {{
                             bind.ref<VALUE>(sp, i) = va_arg(a, VALUE);
@@ -574,17 +572,14 @@ with open(input_path) as file:
                     }}
                 ''')
                 coroutine_initializer += '\n'
-                num_slots += 2
+                num_slots += 1
             else:
                 continue
 
         slot_index = 0
         coroutine_initializer_header = ''
         for i, arg in enumerate(args):
-            if arg == '...':
-                slot_index += 2
-                coroutine_initializer_header += f'_SBINDGEN_SLOT({slot_index - 2}) = 0;\n_SBINDGEN_SLOT({slot_index - 1}) = 0;\n'
-            elif i in transformed_buffer_args or i in transformed_function_pointer_args:
+            if arg == '...' or i in transformed_buffer_args or i in transformed_function_pointer_args:
                 slot_index += 1
                 coroutine_initializer_header += f'_SBINDGEN_SLOT({slot_index - 1}) = 0;\n'
         coroutine_initializer = (coroutine_initializer_header + '\n').lstrip() + coroutine_initializer
@@ -620,6 +615,7 @@ with open(input_path) as file:
                 coroutine_inner_args.append(f'a{i}.get()')
             else:
                 coroutine_inner_args.append(f'a{i}')
+        assert slot_index == num_slots
         coroutine_inner = textwrap.dedent(f'''\
             {'' if ret_handler['primitive'] == 'void' else 'r = '}w2c_{module_name}_{func_name}({join_args(coroutine_inner_args)});
             if (w2c_{module_name}_asyncify_get_state(&bind.instance()) != 1) break;
@@ -643,8 +639,7 @@ with open(input_path) as file:
         slot_index = num_slots
         for i, arg in reversed(list(enumerate(args))):
             if arg == '...':
-                slot_index -= 2
-                coroutine_definition += f'    if (_SBINDGEN_SLOT({slot_index + 1}) != 0) w2c_{module_name}_rb_wasm_set_stack_pointer(&bind.instance(), _SBINDGEN_SLOT({slot_index + 1}));\n'
+                slot_index -= 1
             elif i in transformed_buffer_args:
                 slot_index -= 1
                 coroutine_definition += f'    if (_SBINDGEN_SLOT({slot_index}) != 0) bind.sandbox_free(_SBINDGEN_SLOT({slot_index}));\n'
