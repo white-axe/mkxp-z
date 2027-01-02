@@ -166,6 +166,8 @@ void exception_binding_init::operator()() {
         if (rgssVer == 1) {
             SANDBOX_AWAIT(rb_define_class, "Hangup", sb()->rb_eException());
         }
+
+        rb_rescue2::register_function_pointer(*sb(), run_cheat_func, run_cheat_rescue);
     }
 }
 
